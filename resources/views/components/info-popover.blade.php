@@ -9,14 +9,14 @@
     <button
         type="button"
         @click.stop="open = !open"
-        class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600"
+        class="relative inline-flex items-center justify-center w-4 h-4 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-300 dark:focus:ring-gray-600 before:content-[''] before:absolute before:-inset-1.5"
         title="{{ __('Klik untuk melihat panduan & contoh pengisian') }}"
         aria-label="{{ __('Panduan pengisian') }}"
     >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9.5" stroke-width="1.8" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.25 9.2A2.75 2.65 0 1 1 14.75 9.2C14.75 10.9 12 11.1 12 12.6V13.7" />
-            <circle cx="12" cy="17.25" r="1.1" fill="currentColor" stroke="none" />
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.25" stroke-width="1.4" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M6.1 6A1.9 1.8 0 1 1 9.9 6C9.9 7.2 8 7.35 8 8.4V9.2" />
+            <circle cx="8" cy="11.65" r="0.85" fill="currentColor" stroke="none" />
         </svg>
     </button>
 
@@ -31,7 +31,7 @@
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
         @class([
-            'absolute z-50 top-6 w-80 sm:w-96 max-w-[calc(100vw-2rem)] p-4 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-sky-100 dark:border-gray-700 text-left text-xs',
+            'absolute z-50 top-5 w-80 sm:w-96 max-w-[calc(100vw-2rem)] p-4 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-sky-100 dark:border-gray-700 text-left text-xs',
             'left-0 origin-top-left' => $align === 'left',
             'right-0 origin-top-right' => $align === 'right',
         ])
@@ -39,11 +39,11 @@
         {{-- Header Popover --}}
         <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-gray-100 dark:border-gray-800">
             <div class="flex items-center gap-2">
-                <span class="flex items-center justify-center w-5 h-5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9.5" stroke-width="1.8" />
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.25 9.2A2.75 2.65 0 1 1 14.75 9.2C14.75 10.9 12 11.1 12 12.6V13.7" />
-                        <circle cx="12" cy="17.25" r="1.1" fill="currentColor" stroke="none" />
+                <span class="flex items-center justify-center w-4 h-4 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="6.25" stroke-width="1.4" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M6.1 6A1.9 1.8 0 1 1 9.9 6C9.9 7.2 8 7.35 8 8.4V9.2" />
+                        <circle cx="8" cy="11.65" r="0.85" fill="currentColor" stroke="none" />
                     </svg>
                 </span>
                 <span class="font-bold text-gray-900 dark:text-gray-50 text-xs">{{ __($title) }}</span>
