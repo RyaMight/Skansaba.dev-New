@@ -13,7 +13,7 @@
         title="{{ __('Klik untuk melihat panduan & contoh pengisian') }}"
         aria-label="{{ __('Panduan pengisian') }}"
     >
-        !
+        ?
     </button>
 
     <div
@@ -35,7 +35,7 @@
         {{-- Header Popover --}}
         <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-gray-100 dark:border-gray-800">
             <div class="flex items-center gap-2">
-                <span class="flex items-center justify-center w-4 h-4 rounded-full bg-sky-500 text-white font-bold text-[9px]">!</span>
+                <span class="flex items-center justify-center w-4 h-4 rounded-full bg-sky-500 text-white font-bold text-[9px]">?</span>
                 <span class="font-bold text-gray-900 dark:text-gray-50 text-xs">{{ __($title) }}</span>
             </div>
             <button
