@@ -419,13 +419,26 @@ test('form and detail do not render removed tautan karya field and keep tautan d
         'kelas' => 'XII RPL 2',
     ]);
 
-    Livewire::actingAs($siswa)
+    $component = Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
         ->call('openCreateModal')
         ->assertDontSee('Tautan Karya / Website Proyek (Opsional)')
         ->assertDontSee('https://karya-kamu.com')
         ->assertSee('Tautan Demo / Live Website (Opsional)')
-        ->assertSee('Tautan Repositori GitHub / GitLab (Opsional)')
+        ->assertSee('Tautan Repositori GitHub / GitLab (Opsional)');
+
+    $html = $component->html();
+    $posDeskripsi = strpos($html, 'Deskripsi Lengkap Proyek');
+    $posDemo = strpos($html, 'Tautan Demo / Live Website (Opsional)');
+    $posRepo = strpos($html, 'Tautan Repositori GitHub / GitLab (Opsional)');
+    $posBerkas = strpos($html, 'Berkas &amp; Lampiran Karya');
+
+    expect($posDeskripsi)->not->toBeFalse()
+        ->and($posDemo)->toBeGreaterThan($posDeskripsi)
+        ->and($posRepo)->toBeGreaterThan($posDemo)
+        ->and($posBerkas)->toBeGreaterThan($posRepo);
+
+    $component
         ->set('judul', 'Portal Showcase RPL')
         ->set('kategori', 'web')
         ->set('deskripsi', 'Aplikasi portal showcase proyek siswa dengan demo langsung dan repositori kode.')
