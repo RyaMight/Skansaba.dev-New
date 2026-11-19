@@ -1000,16 +1000,9 @@
                         </div>
                     </div>
 
-                    {{-- Karya, Demo & Repository Links --}}
-                    @if($detailKarya->url_karya || $detailKarya->url_demo || $detailKarya->url_repo)
+                    {{-- Demo & Repository Links --}}
+                    @if($detailKarya->url_demo || $detailKarya->url_repo)
                         <div class="flex flex-wrap gap-2.5">
-                            @if($detailKarya->url_karya)
-                                <a href="{{ $detailKarya->url_karya }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 rounded-lg font-bold hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-                                    <span>{{ __('Tautan Karya') }}</span>
-                                    <span class="text-xs">&nearr;</span>
-                                </a>
-                            @endif
                             @if($detailKarya->url_demo)
                                 <a href="{{ $detailKarya->url_demo }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-500/20 rounded-lg font-bold hover:bg-sky-100 dark:hover:bg-sky-500/20 transition">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -1671,21 +1664,8 @@
                         </div>
                     </div>
 
-                    {{-- Tautan Karya, Demo, dan Repositori --}}
+                    {{-- Tautan Demo dan Repositori --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Tautan Karya / Website Proyek (Opsional)') }}
-                            </label>
-                            <input
-                                type="url"
-                                wire:model="url_karya"
-                                placeholder="https://karya-kamu.com"
-                                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"
-                            >
-                            @error('url_karya') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-                        </div>
-
                         <div>
                             <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
                                 {{ __('Tautan Demo / Live Website (Opsional)') }}
@@ -1699,7 +1679,7 @@
                             @error('url_demo') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                         </div>
 
-                        <div class="sm:col-span-2">
+                        <div>
                             <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
                                 {{ __('Tautan Repositori GitHub / GitLab (Opsional)') }}
                             </label>

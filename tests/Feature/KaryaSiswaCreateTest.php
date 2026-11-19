@@ -1,9 +1,11 @@
 <?php
 
+use App\Livewire\KaryaSiswaDetail;
 use App\Livewire\KaryaSiswaManager;
 use App\Models\KaryaSiswa;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -408,4 +410,47 @@ test('siswa can upload up to 7 screenshots and save successfully', function () {
     $karya = KaryaSiswa::where('judul', 'Proyek Lengkap Tujuh Screenshot')->first();
     expect($karya)->not->toBeNull()
         ->and(count($karya->screenshots))->toBe(7);
+});
+
+test('form and detail do not render removed tautan karya field and keep tautan demo and repo', function () {
+    $siswa = User::factory()->create([
+        'role' => 'siswa',
+        'name' => 'Ahmad Faiz',
+        'kelas' => 'XII RPL 2',
+    ]);
+
+    Livewire::actingAs($siswa)
+        ->test(KaryaSiswaManager::class)
+        ->call('openCreateModal')
+        ->assertDontSee('Tautan Karya / Website Proyek (Opsional)')
+        ->assertDontSee('https://karya-kamu.com')
+        ->assertSee('Tautan Demo / Live Website (Opsional)')
+        ->assertSee('Tautan Repositori GitHub / GitLab (Opsional)')
+        ->set('judul', 'Portal Showcase RPL')
+        ->set('kategori', 'web')
+        ->set('deskripsi', 'Aplikasi portal showcase proyek siswa dengan demo langsung dan repositori kode.')
+        ->set('url_demo', 'https://portal-rpl.vercel.app')
+        ->set('url_repo', 'https://github.com/ahmadfaiz/portal-rpl')
+        ->call('save', 'published')
+        ->assertHasNoErrors();
+
+    $karya = KaryaSiswa::where('judul', 'Portal Showcase RPL')->firstOrFail();
+
+    expect(Schema::hasColumn('karya_siswas', 'url_karya'))->toBeFalse()
+        ->and($karya->url_demo)->toBe('https://portal-rpl.vercel.app')
+        ->and($karya->url_repo)->toBe('https://github.com/ahmadfaiz/portal-rpl');
+
+    Livewire::actingAs($siswa)
+        ->test(KaryaSiswaManager::class)
+        ->call('openDetailModal', $karya->id)
+        ->assertDontSee('Tautan Karya')
+        ->assertSee('Buka Live Demo')
+        ->assertSee('Repositori Kode');
+
+    $karya->update(['status' => 'published', 'published_at' => now()]);
+
+    Livewire::test(KaryaSiswaDetail::class, ['id' => $karya->id])
+        ->assertDontSee('Kunjungi Karya')
+        ->assertSee('Lihat Demo')
+        ->assertSee('Source Code');
 });
