@@ -27,27 +27,38 @@
                 @endif
 
                 <div class="p-4 sm:p-8">
-                    {{-- Metadata --}}
-                    <div class="flex flex-wrap items-center gap-3 mb-6">
-                        @if($karya->kategori)
-                            <span class="inline-block px-3 py-1 text-sm font-semibold rounded-full" style="background-color: {{ $globalSettings->primary_color_style }}22; color: {{ $globalSettings->primary_color_style }}">
-                                {{ $karya->kategori }}
+                    {{-- Kategori & Tahun + Like (di luar gambar) --}}
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        @if($karya->kategori || $karya->tahun)
+                            <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold" style="background-color: color-mix(in srgb, {{ $globalSettings->primary_color_style }} 14%, transparent); color: {{ $globalSettings->primary_color_style }}">
+                                @if($karya->kategori)
+                                    <span>{{ $karya->kategori }}</span>
+                                @endif
+                                @if($karya->kategori && $karya->tahun)
+                                    <span class="opacity-50" aria-hidden="true">·</span>
+                                @endif
+                                @if($karya->tahun)
+                                    <span class="tabular-nums">{{ $karya->tahun }}</span>
+                                @endif
                             </span>
                         @endif
-                        <span class="text-sm text-gray-500 dark:text-gray-400">{{ $karya->tahun }}</span>
-                        @foreach($karya->tags ?? [] as $tag)
-                            <span class="inline-block px-3 py-1 text-sm font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-100 dark:border-sky-500/30 rounded-full">{{ $tag }}</span>
-                        @endforeach
+
+                        @if($karya->status === 'published')
+                            <livewire:karya-like-button :karya-id="$karya->id" :key="'like-detail-'.$karya->id" />
+                        @endif
                     </div>
+
+                    {{-- Tags --}}
+                    @if(count($karya->tags ?? []) > 0)
+                        <div class="flex flex-wrap items-center gap-3 mb-6">
+                            @foreach($karya->tags ?? [] as $tag)
+                                <span class="inline-block px-3 py-1 text-sm font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-100 dark:border-sky-500/30 rounded-full">{{ $tag }}</span>
+                            @endforeach
+                        </div>
+                    @endif
 
                     {{-- Title --}}
                     <h1 class="type-page-title text-gray-900 dark:text-gray-50 mb-4">{{ $karya->judul }}</h1>
-
-                    {{-- Apresiasi Karya --}}
-                    <div class="flex items-center gap-2.5 mb-5">
-                        <livewire:karya-like-button :karya-id="$karya->id" :key="'like-detail-'.$karya->id" />
-                        <span class="text-xs text-gray-500 dark:text-gray-400">{{ __('Sukai karya ini untuk mengapresiasi siswa') }}</span>
-                    </div>
 
                     {{-- Author Info --}}
                     @if($karya->user && $karya->user->isSiswa())
@@ -75,21 +86,6 @@
                                     <p class="text-xs text-gray-400 mt-0.5">{{ __('Penulis & Pembuat Karya') }}</p>
                                 </div>
                             </a>
-
-                            {{-- Keahlian / Tech Stack Creator Preview --}}
-                            @if(count($karya->user->keahlian_list) > 0)
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <span class="text-[10px] font-semibold uppercase tracking-wider text-gray-400 mr-0.5">{{ __('Tech Stack:') }}</span>
-                                    @foreach(array_slice($karya->user->keahlian_list, 0, 5) as $skill)
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 rounded-md text-[11px] font-bold">
-                                            <svg class="w-3 h-3 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                            </svg>
-                                            <span>{{ $skill }}</span>
-                                        </span>
-                                    @endforeach
-                                </div>
-                            @endif
                         </div>
                     @elseif($karya->nama_siswa)
                         <div class="flex items-center gap-2 text-gray-600 dark:text-gray-300 mb-6 pb-6 border-b border-gray-100 dark:border-gray-800">
@@ -104,36 +100,15 @@
                         </div>
                     @endif
 
-                    {{-- Like & Share --}}
+                    {{-- Share --}}
                     @if($karya->status === 'published')
-                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-                            <livewire:karya-like-button :karya-id="$karya->id" />
-
+                        <div class="flex justify-end mb-6">
                             <x-share-buttons :url="route('karya.detail', $karya->id)" :title="$karya->judul" />
                         </div>
                     @endif
 
                     {{-- Description --}}
                     @if($karya->deskripsi)
-                        <div class="mb-5 pb-3.5 border-b border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-gray-400 notranslate">
-                            <div class="flex items-center gap-1.5">
-                                <svg class="w-4 h-4 text-sky-600 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
-                                </svg>
-                                @if(app()->getLocale() === 'en')
-                                    <span>{{ __('Deskripsi proyek ini otomatis diterjemahkan ke Bahasa Inggris') }}</span>
-                                @else
-                                    <span>{{ __('Tersedia terjemahan otomatis saat mode bahasa EN aktif') }}</span>
-                                @endif
-                            </div>
-                            <a 
-                                href="{{ route('locale.switch', app()->getLocale() === 'en' ? 'id' : 'en') }}"
-                                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 dark:bg-gray-800 hover:bg-slate-200 dark:hover:bg-gray-700 text-slate-700 dark:text-gray-200 font-bold transition shadow-2xs"
-                            >
-                                <span>{{ app()->getLocale() === 'en' ? __('Baca Versi Asli (ID)') : __('Terjemahkan ke English (EN)') }}</span>
-                            </a>
-                        </div>
-
                         <div class="prose prose-lg max-w-none mb-8">
                             {!! $karya->deskripsi_html !!}
                         </div>
