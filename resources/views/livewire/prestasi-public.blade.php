@@ -117,9 +117,9 @@
 
                                 <div class="mt-3 flex h-10 items-center justify-end">
                                     <span class="inline-flex -translate-y-1 opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none">
-                                        <span class="btn-morph btn-morph--primary type-button inline-flex cursor-pointer">
+                                        <span class="btn-morph btn-morph--primary inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
                                             {{ __('Lihat Detail') }}
-                                            <svg class="btn-morph__icon h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                            <svg class="btn-morph__icon h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
                                             </svg>
                                         </span>

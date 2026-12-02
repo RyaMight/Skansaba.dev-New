@@ -1,4 +1,4 @@
-@php
+﻿@php
     $isBerandaActive = request()->routeIs('beranda') || request()->is('/');
 
     $isStrukturActive = request()->routeIs('struktur-organisasi.*') || request()->is('struktur-organisasi*');
@@ -22,15 +22,15 @@
     <nav class="max-w-6xl mx-auto bg-white dark:bg-gray-900 dark:border-gray-800 rounded-2xl shadow-[0_2px_16px_rgba(15,23,42,0.08)] border border-gray-100 dark:border-gray-800">
         <div class="flex items-center justify-between h-16 px-5 sm:px-7">
             {{-- Logo & Brand --}}
-            <a href="/" class="flex items-center gap-2.5 flex-shrink-0">
+            <a href="/" class="flex min-w-0 items-center gap-2.5">
                 @if($globalSettings->logo_primary_url)
-                    <img src="{{ $globalSettings->logo_primary_url }}" alt="{{ $globalSettings->site_name }}" class="h-9 w-auto">
+                    <img src="{{ $globalSettings->logo_primary_url }}" alt="{{ $globalSettings->site_name }}" class="h-9 w-auto shrink-0">
                 @else
-                    <svg class="w-8 h-8" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <svg class="w-8 h-8 shrink-0" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25-9 5.25m18 0l-9 5.25m9-5.25v9l-9 5.25m-9-14.25l9 5.25m-9-5.25v9l9 5.25" />
                     </svg>
                 @endif
-                <span class="type-card-title uppercase" style="color: {{ $globalSettings->primary_color_style }}">{{ $globalSettings->site_name ?? 'Skansaba.dev' }}</span>
+                <span class="type-card-title uppercase truncate" style="color: {{ $globalSettings->primary_color_style }}">{{ $globalSettings->site_name ?? 'Skansaba.dev' }}</span>
             </a>
 
             {{-- Desktop Menu --}}
@@ -216,26 +216,80 @@
                 @endguest
             </div>
 
-            {{-- Mobile Actions: Theme Toggle + Menu Button --}}
-            <div class="lg:hidden flex items-center gap-2">
-                <x-theme-toggle />
-                <button
-                    x-data="{ open: false }"
-                    @toggle-mobile-menu.window="open = !open"
-                    type="button"
-                    @click="$dispatch('toggle-mobile-menu')"
-                    :aria-label="open ? '{{ __('Tutup menu') }}' : '{{ __('Buka menu') }}'"
-                    class="w-10 h-10 min-w-[40px] min-h-[40px] flex items-center justify-center text-gray-700 dark:text-gray-200 hover:text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-95 active:bg-gray-200 dark:active:bg-gray-700 rounded-xl transition cursor-pointer select-none"
-                >
-                    <span class="icon-swap w-6 h-6 pointer-events-none" :class="{ 'is-b': open }">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            {{-- Mobile Actions: Language + Small Theme Toggle + Profil (nav halaman pindah ke dock bawah) --}}
+            <div class="lg:hidden flex items-center gap-1.5 sm:gap-2">
+                <x-language-switcher />
+                <x-theme-toggle compact />
+
+                @guest
+                    <a
+                        href="/login"
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-500 transition-colors hover:border-sky-400 hover:text-sky-500 dark:border-gray-700 dark:text-gray-300"
+                        aria-label="{{ __('Masuk') }}"
+                        title="{{ __('Masuk') }}"
+                    >
+                        <svg class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                         </svg>
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </span>
-                </button>
+                    </a>
+                @else
+                    <div x-data="{ open: false }" @click.away="open = false" class="relative">
+                        <button
+                            @click="open = !open"
+                            class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-gray-200 transition hover:border-sky-400 dark:border-gray-700 cursor-pointer"
+                            title="{{ __('Akun Saya') }}"
+                            aria-label="{{ __('Akun Saya') }}"
+                        >
+                            @if(auth()->user()->photo_url)
+                                <img
+                                    src="{{ auth()->user()->photo_url }}"
+                                    alt="{{ auth()->user()->name }}"
+                                    class="h-full w-full object-cover"
+                                >
+                            @else
+                                <span class="flex h-full w-full items-center justify-center text-[11px] font-semibold text-white" style="background-color: {{ $globalSettings->primary_color_style }}">
+                                    {{ auth()->user()->initials() }}
+                                </span>
+                            @endif
+                        </button>
+
+                        {{-- Dropdown Akun (mobile) --}}
+                        <div
+                            x-cloak
+                            x-show="open"
+                            x-transition:enter="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                            x-transition:enter-start="opacity-0 -translate-y-1 scale-95"
+                            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                            x-transition:leave="transition duration-150 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]"
+                            x-transition:leave-start="opacity-100 scale-100"
+                            x-transition:leave-end="opacity-0 -translate-y-1 scale-95"
+                            class="nav-dropdown absolute right-0 top-full mt-2 w-56 origin-top-right bg-white dark:bg-gray-900 rounded-xl shadow-lg border border-gray-100 dark:border-gray-800 py-2 z-50"
+                        >
+                            <div class="nav-dd-item px-4 py-2 border-b border-gray-100 dark:border-gray-800">
+                                <p class="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{{ auth()->user()->name }}</p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ auth()->user()->email }}</p>
+                            </div>
+                            <a
+                                href="{{ auth()->user()->role === 'siswa' ? route('siswa.profil') : route('dashboard') }}"
+                                class="nav-dd-item morph-fill flex items-center gap-2 px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover-primary transition"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                                {{ auth()->user()->role === 'siswa' ? __('Profil Saya') : __('Dashboard') }}
+                            </a>
+                            <button
+                                @click="open = false; $dispatch('confirm-logout')"
+                                class="nav-dd-item w-full flex items-center gap-2 px-4 py-2 text-sm text-rose-600 hover:bg-rose-50 dark:bg-rose-500/10 transition cursor-pointer"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                </svg>
+                                {{ __('Logout') }}
+                            </button>
+                        </div>
+                    </div>
+                @endguest
             </div>
         </div>
     </nav>
@@ -246,193 +300,6 @@
             color: {{ $globalSettings->primary_color_style }} !important;
         }
     </style>
-
-    {{-- Mobile Menu --}}
-    <div
-        x-data="{ open: false }"
-        @toggle-mobile-menu.window="open = !open"
-        x-cloak
-        x-show="open"
-        x-transition:enter="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
-        x-transition:enter-start="opacity-0 -translate-y-4"
-        x-transition:enter-end="opacity-100 translate-y-0"
-        x-transition:leave="transition duration-150 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]"
-        x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0 -translate-y-4"
-        class="mobile-menu-panel lg:hidden fixed top-0 left-0 w-full max-h-[90vh] overflow-y-auto overscroll-contain bg-white dark:bg-gray-900 rounded-b-2xl border-b border-gray-100 dark:border-gray-800 shadow-xl z-50"
-    >
-        <div class="flex items-center justify-between px-6 pt-6 pb-2">
-            <div class="flex items-center gap-2.5">
-                @if($globalSettings->logo_primary_url)
-                    <img src="{{ $globalSettings->logo_primary_url }}" alt="{{ $globalSettings->site_name }}" class="h-9 w-auto">
-                @else
-                    <svg class="w-8 h-8" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25-9 5.25m18 0l-9 5.25m9-5.25v9l-9 5.25m-9-14.25l9 5.25m-9-5.25v9l9 5.25" />
-                    </svg>
-                @endif
-                <span class="type-card-title" style="color: {{ $globalSettings->primary_color_style }}">{{ $globalSettings->site_name ?? 'Skansaba.dev' }}</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <x-language-switcher />
-                <x-theme-toggle />
-                <button @click="$dispatch('toggle-mobile-menu')" class="p-2 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 text-gray-600 dark:text-gray-300 transition" aria-label="{{ __('Tutup menu') }}">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-        <div class="px-6 py-2 pb-8 space-y-1">
-            <a href="/" @class([
-                'block py-2.5 border-b border-gray-100 dark:border-gray-800 hover-primary',
-                'font-semibold text-gray-900 dark:text-gray-100' => $isBerandaActive,
-                'font-semibold text-gray-600 dark:text-gray-300' => !$isBerandaActive,
-            ])>{{ __('Beranda') }}</a>
-
-            {{-- Profil Mobile Accordion --}}
-            <div x-data="{ expanded: {{ $isProfilActive ? 'true' : 'false' }} }" class="border-b border-gray-100 dark:border-gray-800">
-                <button @click="expanded = !expanded" @class([
-                    'w-full flex items-center justify-between py-2.5 cursor-pointer hover-primary',
-                    'font-semibold text-gray-900 dark:text-gray-100' => $isProfilActive,
-                    'font-semibold text-gray-600 dark:text-gray-300' => !$isProfilActive,
-                ])>
-                    <span>{{ __('Profil') }}</span>
-                    <svg class="chevron-swap w-4 h-4" :class="{ 'rotate-180': expanded }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-                <div x-show="expanded" x-transition:enter="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition duration-150 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-1" class="pl-4 pb-2 space-y-1">
-                    <a href="/struktur-organisasi" @class([
-                        'block py-2 type-nav hover-primary',
-                        'font-semibold text-gray-900 dark:text-gray-100' => $isStrukturActive,
-                        'text-gray-600 dark:text-gray-300' => !$isStrukturActive,
-                    ])>{{ __('Struktur Organisasi') }}</a>
-                    <a href="/fasilitas" @class([
-                        'block py-2 type-nav hover-primary',
-                        'font-semibold text-gray-900 dark:text-gray-100' => $isFasilitasActive,
-                        'text-gray-600 dark:text-gray-300' => !$isFasilitasActive,
-                    ])>{{ __('Fasilitas') }}</a>
-                </div>
-            </div>
-
-            {{-- Siswa Mobile Accordion --}}
-            <div x-data="{ expanded: {{ $isSiswaActive ? 'true' : 'false' }} }" class="border-b border-gray-100 dark:border-gray-800">
-                <button @click="expanded = !expanded" @class([
-                    'w-full flex items-center justify-between py-2.5 cursor-pointer hover-primary',
-                    'font-semibold text-gray-900 dark:text-gray-100' => $isSiswaActive,
-                    'font-semibold text-gray-600 dark:text-gray-300' => !$isSiswaActive,
-                ])>
-                    <span>{{ __('Siswa') }}</span>
-                    <svg class="chevron-swap w-4 h-4" :class="{ 'rotate-180': expanded }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-                <div x-show="expanded" x-transition:enter="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition duration-150 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-1" class="pl-4 pb-2 space-y-1">
-                    <a href="/prestasi" @class([
-                        'block py-2 type-nav hover-primary',
-                        'font-semibold text-gray-900 dark:text-gray-100' => $isPrestasiActive,
-                        'text-gray-600 dark:text-gray-300' => !$isPrestasiActive,
-                    ])>{{ __('Prestasi') }}</a>
-                    <a href="/karya" @class([
-                        'block py-2 type-nav hover-primary',
-                        'font-semibold text-gray-900 dark:text-gray-100' => $isKaryaActive,
-                        'text-gray-600 dark:text-gray-300' => !$isKaryaActive,
-                    ])>{{ __('Karya Siswa') }}</a>
-                    <a href="/karya?tab=profil" @class([
-                        'block py-2 type-nav hover-primary',
-                        'font-semibold text-gray-900 dark:text-gray-100' => $isProfilSiswaActive,
-                        'text-gray-600 dark:text-gray-300' => !$isProfilSiswaActive,
-                    ])>{{ __('Profil Siswa') }}</a>
-                    <a href="/alumni" @class([
-                        'block py-2 type-nav hover-primary',
-                        'font-semibold text-gray-900 dark:text-gray-100' => $isAlumniActive,
-                        'text-gray-600 dark:text-gray-300' => !$isAlumniActive,
-                    ])>{{ __('Alumni') }}</a>
-                </div>
-            </div>
-
-            <a href="/unit-produksi" @class([
-                'block py-2.5 border-b border-gray-100 dark:border-gray-800 hover-primary',
-                'font-semibold text-gray-900 dark:text-gray-100' => $isUnitProduksiActive,
-                'font-semibold text-gray-600 dark:text-gray-300' => !$isUnitProduksiActive,
-            ])>{{ __('Unit Produksi') }}</a>
-
-            {{-- Informasi Mobile Accordion --}}
-            <div x-data="{ expanded: {{ $isInformasiActive ? 'true' : 'false' }} }" class="border-b border-gray-100 dark:border-gray-800">
-                <button @click="expanded = !expanded" @class([
-                    'w-full flex items-center justify-between py-2.5 cursor-pointer hover-primary',
-                    'font-semibold text-gray-900 dark:text-gray-100' => $isInformasiActive,
-                    'font-semibold text-gray-600 dark:text-gray-300' => !$isInformasiActive,
-                ])>
-                    <span>{{ __('Informasi') }}</span>
-                    <svg class="chevron-swap w-4 h-4" :class="{ 'rotate-180': expanded }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </button>
-                <div x-show="expanded" x-transition:enter="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition duration-150 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 -translate-y-1" class="pl-4 pb-2 space-y-1">
-                    <a href="/berita" @class([
-                        'block py-2 type-nav hover-primary',
-                        'font-semibold text-gray-900 dark:text-gray-100' => $isBeritaActive,
-                        'text-gray-600 dark:text-gray-300' => !$isBeritaActive,
-                    ])>{{ __('Berita') }}</a>
-                    <a href="/dokumen" @class([
-                        'block py-2 type-nav hover-primary',
-                        'font-semibold text-gray-900 dark:text-gray-100' => $isDokumenActive,
-                        'text-gray-600 dark:text-gray-300' => !$isDokumenActive,
-                    ])>{{ __('Dokumen') }}</a>
-                    <a href="/gallery" @class([
-                        'block py-2 type-nav hover-primary',
-                        'font-semibold text-gray-900 dark:text-gray-100' => $isGalleryActive,
-                        'text-gray-600 dark:text-gray-300' => !$isGalleryActive,
-                    ])>{{ __('Gallery') }}</a>
-                </div>
-            </div>
-
-            @guest
-                <a href="/login" class="block py-2 font-semibold pt-2 border-t border-gray-100 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover-primary">{{ __('Masuk') }}</a>
-            @else
-                {{-- Akun Mobile --}}
-                <div x-data="{ open: false }" class="pt-2 border-t">
-                    <div class="flex items-center gap-3 py-2">
-                        @if(auth()->user()->photo_url)
-                            <img 
-                                src="{{ auth()->user()->photo_url }}" 
-                                alt="{{ auth()->user()->name }}" 
-                                class="w-9 h-9 {{ auth()->user()->photoFrameClass('rounded-lg') }} object-cover border-2 border-gray-200 dark:border-gray-700"
-                            >
-                        @else
-                            <div class="w-9 h-9 {{ auth()->user()->photoFrameClass('rounded-lg') }} flex items-center justify-center text-white text-sm font-semibold" style="background-color: {{ $globalSettings->primary_color_style }}">
-                                {{ auth()->user()->initials() }}
-                            </div>
-                        @endif
-                        <div class="min-w-0 flex-1">
-                            <p class="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{{ auth()->user()->name }}</p>
-                            <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ auth()->user()->email }}</p>
-                        </div>
-                    </div>
-                    <a 
-                        href="{{ auth()->user()->role === 'siswa' ? route('siswa.profil') : route('dashboard') }}" 
-                        @click="$dispatch('toggle-mobile-menu')"
-                        class="flex items-center gap-2 py-2 text-sm text-gray-600 dark:text-gray-300 hover-primary"
-                    >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                        </svg>
-                        {{ auth()->user()->role === 'siswa' ? __('Profil Saya') : __('Dashboard') }}
-                    </a>
-                    <button 
-                        @click="open = false; $dispatch('confirm-logout')" 
-                        class="w-full flex items-center gap-2 py-2 text-sm text-rose-600 hover:text-rose-700 transition cursor-pointer"
-                    >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                        </svg>
-                        {{ __('Logout') }}
-                    </button>
-                </div>
-            @endguest
-        </div>
-    </div>
 
     {{-- Modal Konfirmasi Logout --}}
     @auth
@@ -488,4 +355,241 @@
             </div>
         </div>
     @endauth
+
+    {{-- ============ Bottom Magnetic Dock (mobile) ============
+         Nav halaman utama pindah ke bawah. Pointer melintas → ikon ter-magnify
+         (transform disetel JS). Item dengan submenu membuka popover ke atas. --}}
+    <div
+        x-data="{
+            open: null,
+            move(e) {
+                const dock = this.$refs.dock;
+                if (!dock || !window.matchMedia('(hover: hover)').matches) return;
+                const mx = e.clientX;
+                dock.querySelectorAll('[data-dock-item]').forEach((el) => {
+                    const icon = el.querySelector('[data-dock-icon]');
+                    if (!icon) return;
+                    const r = el.getBoundingClientRect();
+                    const c = r.left + r.width / 2;
+                    const t = Math.max(0, 1 - Math.abs(mx - c) / 92);
+                    const s = 1 + t * 0.5;
+                    icon.style.transform = 'translateY(' + (-t * 12).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+                    icon.style.zIndex = s > 1.08 ? '3' : '1';
+                });
+            },
+            reset() {
+                const dock = this.$refs.dock;
+                if (!dock) return;
+                dock.querySelectorAll('[data-dock-icon]').forEach((icon) => {
+                    icon.style.transform = '';
+                    icon.style.zIndex = '';
+                });
+            },
+            toggle(name) {
+                this.open = this.open === name ? null : name;
+            },
+        }"
+        @pointermove="move($event)"
+        @pointerleave="reset()"
+        @click.outside="open = null"
+        class="lg:hidden fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(0.35rem,env(safe-area-inset-bottom))] pointer-events-none"
+    >
+        <div class="pointer-events-auto relative">
+            {{-- Popover: Profil --}}
+            <div
+                x-cloak
+                x-show="open === 'profil'"
+                x-transition:enter="transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:leave="transition duration-150 ease-in"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 translate-y-2 scale-95"
+                class="absolute bottom-full left-1/2 mb-3 w-52 -translate-x-1/2 origin-bottom rounded-2xl border border-gray-100 bg-white py-2 shadow-lg dark:border-gray-800 dark:bg-gray-900"
+            >
+                <a href="/struktur-organisasi" @class([
+                    'nav-dd-item morph-fill flex items-center gap-2 px-3.5 py-2.5 text-sm transition hover-primary',
+                    'nav-item-active' => $isStrukturActive,
+                    'text-gray-600 dark:text-gray-300' => !$isStrukturActive,
+                ])>{{ __('Struktur Organisasi') }}</a>
+                <a href="/fasilitas" @class([
+                    'nav-dd-item morph-fill flex items-center gap-2 px-3.5 py-2.5 text-sm transition hover-primary',
+                    'nav-item-active' => $isFasilitasActive,
+                    'text-gray-600 dark:text-gray-300' => !$isFasilitasActive,
+                ])>{{ __('Fasilitas') }}</a>
+            </div>
+
+            {{-- Popover: Siswa --}}
+            <div
+                x-cloak
+                x-show="open === 'siswa'"
+                x-transition:enter="transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:leave="transition duration-150 ease-in"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 translate-y-2 scale-95"
+                class="absolute bottom-full left-1/2 mb-3 w-52 -translate-x-1/2 origin-bottom rounded-2xl border border-gray-100 bg-white py-2 shadow-lg dark:border-gray-800 dark:bg-gray-900"
+            >
+                <a href="/prestasi" @class([
+                    'nav-dd-item morph-fill flex items-center gap-2 px-3.5 py-2.5 text-sm transition hover-primary',
+                    'nav-item-active' => $isPrestasiActive,
+                    'text-gray-600 dark:text-gray-300' => !$isPrestasiActive,
+                ])>{{ __('Prestasi') }}</a>
+                <a href="/karya" @class([
+                    'nav-dd-item morph-fill flex items-center gap-2 px-3.5 py-2.5 text-sm transition hover-primary',
+                    'nav-item-active' => $isKaryaActive,
+                    'text-gray-600 dark:text-gray-300' => !$isKaryaActive,
+                ])>{{ __('Karya Siswa') }}</a>
+                <a href="/karya?tab=profil" @class([
+                    'nav-dd-item morph-fill flex items-center gap-2 px-3.5 py-2.5 text-sm transition hover-primary',
+                    'nav-item-active' => $isProfilSiswaActive,
+                    'text-gray-600 dark:text-gray-300' => !$isProfilSiswaActive,
+                ])>{{ __('Profil Siswa') }}</a>
+                <a href="/alumni" @class([
+                    'nav-dd-item morph-fill flex items-center gap-2 px-3.5 py-2.5 text-sm transition hover-primary',
+                    'nav-item-active' => $isAlumniActive,
+                    'text-gray-600 dark:text-gray-300' => !$isAlumniActive,
+                ])>{{ __('Alumni') }}</a>
+            </div>
+
+            {{-- Popover: Informasi --}}
+            <div
+                x-cloak
+                x-show="open === 'informasi'"
+                x-transition:enter="transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:leave="transition duration-150 ease-in"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 translate-y-2 scale-95"
+                class="absolute bottom-full left-1/2 mb-3 w-52 -translate-x-1/2 origin-bottom rounded-2xl border border-gray-100 bg-white py-2 shadow-lg dark:border-gray-800 dark:bg-gray-900"
+            >
+                <a href="/berita" @class([
+                    'nav-dd-item morph-fill flex items-center gap-2 px-3.5 py-2.5 text-sm transition hover-primary',
+                    'nav-item-active' => $isBeritaActive,
+                    'text-gray-600 dark:text-gray-300' => !$isBeritaActive,
+                ])>{{ __('Berita') }}</a>
+                <a href="/dokumen" @class([
+                    'nav-dd-item morph-fill flex items-center gap-2 px-3.5 py-2.5 text-sm transition hover-primary',
+                    'nav-item-active' => $isDokumenActive,
+                    'text-gray-600 dark:text-gray-300' => !$isDokumenActive,
+                ])>{{ __('Dokumen') }}</a>
+                <a href="/gallery" @class([
+                    'nav-dd-item morph-fill flex items-center gap-2 px-3.5 py-2.5 text-sm transition hover-primary',
+                    'nav-item-active' => $isGalleryActive,
+                    'text-gray-600 dark:text-gray-300' => !$isGalleryActive,
+                ])>{{ __('Gallery') }}</a>
+            </div>
+
+            <nav
+                x-ref="dock"
+                class="flex items-end gap-0.5 rounded-3xl border border-gray-100 bg-white px-1.5 py-1.5 shadow-[0_8px_30px_rgba(15,23,42,0.14)] dark:border-gray-800 dark:bg-gray-900"
+            >
+                {{-- Beranda --}}
+                <a
+                    href="/"
+                    data-dock-item
+                    @if($isBerandaActive) aria-current="page" @endif
+                    class="group relative flex w-14 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none"
+                >
+                    <span data-dock-icon @class([
+                        'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
+                        'dock-icon-active' => $isBerandaActive,
+                    ])>
+                        <x-icon-home class="h-6 w-6" />
+                    </span>
+                    <span @class([
+                        'text-[10px] font-semibold leading-none',
+                        'dock-label-active' => $isBerandaActive,
+                        'text-slate-500 dark:text-gray-400' => !$isBerandaActive,
+                    ])>{{ __('Beranda') }}</span>
+                </a>
+
+                {{-- Profil --}}
+                <button
+                    type="button"
+                    data-dock-item
+                    @click="toggle('profil')"
+                    :aria-expanded="open === 'profil' ? 'true' : 'false'"
+                    class="group relative flex w-14 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
+                >
+                    <span data-dock-icon @class([
+                        'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
+                        'dock-icon-active' => $isProfilActive,
+                    ])>
+                        <x-icon-building class="h-6 w-6" />
+                    </span>
+                    <span @class([
+                        'text-[10px] font-semibold leading-none',
+                        'dock-label-active' => $isProfilActive,
+                        'text-slate-500 dark:text-gray-400' => !$isProfilActive,
+                    ])>{{ __('Profil') }}</span>
+                </button>
+
+                {{-- Siswa --}}
+                <button
+                    type="button"
+                    data-dock-item
+                    @click="toggle('siswa')"
+                    :aria-expanded="open === 'siswa' ? 'true' : 'false'"
+                    class="group relative flex w-14 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
+                >
+                    <span data-dock-icon @class([
+                        'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
+                        'dock-icon-active' => $isSiswaActive,
+                    ])>
+                        <x-icon-users class="h-6 w-6" />
+                    </span>
+                    <span @class([
+                        'text-[10px] font-semibold leading-none',
+                        'dock-label-active' => $isSiswaActive,
+                        'text-slate-500 dark:text-gray-400' => !$isSiswaActive,
+                    ])>{{ __('Siswa') }}</span>
+                </button>
+
+                {{-- Unit Produksi --}}
+                <a
+                    href="/unit-produksi"
+                    data-dock-item
+                    @if($isUnitProduksiActive) aria-current="page" @endif
+                    class="group relative flex w-14 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none"
+                >
+                    <span data-dock-icon @class([
+                        'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
+                        'dock-icon-active' => $isUnitProduksiActive,
+                    ])>
+                        <x-icon-shopping-bag class="h-6 w-6" />
+                    </span>
+                    <span @class([
+                        'text-[10px] font-semibold leading-none',
+                        'dock-label-active' => $isUnitProduksiActive,
+                        'text-slate-500 dark:text-gray-400' => !$isUnitProduksiActive,
+                    ])>{{ __('Unit Produksi') }}</span>
+                </a>
+
+                {{-- Informasi --}}
+                <button
+                    type="button"
+                    data-dock-item
+                    @click="toggle('informasi')"
+                    :aria-expanded="open === 'informasi' ? 'true' : 'false'"
+                    class="group relative flex w-14 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
+                >
+                    <span data-dock-icon @class([
+                        'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
+                        'dock-icon-active' => $isInformasiActive,
+                    ])>
+                        <x-icon-document-text class="h-6 w-6" />
+                    </span>
+                    <span @class([
+                        'text-[10px] font-semibold leading-none',
+                        'dock-label-active' => $isInformasiActive,
+                        'text-slate-500 dark:text-gray-400' => !$isInformasiActive,
+                    ])>{{ __('Informasi') }}</span>
+                </button>
+            </nav>
+        </div>
+    </div>
 </header>
+

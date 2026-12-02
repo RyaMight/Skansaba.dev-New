@@ -1653,6 +1653,30 @@ html.dark {
     font-weight: 600;
 }
 
+/* =========================================================================
+   Bottom Magnetic Dock (mobile) — nav halaman di bawah, efek magnify
+   ala magnetic dock saat pointer melintas (transform ikon disetel JS).
+   ========================================================================= */
+.dock-icon {
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.dock-icon-active {
+    color: var(--primary-color, #12b4e0);
+    background-color: color-mix(in srgb, var(--primary-color, #12b4e0) 15%, transparent);
+}
+
+.dock-label-active {
+    color: var(--primary-color, #12b4e0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dock-icon {
+        transition: none;
+    }
+}
+
 .mobile-menu-panel a.font-semibold,
 .mobile-menu-panel button.font-semibold {
     background-color: rgba(18, 180, 224, 0.1);
