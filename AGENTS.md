@@ -17,6 +17,30 @@ Sistem ini menggunakan **Codebase Memory Bank** di direktori `memory-bank/` untu
 - Gunakan Tailwind CSS 4 untuk komponen tampilan (ikuti standar skill `anti-ai-slop`: desain bersih, border halus daripada shadow tebal, densitas data pas, tanpa gradient/emoji alay).
 - Patuhi aturan role middleware (`admin`, `guru`, `siswa`) dan audit log.
 
+## Koordinasi Multi-Sesi (WAJIB saat bekerja paralel di worktree)
+
+Repo ini bisa dikerjakan beberapa panel OpenCode sekaligus, masing-masing di
+worktree git sendiri (lihat `D:\project\Skansaba-panel-a` dan
+`D:\project\Skansaba-panel-b`). Agar tidak saling tabrakan dan saling tahu
+progres:
+
+1. **Baca papan dulu.** Sebelum mulai tugas, baca
+   `D:\project\opencode-coordination\board.md` (sengaja di luar repo supaya
+   satu untuk semua worktree).
+2. **Klaim tugas.** Cari baris dengan path worktree kamu, isi kolom Tugas,
+   Klaim (file/dir yang akan disentuh), dan ubah status jadi `AKTIF`.
+3. **Hormati klaim.** Jangan menyentuh file/dir yang diklaim panel lain. Bila
+   butuh file itu, tulis `BUTUH: <path> — <alasan>` di papan dan tunggu, atau
+   pilih area lain.
+4. **Selesai = update papan.** Setelah commit, isi kolom Hasil (hash + ringkasan)
+   dan ubah status jadi `SELESAI`, lalu tambahkan satu baris di bagian Log.
+5. **Database dibagi bersama.** Migration/schema harus dikoordinasikan lewat
+   papan sebelum dijalankan — jangan ada dua panel menjalankan migration
+   bersamaan. `npm run build` dan `php artisan view:clear` aman dijalankan
+   per-worktree karena outputnya terisolasi.
+6. **Commit per worktree.** Stage hanya file milikmu (jangan `git add -A`), dan
+   jangan pernah commit file yang diklaim panel lain.
+
 ## Aturan Commit (WAJIB)
 - Setiap kali selesai **memperbaiki bug** atau **menambah/mengubah fitur**, langsung buat commit untuk perubahan itu — tanpa menunggu diminta lagi.
 - Stage **hanya** file yang relevan dengan tugas yang sedang dikerjakan (`git add <file>`, jangan `git add -A`).

@@ -7,6 +7,7 @@ use App\Livewire\KaryaSiswaVerifikasi;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -251,7 +252,7 @@ class User extends Authenticatable
                 }
 
                 if (static::isForbiddenRoleTag($item)) {
-                    $fail("Tag \"{$item}\" adalah role/prospek karir terverifikasi yang hanya dapat diberikan oleh Admin melalui verifikasi karya.");
+                    $fail("Tag \"{$item}\" adalah role/prospek karir terverifikasi yang hanya dapat diberikan melalui fitur verifikasi karya.");
 
                     return;
                 }
@@ -260,7 +261,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Tech Stack siswa sebagai array (diisi siswa, maks 5).
+     * Tech Stack siswa sebagai array (dikelola Admin/Guru/Moderator, maks 5).
      */
     public function getKeahlianListAttribute(): array
     {
@@ -505,6 +506,23 @@ class User extends Authenticatable
     }
 
     /**
+     * Boleh memberi / mengubah Tech Stack siswa (admin, guru, atau moderator).
+     */
+    public function canManageTechStack(): bool
+    {
+        return $this->isAdmin() || $this->isGuru() || $this->isModerator();
+    }
+
+    /**
+     * Boleh mengelola akun siswa (tambah akun, status, tag role verified).
+     * Moderator hanya boleh mengelola Tech Stack.
+     */
+    public function canManageStudentAccounts(): bool
+    {
+        return $this->isAdmin() || $this->isGuru();
+    }
+
+    /**
      * Label role untuk tampilan internal (mis. sidebar & tabel pengguna).
      */
     public function getDisplayRoleLabelAttribute(): string
@@ -573,5 +591,12 @@ class User extends Authenticatable
     public function karyaSiswas(): HasMany
     {
         return $this->hasMany(KaryaSiswa::class);
+    }
+
+    public function teamKaryaSiswas(): BelongsToMany
+    {
+        return $this->belongsToMany(KaryaSiswa::class, 'karya_siswa_members', 'user_id', 'karya_siswa_id')
+            ->withPivot(['peran', 'urutan'])
+            ->withTimestamps();
     }
 }

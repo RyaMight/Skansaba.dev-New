@@ -3,6 +3,7 @@
 namespace App\Livewire\Components;
 
 use App\Models\KaryaSiswa;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -29,7 +30,7 @@ class SidebarMenu extends Component
         $user = auth()->user();
 
         // Return empty array if user is not authenticated
-        if (!$user) {
+        if (! $user) {
             return [];
         }
 
@@ -37,29 +38,32 @@ class SidebarMenu extends Component
         $isModerator = $user->isModerator();
         $pendingKaryaCount = $isAdmin ? KaryaSiswa::where('status', 'review')->count() : 0;
         $moderatorPendingCount = $isModerator
-            ? KaryaSiswa::where('status', 'review')->where('user_id', '!=', $user->id)->count()
+            ? KaryaSiswa::where('status', 'review')
+                ->where('user_id', '!=', $user->id)
+                ->whereDoesntHave('members', fn ($q) => $q->where('users.id', $user->id))
+                ->count()
             : 0;
 
-        $canAccess = fn(array $access) => in_array($user->role, $access, true)
+        $canAccess = fn (array $access) => in_array($user->role, $access, true)
             || (in_array('moderator', $access, true) && $isModerator);
 
         return collect($this->allMenuItems())
-            ->filter(fn($item) => $canAccess($item['access']))
+            ->filter(fn ($item) => $canAccess($item['access']))
             ->map(function ($item) use ($user, $isAdmin, $pendingKaryaCount, $moderatorPendingCount) {
-                if (!$isAdmin && $item['key'] === 'karya_siswa') {
+                if (! $isAdmin && $item['key'] === 'karya_siswa') {
                     $item['label'] = 'Karya Saya';
                 }
 
                 if ($item['key'] === 'karya_verifikasi' && $pendingKaryaCount > 0) {
                     $item['has_badge'] = true;
                     $item['badge_count'] = $pendingKaryaCount;
-                    $item['badge_title'] = $pendingKaryaCount . ' karya perlu verifikasi';
+                    $item['badge_title'] = $pendingKaryaCount.' karya perlu verifikasi';
                 }
 
                 if ($item['key'] === 'moderator_verifikasi' && $moderatorPendingCount > 0) {
                     $item['has_badge'] = true;
                     $item['badge_count'] = $moderatorPendingCount;
-                    $item['badge_title'] = $moderatorPendingCount . ' karya siswa lain perlu verifikasi';
+                    $item['badge_title'] = $moderatorPendingCount.' karya siswa lain perlu verifikasi';
                 }
 
                 if ($item['key'] === 'settings' && $user->isUsingDefaultPassword()) {
@@ -145,7 +149,7 @@ class SidebarMenu extends Component
                 'label' => 'Akun Siswa RPL',
                 'route' => 'siswa-rpl.index',
                 'icon' => 'academic-cap',
-                'access' => ['admin', 'guru'],
+                'access' => ['admin', 'guru', 'moderator'],
             ],
             [
                 'key' => 'karya_verifikasi',
@@ -284,11 +288,11 @@ class SidebarMenu extends Component
      */
     public function isActive(string $routeName): bool
     {
-        if (!$routeName) {
+        if (! $routeName) {
             return false;
         }
 
-        return request()->routeIs($routeName) || request()->routeIs($routeName . '.index');
+        return request()->routeIs($routeName) || request()->routeIs($routeName.'.index');
     }
 
     /**
@@ -296,7 +300,7 @@ class SidebarMenu extends Component
      */
     public function toggleMobile()
     {
-        $this->isMobileOpen = !$this->isMobileOpen;
+        $this->isMobileOpen = ! $this->isMobileOpen;
     }
 
     /**
@@ -327,7 +331,7 @@ class SidebarMenu extends Component
      * Kelompokkan menu agar sidebar tidak terlihat padat.
      * Urutan grup dipaksa lewat $groupOrder, bukan urutan alfabet.
      */
-    private function groupMenuItems(array $menuItems): \Illuminate\Support\Collection
+    private function groupMenuItems(array $menuItems): Collection
     {
         $groupOrder = ['Utama', 'Moderator', 'Karya', 'Konten', 'Akun & Sistem'];
 

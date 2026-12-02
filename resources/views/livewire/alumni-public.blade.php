@@ -111,15 +111,16 @@
                                     <div class="border-t border-slate-100 p-4 dark:border-gray-800">
                                         @if($alumni->status_alumni)
                                             @php
-                                                $statusChip = match ($alumni->status_alumni) {
-                                                    'kerja' => 'border-emerald-200/80 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
-                                                    'kuliah' => 'border-sky-200/80 bg-sky-50 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300',
-                                                    'wirausaha' => 'border-violet-200/80 bg-violet-50 text-violet-800 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300',
-                                                    default => 'border-slate-200 bg-slate-50 text-slate-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300',
+                                                $statusDot = match ($alumni->status_alumni) {
+                                                    'kerja' => 'bg-emerald-500',
+                                                    'kuliah' => 'bg-sky-500',
+                                                    'wirausaha' => 'bg-violet-500',
+                                                    default => 'bg-slate-400 dark:bg-gray-500',
                                                 };
                                             @endphp
                                             <div class="flex flex-wrap items-center gap-2">
-                                                <span class="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold {{ $statusChip }}">
+                                                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                                                    <span class="h-1.5 w-1.5 rounded-full {{ $statusDot }}"></span>
                                                     {{ $alumni->status_alumni_label }}
                                                 </span>
                                             </div>

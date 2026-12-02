@@ -136,11 +136,8 @@
             <div class="max-w-6xl mx-auto">
                 {{-- Section Title dengan Styling Menarik --}}
                 <div class="text-center mb-16">
-                    <div class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-100 to-purple-100 dark:from-blue-900/30 dark:to-purple-900/30 rounded-full mb-4">
-                        <svg class="w-5 h-5 text-blue-600 dark:text-blue-400 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
-                        </svg>
-                        <span class="text-sm font-semibold text-blue-900 dark:text-blue-100">{{ __('Saluran Kontak Kami') }}</span>
+                    <div class="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                        {{ __('Saluran Kontak Kami') }}
                     </div>
                     <h2 class="type-section-title text-gray-900 dark:text-gray-50 mb-4">
                         {{ __('Pilih platform yang') }} <br class="hidden sm:inline">

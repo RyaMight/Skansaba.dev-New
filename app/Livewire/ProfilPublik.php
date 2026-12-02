@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\KaryaSiswa;
 use App\Models\Prestasi;
 use App\Models\User;
+use App\Services\MarkdownService;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -22,13 +23,14 @@ class ProfilPublik extends Component
         $user = User::resolveProfile($slug);
 
         // Tidak ditemukan / bukan siswa aktif -> 404
-        if (!$user || !$user->isSiswa()) {
+        if (! $user || ! $user->isSiswa()) {
             abort(404);
         }
 
         $this->profileUser = $user;
 
-        $this->karya = KaryaSiswa::where('user_id', $user->id)
+        $this->karya = KaryaSiswa::forContributor($user->id)
+            ->with('members:id,name')
             ->published()
             ->latest('published_at')
             ->take(6)
@@ -46,10 +48,10 @@ class ProfilPublik extends Component
         $saluran = $this->profileUser->saluran_kontak ?? [];
 
         return view('livewire.profil-publik', [
-            'title' => ($this->profileUser->name ?? 'Profil') . ' - Profil Siswa RPL',
-            'readmeHtml' => app(\App\Services\MarkdownService::class)->parseReadme($this->profileUser->profil_readme),
+            'title' => ($this->profileUser->name ?? 'Profil').' - Profil Siswa RPL',
+            'readmeHtml' => app(MarkdownService::class)->parseReadme($this->profileUser->profil_readme),
             'saluran' => $saluran,
-            'showEmail' => !empty($saluran['email']['active']) && !empty($this->profileUser->email),
+            'showEmail' => ! empty($saluran['email']['active']) && ! empty($this->profileUser->email),
         ]);
     }
 }

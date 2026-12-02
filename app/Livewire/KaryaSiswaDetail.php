@@ -8,33 +8,38 @@ use Livewire\Component;
 class KaryaSiswaDetail extends Component
 {
     public $karya;
+
     public $relatedKaryas;
 
     public function mount($id)
     {
-        $query = KaryaSiswa::with('user');
-
-        // Pemilik karya & admin/guru dapat melihat preview karya meskipun masih draft/review
+        $query = KaryaSiswa::with(['user', 'members']);
         $user = auth()->user();
-        $canViewUnpublished = $user && in_array($user->role, ['admin', 'guru'], true);
 
-        if (!$canViewUnpublished) {
-            $query->where(function ($q) use ($user) {
-                $q->where('status', 'published');
-                if ($user) {
-                    $q->orWhere('user_id', $user->id);
+        $query->where(function ($q) use ($user): void {
+            $q->where('status', 'published');
+
+            if ($user) {
+                // Pembuat utama dan anggota tim selalu dapat mempratinjau karya miliknya
+                $q->orWhere('user_id', $user->id)
+                    ->orWhereHas('members', fn ($m) => $m->where('users.id', $user->id));
+
+                // Verifikator (admin, guru, dan moderator siswa) dapat melihat preview karya yang sedang diajukan
+                if ($user->canVerifyKarya()) {
+                    $q->orWhere('status', 'review');
                 }
-            });
-        }
+            }
+        });
 
         $this->karya = $query->findOrFail($id);
 
         // Get related karya by kategori or tahun
-        $this->relatedKaryas = KaryaSiswa::where('status', 'published')
+        $this->relatedKaryas = KaryaSiswa::withCount('members')
+            ->where('status', 'published')
             ->where('id', '!=', $this->karya->id)
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->where('kategori', $this->karya->kategori)
-                      ->orWhere('tahun', $this->karya->tahun);
+                    ->orWhere('tahun', $this->karya->tahun);
             })
             ->latest()
             ->limit(3)

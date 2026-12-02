@@ -111,7 +111,7 @@ class ModeratorKeamanan extends Component
         ]));
 
         if (count($identifiers) === 0) {
-            session()->flash('error', 'Akun ini tidak memiliki email atau NISN untuk dibuka blokirnya.');
+            session()->flash('error', 'Akun ini tidak memiliki email atau NIS untuk dibuka blokirnya.');
 
             return;
         }

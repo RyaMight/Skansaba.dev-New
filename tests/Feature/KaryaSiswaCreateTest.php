@@ -2,9 +2,11 @@
 
 use App\Livewire\KaryaSiswaDetail;
 use App\Livewire\KaryaSiswaManager;
+use App\Livewire\KaryaSiswaVerifikasi;
 use App\Models\KaryaSiswa;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -73,6 +75,7 @@ test('siswa can create and submit new karya for verification', function () {
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->set('judul', 'Sistem Otomasi IoT Pertanian')
         ->set('kategori', 'iot')
@@ -91,7 +94,7 @@ test('siswa can create and submit new karya for verification', function () {
     expect($karya)->not->toBeNull()
         ->and($karya->user_id)->toBe($siswa->id)
         ->and($karya->nama_siswa)->toBe('Ahmad Faiz')
-        ->and($karya->kelas)->toBe('XII RPL 2')
+        ->and($karya->kelas)->toBe('RPL')
         ->and($karya->status)->toBe('review')
         ->and($karya->kategori)->toBe('iot')
         ->and($karya->teknologi)->toContain('ESP32');
@@ -164,6 +167,7 @@ test('screenshots limit is enforced at max 7 files', function () {
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->set('judul', 'Proyek Melebihi Batas Screenshot')
         ->set('kategori', 'web')
@@ -316,6 +320,7 @@ test('create and edit modal renders simpan perubahan button', function () {
     // 1. Create mode modal shows only "Simpan Draft"
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->assertSet('showCreateModal', true)
         ->assertDontSee('Simpan Perubahan')
@@ -456,6 +461,7 @@ test('siswa can upload up to 7 screenshots and save successfully', function () {
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->set('judul', 'Proyek Lengkap Tujuh Screenshot')
         ->set('kategori', 'web')
@@ -549,6 +555,7 @@ test('deskripsi singkat, tech stack, thumbnail, screenshot, and bukti kepemilika
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->set('judul', 'Proyek Tanpa Kelengkapan')
         ->set('kategori', 'web')
@@ -571,6 +578,7 @@ test('tech stack field remains visible when kategori lainnya is selected', funct
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->set('kategori', 'lainnya')
         ->assertSee('Nama Kategori Lainnya')
@@ -611,4 +619,135 @@ test('editing karya requires cover, screenshot, and bukti if existing ones are r
             'screenshots',
             'bukti_files',
         ]);
+});
+
+test('create karya modal displays field guidance popovers', function () {
+    $siswa = User::factory()->create([
+        'role' => 'siswa',
+        'name' => 'Ahmad Faiz',
+    ]);
+
+    Livewire::actingAs($siswa)
+        ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
+        ->call('openCreateModal')
+        ->assertSee('Panduan Judul Karya')
+        ->assertSee('Panduan Karya Personal & Team')
+        ->assertSee('Panduan Pemilihan Kategori')
+        ->assertSee('Panduan Teknologi / Tech Stack')
+        ->assertSee('Panduan Deskripsi Singkat')
+        ->assertSee('Panduan Deskripsi Lengkap Proyek')
+        ->assertSee('Panduan Tautan Demo')
+        ->assertSee('Panduan Tautan Repositori')
+        ->assertSee('Panduan Cover Utama Proyek')
+        ->assertSee('Panduan Screenshots Aplikasi')
+        ->assertSee('Panduan Bukti Kepemilikan Karya')
+        ->assertSee('Panduan Video Demo Karya');
+});
+
+test('draft and review detail button opens authentic preview privately for owner and team only', function () {
+    $owner = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Pembuat Draft']);
+    $member = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Anggota Draft']);
+    $outsider = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Siswa Lain']);
+    $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+    $moderator = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'is_moderator' => true]);
+
+    $draft = KaryaSiswa::create([
+        'user_id' => $owner->id,
+        'nama_siswa' => $owner->name,
+        'kelas' => 'RPL',
+        'tahun' => 2026,
+        'judul' => 'Karya Draft Preview Privat',
+        'deskripsi_singkat' => 'Ringkasan draft.',
+        'deskripsi' => 'Deskripsi lengkap draft untuk preview asli.',
+        'kategori' => 'web',
+        'tipe_karya' => KaryaSiswa::TIPE_TEAM,
+        'teknologi' => ['Laravel'],
+        'status' => 'draft',
+    ]);
+    $draft->members()->sync([$member->id => ['peran' => 'UI/UX', 'urutan' => 1]]);
+
+    // Detail button on owner & teammate draft cards points directly to route('karya.detail')
+    $previewUrl = route('karya.detail', $draft->id);
+    Livewire::actingAs($owner)
+        ->test(KaryaSiswaManager::class)
+        ->assertSeeHtml('href="'.$previewUrl.'"');
+
+    Livewire::actingAs($member)
+        ->test(KaryaSiswaManager::class)
+        ->assertSeeHtml('href="'.$previewUrl.'"');
+
+    // Owner and teammate can view authentic preview with simple Mode Preview indicator
+    $this->actingAs($owner)
+        ->get($previewUrl)
+        ->assertOk()
+        ->assertSee('Mode Preview')
+        ->assertSee('Karya Draft Preview Privat');
+
+    $this->actingAs($member)
+        ->get($previewUrl)
+        ->assertOk()
+        ->assertSee('Mode Preview');
+
+    // Guest, unrelated student, moderator, and admin cannot view someone else's private draft
+    Auth::logout();
+    $this->get($previewUrl)->assertNotFound();
+    $this->actingAs($outsider)->get($previewUrl)->assertNotFound();
+    $this->actingAs($moderator)->get($previewUrl)->assertNotFound();
+    $this->actingAs($admin)->get($previewUrl)->assertNotFound();
+});
+
+test('verifiers including moderator can view authentic preview for karya in review', function () {
+    $owner = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Pembuat Review']);
+    $outsider = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Siswa Biasa']);
+    $moderator = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'is_moderator' => true]);
+    $guru = User::factory()->create(['role' => 'guru', 'status' => 'active']);
+
+    $reviewKarya = KaryaSiswa::create([
+        'user_id' => $owner->id,
+        'nama_siswa' => $owner->name,
+        'kelas' => 'RPL',
+        'tahun' => 2026,
+        'judul' => 'Karya Review Untuk Preview',
+        'deskripsi_singkat' => 'Ringkasan review.',
+        'deskripsi' => 'Deskripsi lengkap karya dalam status review.',
+        'kategori' => 'web',
+        'teknologi' => ['Laravel'],
+        'status' => 'review',
+    ]);
+
+    $previewUrl = route('karya.detail', $reviewKarya->id);
+
+    // Owner card Detail links to preview during review
+    Livewire::actingAs($owner)
+        ->test(KaryaSiswaManager::class)
+        ->assertSeeHtml('href="'.$previewUrl.'"');
+
+    // Verifikasi page shows direct authentic preview link
+    Livewire::actingAs($moderator)
+        ->test(KaryaSiswaVerifikasi::class)
+        ->assertSee('Preview Tampilan Publik')
+        ->assertSeeHtml('href="'.$previewUrl.'"');
+
+    // Owner, moderator, and guru can access the authentic preview while in review
+    $this->actingAs($owner)
+        ->get($previewUrl)
+        ->assertOk()
+        ->assertSee('Mode Preview')
+        ->assertSee('Karya Review Untuk Preview');
+
+    $this->actingAs($moderator)
+        ->get($previewUrl)
+        ->assertOk()
+        ->assertSee('Mode Preview');
+
+    $this->actingAs($guru)
+        ->get($previewUrl)
+        ->assertOk()
+        ->assertSee('Mode Preview');
+
+    // Guest and unrelated student still cannot view review karya
+    Auth::logout();
+    $this->get($previewUrl)->assertNotFound();
+    $this->actingAs($outsider)->get($previewUrl)->assertNotFound();
 });

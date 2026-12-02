@@ -37,7 +37,7 @@
                     <input 
                         type="text" 
                         wire:model.live="search" 
-                        placeholder="Cari judul, nama siswa, kelas..."
+                        placeholder="Cari judul, nama siswa..."
                         class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#12B4E0] focus:border-transparent"
                     >
                 </div>
@@ -129,7 +129,7 @@
                                 <td class="px-6 py-4">
                                     <div class="text-sm">
                                         <div class="font-medium text-gray-900 dark:text-gray-50">{{ $prestasi->nama_siswa }}</div>
-                                        <div class="text-gray-500 dark:text-gray-400">{{ $prestasi->kelas }}</div>
+                                        <div class="text-gray-500 dark:text-gray-400">RPL</div>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4">
@@ -265,31 +265,17 @@
                                             @error('judul') <p class="text-red-600 dark:text-red-400 text-sm mt-1">{{ $message }}</p> @enderror
                                         </div>
 
-                                        {{-- Nama Siswa & Kelas --}}
-                                        <div class="grid grid-cols-2 gap-4">
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
-                                                    Nama Siswa <span class="text-red-500">*</span>
-                                                </label>
-                                                <input 
-                                                    type="text" 
-                                                    wire:model="nama_siswa"
-                                                    class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#12B4E0] focus:border-transparent"
-                                                >
-                                                @error('nama_siswa') <p class="text-red-600 dark:text-red-400 text-sm mt-1">{{ $message }}</p> @enderror
-                                            </div>
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
-                                                    Kelas <span class="text-red-500">*</span>
-                                                </label>
-                                                <input 
-                                                    type="text" 
-                                                    wire:model="kelas"
-                                                    class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#12B4E0] focus:border-transparent"
-                                                    placeholder="Contoh: XII RPL 1"
-                                                >
-                                                @error('kelas') <p class="text-red-600 dark:text-red-400 text-sm mt-1">{{ $message }}</p> @enderror
-                                            </div>
+                                        {{-- Nama Siswa --}}
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+                                                Nama Siswa <span class="text-red-500">*</span>
+                                            </label>
+                                            <input 
+                                                type="text" 
+                                                wire:model="nama_siswa"
+                                                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#12B4E0] focus:border-transparent"
+                                            >
+                                            @error('nama_siswa') <p class="text-red-600 dark:text-red-400 text-sm mt-1">{{ $message }}</p> @enderror
                                         </div>
 
                                         {{-- Jenis & Tingkat --}}

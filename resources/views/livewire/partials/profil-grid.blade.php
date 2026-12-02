@@ -1,15 +1,4 @@
 {{-- Grid Profil Siswa Asli (35 Akun Siswa RPL dari Database) - Format 3 Kolom Sesuai Screenshot --}}
-@php
-    $avatarPalettes = [
-        'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
-        'bg-sky-500/10 text-sky-400 border-sky-500/20 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
-        'bg-amber-500/10 text-amber-400 border-amber-500/20 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
-        'bg-indigo-500/10 text-indigo-400 border-indigo-500/20 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30',
-        'bg-teal-500/10 text-teal-400 border-teal-500/20 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30',
-        'bg-rose-500/10 text-rose-400 border-rose-500/20 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
-    ];
-@endphp
-
 <div class="space-y-6">
     {{-- Filter Bar Profil Siswa --}}
     <div class="flex flex-wrap items-center justify-start gap-2">
@@ -74,137 +63,151 @@
             </button>
         </div>
     @else
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6 text-left">
-            @foreach($siswas as $index => $siswa)
+        @php
+            $profilPerFrame = 8;
+            $profilFrames = $siswas->chunk($profilPerFrame);
+            $profilTotal = $siswas->count();
+        @endphp
+
+        <div
+            x-data="{ frame: 0, totalFrames: {{ $profilFrames->count() }} }"
+            wire:key="profil-frames-{{ md5($search.'|'.$filterProfil.'|'.$profilTotal) }}"
+            class="space-y-5"
+        >
+            @foreach($profilFrames as $frameIndex => $frameSiswas)
+                <div
+                    x-show="frame === {{ $frameIndex }}"
+                    @if(!$loop->first) style="display: none" @endif
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0 translate-x-2"
+                    x-transition:enter-end="opacity-100 translate-x-0"
+                    class="grid grid-cols-1 gap-6 text-left sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+                >
+                    @foreach($frameSiswas as $siswa)
                 @php
-                    $palette = $avatarPalettes[$siswa->id % count($avatarPalettes)];
-                    $verifiedSkills = $siswa->verified_tags_list;
-                    $studentTechs = $siswa->keahlian_list;
-                    $karyaTechs = $siswa->karyaSiswas
-                        ->flatMap(fn ($k) => is_array($k->teknologi) ? $k->teknologi : [])
+                    // Kreator proyek: judul karya (milik sendiri + tim), maks 6 baris.
+                    $projects = $siswa->karyaSiswas
+                        ->pluck('judul')
+                        ->filter()
                         ->unique()
-                        ->values()
-                        ->all();
+                        ->take(6)
+                        ->values();
+
+                    // Skill saat hover: pakai tech stack, fallback ke teknologi karya.
+                    $skills = array_slice($siswa->keahlian_list, 0, 5);
+                    if (count($skills) === 0) {
+                        $skills = $siswa->karyaSiswas
+                            ->flatMap(fn ($k) => is_array($k->teknologi) ? $k->teknologi : [])
+                            ->unique()
+                            ->take(5)
+                            ->values()
+                            ->all();
+                    }
                 @endphp
 
                 <a
                     href="{{ $siswa->profil_url }}"
-                    class="group h-full bg-white dark:bg-gray-900 rounded-xl p-4 sm:p-5 border border-slate-200/90 dark:border-gray-800 hover:border-sky-500/70 dark:hover:border-sky-500/60 shadow-xs transition-colors duration-150 flex flex-col justify-between"
+                    style="--card-accent: {{ $globalSettings->primary_color_style }};"
+                    class="card-profile group relative flex h-[300px] w-full max-w-[250px] flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] border-2 border-[color:var(--card-accent)] bg-[#0f172a] px-4 text-center shadow-[4px_4px_0_0_var(--card-accent)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--card-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:bg-[#0b1220] dark:focus-visible:ring-offset-gray-950"
+                    aria-label="{{ __('Lihat profil') }} {{ $siswa->name }}"
                 >
-                    <div class="flex-1 flex flex-col">
-                        {{-- Header: Avatar & Identitas Siswa --}}
-                        <div class="flex items-start gap-3.5">
-                            <div class="w-12 h-12 {{ $siswa->photoFrameClass('rounded-xl') }} overflow-hidden border {{ $siswa->photo_url ? 'border-slate-200 dark:border-gray-700 bg-slate-100 dark:bg-gray-800' : $palette }} flex items-center justify-center text-sm font-bold shrink-0">
-                                @if($siswa->photo_url)
-                                    <img
-                                        src="{{ $siswa->photo_url }}"
-                                        alt="{{ $siswa->name }}"
-                                        width="48"
-                                        height="48"
-                                        class="w-full h-full object-cover"
-                                        loading="lazy"
-                                    >
-                                @else
-                                    {{ $siswa->initials() }}
-                                @endif
-                            </div>
+                    @if($siswa->isModerator())
+                        <x-moderator-badge size="xs" class="absolute right-2 top-2 z-20" />
+                    @endif
 
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-start justify-between gap-2">
-                                    <h3 class="type-card-title-xs text-slate-900 dark:text-gray-50 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors line-clamp-1" title="{{ $siswa->name }}">
-                                        {{ $siswa->name }}
-                                    </h3>
-                                    @if($siswa->isModerator())
-                                        <x-moderator-badge size="xs" class="shrink-0" />
-                                    @endif
-                                </div>
-
-                                <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                                    <span class="text-xs text-slate-500 dark:text-gray-400 font-mono truncate max-w-[200px]">
-                                        {{ '@' . ($siswa->username ?: $siswa->id) }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Bio atau Ringkasan Portofolio --}}
-                        <div class="mt-3">
-                            @if($siswa->bio)
-                                <p class="type-body-xs text-slate-600 dark:text-gray-300 line-clamp-2">
-                                    {{ $siswa->bio }}
-                                </p>
-                            @elseif($siswa->karyaSiswas->isNotEmpty())
-                                <p class="type-body-xs text-slate-600 dark:text-gray-300 line-clamp-2">
-                                    {{ __('Kreator proyek') }} <span class="font-semibold text-slate-800 dark:text-gray-100">{{ $siswa->karyaSiswas->pluck('judul')->join(', ') }}</span>.
-                                </p>
-                            @else
-                                <p class="type-body-xs text-slate-500 dark:text-gray-400 line-clamp-2">
-                                    {{ __('Siswa Rekayasa Perangkat Lunak SMKN 1 Bantul.') }}
-                                </p>
-                            @endif
-                        </div>
-
-                        {{-- Role Terverifikasi / Tech Stack / Jurusan --}}
-                        <div class="mt-3 flex flex-wrap items-center gap-1.5">
-                            @if(count($verifiedSkills) > 0)
-                                @foreach(array_slice($verifiedSkills, 0, 2) as $skill)
-                                    <x-verified-tag-badge :tag="$skill" size="xs" />
-                                @endforeach
-                                @if(count($verifiedSkills) > 2)
-                                    <span class="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                                        +{{ count($verifiedSkills) - 2 }}
-                                    </span>
-                                @endif
-                            @endif
-
-                            @if(count($studentTechs) > 0)
-                                @foreach(array_slice($studentTechs, 0, 3) as $tech)
-                                    <span class="px-2 py-0.5 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 rounded-md text-[10px] font-bold">
-                                        {{ $tech }}
-                                    </span>
-                                @endforeach
-                                @if(count($studentTechs) > 3)
-                                    <span class="text-[10px] font-medium text-slate-400 dark:text-gray-500">
-                                        +{{ count($studentTechs) - 3 }}
-                                    </span>
-                                @endif
-                            @elseif(count($karyaTechs) > 0 && count($verifiedSkills) === 0)
-                                @foreach(array_slice($karyaTechs, 0, 3) as $tech)
-                                    <span class="px-2 py-0.5 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 rounded-md text-[10px] font-bold">
-                                        {{ $tech }}
-                                    </span>
-                                @endforeach
-                            @elseif(count($verifiedSkills) === 0)
-                                <span class="px-2 py-0.5 bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 border border-slate-200/80 dark:border-gray-700 rounded-md text-[10px] font-bold">
-                                    {{ __('Rekayasa Perangkat Lunak') }}
-                                </span>
-                            @endif
-                        </div>
+                    {{-- Foto Profil --}}
+                    <div class="card-photo mb-2.5 flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[color:var(--card-accent)] bg-slate-800 text-xl font-bold text-white transition-transform duration-300 ease-out hover:scale-110 hover:-translate-y-1">
+                        @if($siswa->photo_url)
+                            <img
+                                src="{{ $siswa->photo_url }}"
+                                alt="{{ $siswa->name }}"
+                                width="80"
+                                height="80"
+                                class="h-full w-full object-cover"
+                                loading="lazy"
+                            >
+                        @else
+                            {{ $siswa->initials() }}
+                        @endif
                     </div>
 
-                    {{-- Footer: Status Karya & CTA Lihat Profil --}}
-                    <div class="mt-auto pt-3 border-t border-slate-100 dark:border-gray-800/80 flex items-center justify-between gap-2">
-                        @if($siswa->published_karya_count > 0)
-                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                <span>{{ $siswa->published_karya_count }} {{ __('Karya Terpublikasi') }}</span>
-                            </span>
-                        @else
-                            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-gray-400">
-                                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-gray-600"></span>
-                                <span>{{ __('Siswa RPL') }}</span>
-                            </span>
-                        @endif
+                    {{-- Nama akun (bukan username) --}}
+                    <h3 class="card-title line-clamp-1 text-[19px] font-normal leading-tight text-[#fefefe]" title="{{ $siswa->name }}">
+                        {{ $siswa->name }}
+                    </h3>
 
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform shrink-0">
-                            <span>{{ __('Lihat Profil') }}</span>
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    {{-- Kreator proyek (maks 6 baris); fallback: Siswa RPL --}}
+                    <div class="card-projects mt-1 w-full space-y-px">
+                        @forelse($projects as $judul)
+                            <p class="line-clamp-1 text-[12px] leading-snug text-[#9aa4b2]" title="{{ $judul }}">{{ $judul }}</p>
+                        @empty
+                            <p class="text-[12px] leading-snug text-[#9aa4b2]">{{ __('Siswa RPL') }}</p>
+                        @endforelse
+                    </div>
+
+                    {{-- Reveal saat hover: Skill (tech stack) + Lihat Profil --}}
+                    <div class="pointer-events-none mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-500 group-hover:mt-3 group-hover:max-h-40 group-hover:opacity-100">
+                        @if(count($skills) > 0)
+                            <div class="flex flex-wrap justify-center gap-1">
+                                @foreach($skills as $skill)
+                                    <span class="rounded border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-medium text-[#cbd5e1]">
+                                        {{ $skill }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        @endif
+                        <span class="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-[color:var(--card-accent)]">
+                            {{ __('Lihat Profil') }}
+                            <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                             </svg>
                         </span>
                     </div>
                 </a>
+                    @endforeach
+                </div>
             @endforeach
+
+            @if($profilFrames->count() > 1)
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                    <p class="text-[11px] text-slate-500 dark:text-gray-400">
+                        {{ __('Menampilkan') }}
+                        <span x-text="(frame * {{ $profilPerFrame }}) + 1"></span>–<span x-text="Math.min((frame + 1) * {{ $profilPerFrame }}, {{ $profilTotal }})"></span>
+                        {{ __('dari') }} {{ $profilTotal }} {{ __('siswa') }}
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <button
+                            type="button"
+                            @click="frame = Math.max(0, frame - 1)"
+                            :disabled="frame === 0"
+                            :class="frame === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300'"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-gray-900 text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-gray-800 transition cursor-pointer"
+                            aria-label="{{ __('Geser ke kiri') }}"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                            <span>{{ __('Sebelumnya') }}</span>
+                        </button>
+
+                        <span class="min-w-14 text-center text-xs font-semibold text-slate-600 dark:text-gray-300 tabular-nums" x-text="`${frame + 1} / ${totalFrames}`"></span>
+
+                        <button
+                            type="button"
+                            @click="frame = Math.min(totalFrames - 1, frame + 1)"
+                            :disabled="frame === totalFrames - 1"
+                            :class="frame === totalFrames - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300'"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-gray-900 text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-gray-800 transition cursor-pointer"
+                            aria-label="{{ __('Geser ke kanan') }}"
+                        >
+                            <span>{{ __('Berikutnya') }}</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            @endif
         </div>
     @endif
 </div>

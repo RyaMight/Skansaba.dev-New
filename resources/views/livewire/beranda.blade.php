@@ -1,4 +1,4 @@
-﻿<div class="overflow-x-clip">
+<div class="overflow-x-clip">
     {{-- ============================================ --}}
     {{-- Hero: slider foto tunggal ala skansaba.dev --}}
     {{-- 1 foto di tengah, tanpa tetangga, crossfade --}}
@@ -575,7 +575,7 @@
                                     <h3 class="type-card-title-sm text-gray-950 dark:text-white">{{ $item->judul }}</h3>
                                     @if($item->nama_siswa)
                                         <p class="type-meta text-slate-600 dark:text-white/80 mt-1 min-h-8 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 sm:translate-y-1 sm:group-hover:translate-y-0 transition-all duration-300">
-                                            {{ $item->nama_siswa }}{{ $item->kategori ? ' Â· ' . $item->kategori : '' }}
+                                            {{ $item->isTeam() ? ($item->nama_tim ?: $item->nama_siswa . ' · Team') : $item->nama_siswa }}{{ $item->kategori ? ' · ' . $item->kategori : '' }}
                                         </p>
                                     @else
                                         {{-- Penyeimbang: kartu tanpa nama tetap punya dua baris
@@ -738,66 +738,71 @@
                 class="prestasi-track flex items-stretch gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain touch-pan-x pt-2 pb-2 lg:gap-6"
             >
                 @foreach($prestasiTerbaru as $prestasi)
-                    <div
+                    @php
+                        $badges = array_values(array_filter([$prestasi->jenis], fn ($value) => filled($value)));
+                    @endphp
+
+                    <a
+                        href="{{ route('prestasi.detail', $prestasi->id) }}"
+                        data-tilt
                         data-reveal
-                        @class([
-                            'prestasi-card flex shrink-0 items-stretch',
-                            'reveal-from-top' => $loop->even,
-                            'reveal-from-bottom' => $loop->odd,
-                        ])
+                        aria-label="Lihat detail prestasi {{ $prestasi->judul }}"
+                        class="shine-sweep tilt-card prestasi-card group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.10)] transition-[transform,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-gray-200 hover:shadow-[0_20px_44px_rgba(15,23,42,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-950 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700 dark:focus-visible:outline-white"
                     >
-                        <a
-                            href="{{ route('prestasi.detail', $prestasi->id) }}"
-                            data-tilt
-                            aria-label="Lihat detail prestasi {{ $prestasi->judul }}"
-                            class="shine-sweep tilt-card group flex h-full w-full flex-col overflow-hidden rounded-3xl bg-white p-3 shadow-[0_8px_24px_rgba(15,23,42,0.10)] transition-shadow duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_20px_44px_rgba(15,23,42,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-950 dark:bg-gray-900 dark:focus-visible:outline-white"
-                            >
-                            <div class="relative aspect-video overflow-hidden rounded-2xl bg-slate-100 dark:bg-gray-800">
-                                @if ($prestasi->gambar_url)
-                                    <img
-                                        src="{{ $prestasi->gambar_url }}"
-                                        alt="{{ $prestasi->judul }}"
-                                        loading="lazy"
-                                        decoding="async"
-                                        class="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                                    >
-                                @else
-                                    <div class="absolute inset-0 flex items-center justify-center text-slate-400 dark:text-gray-600">
-                                        <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.16-5.16a2.25 2.25 0 013.18 0l5.16 5.16m-2.25-2.25l1.41-1.41a2.25 2.25 0 013.18 0l3.34 3.34M3.75 19.5h16.5A1.5 1.5 0 0021.75 18V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12A1.5 1.5 0 003.75 19.5z" />
-                                        </svg>
-                                    </div>
-                                @endif
-
-                                @if ($prestasi->tingkat)
-                                    <span class="absolute left-3 top-3 inline-flex items-center rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-gray-900 shadow-sm backdrop-blur dark:bg-gray-900/90 dark:text-gray-50">
-                                        {{ __(ucfirst($prestasi->tingkat)) }}
-                                    </span>
-                                @endif
-                            </div>
-
-                            <div class="flex flex-1 flex-col px-2 pb-1 pt-4 lg:px-3 lg:pb-2 lg:pt-5">
-                                <h3 class="type-card-title-sm line-clamp-2 text-gray-900 transition-colors duration-200 group-hover:text-gray-600 dark:text-gray-50 dark:group-hover:text-gray-300">
-                                    {{ $prestasi->judul }}
-                                </h3>
-
-                                @if ($prestasi->deskripsi_excerpt)
-                                    <p class="type-body-sm mt-2 line-clamp-2 text-gray-600 dark:text-gray-300">
-                                        {{ html_entity_decode($prestasi->deskripsi_excerpt, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
-                                    </p>
-                                @endif
-
-                                <div class="mt-auto flex items-center justify-end pt-5">
-                                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-[11px] font-semibold text-gray-900 transition-colors duration-200 group-hover:bg-slate-200 dark:bg-white/10 dark:text-gray-50 dark:group-hover:bg-white/15">
-                                        {{ __('Lihat Detail') }}
-                                        <svg class="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
-                                        </svg>
-                                    </span>
+                        <div class="relative aspect-video overflow-hidden bg-slate-100 dark:bg-gray-800">
+                            @if ($prestasi->gambar_url)
+                                <img
+                                    src="{{ $prestasi->gambar_url }}"
+                                    alt="{{ $prestasi->judul }}"
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                                >
+                            @else
+                                <div class="absolute inset-0 flex items-center justify-center text-slate-400 dark:text-gray-600">
+                                    <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.16-5.16a2.25 2.25 0 013.18 0l5.16 5.16m-2.25-2.25l1.41-1.41a2.25 2.25 0 013.18 0l3.34 3.34M3.75 19.5h16.5A1.5 1.5 0 0021.75 18V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12A1.5 1.5 0 003.75 19.5z" />
+                                    </svg>
                                 </div>
+                            @endif
+
+                            @if ($prestasi->tingkat)
+                                <span class="absolute left-3 top-3 inline-flex items-center rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-gray-900 shadow-sm backdrop-blur dark:bg-gray-900/90 dark:text-gray-50">
+                                    {{ __(ucfirst($prestasi->tingkat)) }}
+                                </span>
+                            @endif
+                        </div>
+
+                        <div class="flex flex-1 flex-col p-5 lg:p-6">
+                            <h3 class="type-card-title-sm line-clamp-2 text-gray-900 transition-colors duration-200 group-hover:text-gray-600 dark:text-gray-50 dark:group-hover:text-gray-300">
+                                {{ $prestasi->judul }}
+                            </h3>
+
+                            @if ($prestasi->deskripsi_excerpt)
+                                <p class="type-body-sm mt-2 line-clamp-2 text-gray-600 dark:text-gray-300">
+                                    {{ html_entity_decode($prestasi->deskripsi_excerpt, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
+                                </p>
+                            @endif
+
+                            <div class="mt-auto flex items-center justify-between gap-3 pt-5">
+                                <div class="flex min-w-0 flex-wrap items-center gap-2">
+                                    @foreach ($badges as $badge)
+                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-slate-400 dark:bg-gray-500"></span>
+                                            {{ $badge }}
+                                        </span>
+                                    @endforeach
+                                </div>
+
+                                <span class="type-link-xs inline-flex shrink-0 items-center gap-1.5 text-gray-950 dark:text-gray-50">
+                                    {{ __('Lihat Detail') }}
+                                    <svg class="h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
+                                    </svg>
+                                </span>
                             </div>
-                        </a>
-                    </div>
+                        </div>
+                    </a>
                 @endforeach
             </div>
 
@@ -1068,8 +1073,8 @@
                                 @endif
 
                                 @if($item->is_highlight)
-                                    <span class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 dark:bg-gray-900/90 text-gray-900 dark:text-gray-50 shadow-sm backdrop-blur">
-                                        â­ {{ __('Unggulan') }}
+                                    <span class="absolute left-3 top-3 inline-flex items-center rounded-md bg-slate-900/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm dark:bg-black/60">
+                                        {{ __('Unggulan') }}
                                     </span>
                                 @endif
                             </div>

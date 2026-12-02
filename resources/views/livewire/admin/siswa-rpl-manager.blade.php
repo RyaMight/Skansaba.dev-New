@@ -1,4 +1,7 @@
 <div class="min-h-screen bg-slate-50 dark:bg-gray-950 py-8">
+    @php
+        $verifikasiRouteName = auth()->user()?->isModerator() ? 'moderator.verifikasi' : 'karya-siswa.verifikasi';
+    @endphp
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {{-- Header --}}
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
@@ -7,18 +10,20 @@
                 <p class="text-sm text-slate-500 dark:text-gray-400 mt-1">Daftar akun siswa Jurusan RPL, status verifikasi keahlian, dan kurasi portofolio karya.</p>
             </div>
             <div class="flex items-center gap-2.5">
-                <button 
-                    type="button" 
-                    wire:click="openCreateModal"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-slate-900 dark:bg-sky-600 rounded-lg hover:bg-slate-800 dark:hover:bg-sky-500 transition shadow-xs cursor-pointer"
-                >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                    </svg>
-                    Tambah Akun Siswa
-                </button>
+                @if($canManageAccounts)
+                    <button
+                        type="button"
+                        wire:click="openCreateModal"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-slate-900 dark:bg-sky-600 rounded-lg hover:bg-slate-800 dark:hover:bg-sky-500 transition shadow-xs cursor-pointer"
+                    >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Tambah Akun Siswa
+                    </button>
+                @endif
                 <a 
-                    href="{{ route('karya-siswa.verifikasi') }}" 
+                    href="{{ route($verifikasiRouteName) }}"
                     wire:navigate
                     class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/20 border border-sky-200 dark:border-sky-500/30 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/30 transition shadow-xs"
                 >
@@ -61,7 +66,7 @@
                     <input 
                         type="text" 
                         wire:model.live.debounce.300ms="search" 
-                        placeholder="Cari nama, NISN, username, email..." 
+                        placeholder="Cari nama, NIS, username, email..." 
                         class="w-full pl-9 pr-3 py-2 text-xs bg-white dark:bg-gray-800 text-slate-800 dark:text-gray-100 border border-slate-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
                     >
                     <svg class="w-4 h-4 text-slate-400 dark:text-gray-500 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -106,8 +111,9 @@
                     <thead class="bg-slate-50 dark:bg-gray-800/70 border-b border-slate-200 dark:border-gray-800 text-slate-500 dark:text-gray-400 font-semibold uppercase tracking-wider">
                         <tr>
                             <th class="py-3 px-4">Siswa</th>
-                            <th class="py-3 px-4">Kelas / NISN</th>
+                            <th class="py-3 px-4">Jurusan / NIS</th>
                             <th class="py-3 px-4">Tag Verified (Role)</th>
+                            <th class="py-3 px-4">Tech Stack</th>
                             <th class="py-3 px-4">Portofolio Karya</th>
                             <th class="py-3 px-4">Status</th>
                             <th class="py-3 px-4 text-right">Aksi</th>
@@ -141,37 +147,61 @@
                                     </div>
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    <p class="font-medium text-slate-800 dark:text-gray-200">{{ $student->kelas ?: '-' }}</p>
-                                    <p class="text-[11px] text-slate-400 dark:text-gray-500">NISN: {{ $student->nisn ?: '-' }}</p>
+                                    <p class="font-medium text-slate-800 dark:text-gray-200">RPL</p>
+                                    <p class="text-[11px] text-slate-400 dark:text-gray-500">NIS: {{ $student->nisn ?: '-' }}</p>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <div class="flex flex-wrap items-center gap-1 max-w-[280px]">
                                         @forelse($student->verified_tags_list as $tag)
                                             <span class="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-                                                <span>✓ {{ $tag }}</span>
-                                                <button 
-                                                    type="button" 
-                                                    wire:click="revokeTag({{ $student->id }}, '{{ $tag }}')"
-                                                    wire:confirm="Cabut tag '{{ $tag }}' dari {{ $student->name }}?"
-                                                    class="p-0.5 text-emerald-600 dark:text-emerald-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/20 rounded transition cursor-pointer"
-                                                    title="Cabut tag {{ $tag }}"
-                                                >
-                                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                                                    </svg>
-                                                </button>
+<span>✓ {{ $tag }}</span>
+                                                @if($canManageAccounts)
+                                                    <button
+                                                        type="button"
+                                                        wire:click="revokeTag({{ $student->id }}, '{{ $tag }}')"
+                                                        wire:confirm="Cabut tag '{{ $tag }}' dari {{ $student->name }}?"
+                                                        class="p-0.5 text-emerald-600 dark:text-emerald-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/20 rounded transition cursor-pointer"
+                                                        title="Cabut tag {{ $tag }}"
+                                                    >
+                                                        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                                        </svg>
+                                                    </button>
+                                                @endif
                                             </span>
                                         @empty
                                             <span class="text-slate-400 dark:text-gray-500 italic text-[11px]">Belum ada tag</span>
                                         @endforelse
 
+                                        @if($canManageAccounts)
+                                            <button
+                                                type="button"
+                                                wire:click="openTagModal({{ $student->id }})"
+                                                class="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/20 border border-sky-200 dark:border-sky-500/30 rounded hover:bg-sky-100 dark:hover:bg-sky-500/30 transition cursor-pointer"
+                                                title="Beri / Cabut Tag"
+                                            >
+                                                + Tag
+                                            </button>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    <div class="flex flex-wrap items-center gap-1 max-w-[260px]">
+                                        @forelse($student->keahlian_list as $tech)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30">
+                                                {{ $tech }}
+                                            </span>
+                                        @empty
+                                            <span class="text-slate-400 dark:text-gray-500 italic text-[11px]">Belum ada</span>
+                                        @endforelse
+
                                         <button 
                                             type="button" 
-                                            wire:click="openTagModal({{ $student->id }})" 
+                                            wire:click="openTechStackModal({{ $student->id }})"
                                             class="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/20 border border-sky-200 dark:border-sky-500/30 rounded hover:bg-sky-100 dark:hover:bg-sky-500/30 transition cursor-pointer"
-                                            title="Beri / Cabut Tag"
+                                            title="Atur Tech Stack"
                                         >
-                                            + Tag
+                                            Atur
                                         </button>
                                     </div>
                                 </td>
@@ -182,7 +212,7 @@
                                         </span>
                                         @if($student->pending_karya > 0)
                                             <a 
-                                                href="{{ route('karya-siswa.verifikasi', ['userId' => $student->id]) }}" 
+                                                href="{{ route($verifikasiRouteName, ['userId' => $student->id]) }}"
                                                 wire:navigate
                                                 class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30 hover:bg-amber-100 transition shadow-2xs"
                                                 title="Siswa ini punya karya menunggu verifikasi"
@@ -194,7 +224,18 @@
                                     </div>
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    @if($student->isModerator() && !$canManageModerator)
+                                    @if(!$canManageAccounts)
+                                        <span
+                                            @class([
+                                                'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-not-allowed',
+                                                'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30' => $student->status === 'active',
+                                                'bg-slate-100 dark:bg-gray-800 text-slate-500 dark:text-gray-400 border-slate-200 dark:border-gray-700' => $student->status !== 'active',
+                                            ])
+                                            title="Hanya admin atau guru yang dapat mengubah status akun"
+                                        >
+                                            {{ $student->status === 'active' ? 'Aktif' : 'Nonaktif' }}
+                                        </span>
+                                    @elseif($student->isModerator() && !$canManageModerator)
                                         <span
                                             @class([
                                                 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-not-allowed',
@@ -248,14 +289,26 @@
                                                 </button>
                                             @endif
                                         @endif
+                                        @if($canManageAccounts)
+                                            <button
+                                                type="button"
+                                                wire:click="openTagModal({{ $student->id }})"
+                                                class="p-1.5 text-slate-500 dark:text-gray-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 rounded-lg transition"
+                                                title="Atur Tag Role Verified"
+                                            >
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                                                </svg>
+                                            </button>
+                                        @endif
                                         <button 
                                             type="button" 
-                                            wire:click="openTagModal({{ $student->id }})" 
+                                            wire:click="openTechStackModal({{ $student->id }})"
                                             class="p-1.5 text-slate-500 dark:text-gray-400 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-500/15 rounded-lg transition"
-                                            title="Atur Tag Keahlian"
+                                            title="Atur Tech Stack"
                                         >
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
                                             </svg>
                                         </button>
                                         <button 
@@ -274,7 +327,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-12 text-center text-slate-400 dark:text-gray-500">
+                                <td colspan="7" class="py-12 text-center text-slate-400 dark:text-gray-500">
                                     Tidak ada data siswa yang cocok dengan pencarian / filter.
                                 </td>
                             </tr>
@@ -314,17 +367,10 @@
                         @error('name') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-semibold text-slate-700 dark:text-gray-200 mb-1">NISN (Nomor Induk Siswa Nasional)</label>
-                            <input type="text" wire:model="nisn" placeholder="Contoh: 0061234567" class="w-full px-3 py-2 bg-white dark:bg-gray-800 text-slate-800 dark:text-gray-100 border border-slate-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                            @error('nisn') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-slate-700 dark:text-gray-200 mb-1">Kelas</label>
-                            <input type="text" wire:model="kelas" placeholder="Contoh: XII RPL 1" class="w-full px-3 py-2 bg-white dark:bg-gray-800 text-slate-800 dark:text-gray-100 border border-slate-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                            @error('kelas') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
-                        </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-gray-200 mb-1">NIS (Nomor Induk Siswa)</label>
+                        <input type="text" wire:model="nisn" placeholder="Contoh: 0061234567" class="w-full px-3 py-2 bg-white dark:bg-gray-800 text-slate-800 dark:text-gray-100 border border-slate-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        @error('nisn') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -391,7 +437,7 @@
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-gray-800">
                     <div>
                         <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50">Kelola Tag Role Verified Siswa</h3>
-                        <p class="text-xs text-slate-500 dark:text-gray-400">Siswa: <strong class="text-slate-800 dark:text-gray-100">{{ $targetStudent?->name }}</strong> ({{ $targetStudent?->kelas ?? '-' }})</p>
+                        <p class="text-xs text-slate-500 dark:text-gray-400">Siswa: <strong class="text-slate-800 dark:text-gray-100">{{ $targetStudent?->name }}</strong> (RPL)</p>
                     </div>
                     <button type="button" wire:click="closeTagModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-gray-200">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -411,7 +457,7 @@
                         <div class="flex flex-wrap gap-2 p-3 bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700 rounded-xl">
                             @foreach($currentTags as $tag)
                                 <span class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-lg text-xs font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-                                    <span>✓ {{ $tag }}</span>
+                                    <span class="inline-flex items-center gap-1"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> {{ $tag }}</span>
                                     <button 
                                         type="button" 
                                         wire:click="revokeTag({{ $targetStudent->id }}, '{{ $tag }}')"
@@ -455,7 +501,7 @@
                                 </button>
                             @else
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 text-slate-400 dark:text-gray-500 opacity-60 cursor-not-allowed">
-                                    <span>✓ {{ $tag }}</span>
+                                    <span class="inline-flex items-center gap-1"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> {{ $tag }}</span>
                                 </span>
                             @endif
                         @endforeach
@@ -471,6 +517,92 @@
                         Selesai
                     </button>
                 </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- MODAL ATUR TECH STACK SISWA (ADMIN, GURU, MODERATOR) --}}
+    @if($editingTechStudentId)
+        @php
+            $targetTechStudent = \App\Models\User::find($editingTechStudentId);
+            $currentTechs = \App\Models\User::parseCommaList($techStack);
+            $techPresets = ['PHP', 'Laravel', 'Tailwind CSS', 'JavaScript', 'Vue.js', 'MySQL', 'Flutter', 'Figma', 'Python', 'Git', 'Docker'];
+        @endphp
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-2xs transition-opacity" wire:click="closeTechStackModal"></div>
+
+            <div class="relative bg-white dark:bg-gray-900 rounded-2xl shadow-xl max-w-lg w-full p-6 border border-slate-200 dark:border-gray-700 z-10 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-gray-800">
+                    <div>
+                        <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50">Atur Tech Stack Siswa</h3>
+                        <p class="text-xs text-slate-500 dark:text-gray-400">Siswa: <strong class="text-slate-800 dark:text-gray-100">{{ $targetTechStudent?->name }}</strong> ({{ $targetTechStudent?->kelas ?? '-' }})</p>
+                    </div>
+                    <button type="button" wire:click="closeTechStackModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-gray-200">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <form wire:submit="saveTechStack" class="space-y-4 text-xs">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block font-semibold text-slate-700 dark:text-gray-200">Keahlian / Tech Stack</label>
+                            <span class="text-[10px] text-slate-400">{{ count($currentTechs) }}/{{ \App\Models\User::MAX_TECH_STACK }} item</span>
+                        </div>
+                        <input
+                            type="text"
+                            wire:model.live.debounce.300ms="techStack"
+                            maxlength="255"
+                            placeholder="Contoh: Laravel, Tailwind CSS, Vue.js, Figma, Git"
+                            class="w-full px-3 py-2 bg-white dark:bg-gray-800 text-slate-800 dark:text-gray-100 border border-slate-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                        >
+                        <p class="text-[11px] text-slate-400 dark:text-gray-500 mt-1">Pisahkan dengan koma. Maksimal 5 item, bebas dari nama role/prospek karir.</p>
+                        @error('techStack') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="p-3 bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700 rounded-xl">
+                        <p class="text-[10px] font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-2">Pratinjau Badge</p>
+                        @if(count($currentTechs) > 0)
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach($currentTechs as $tech)
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30">
+                                        {{ $tech }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        @else
+                            <p class="text-[11px] text-slate-400 italic">Belum ada tech stack.</p>
+                        @endif
+                    </div>
+
+                    <div>
+                        <p class="text-[10px] font-semibold text-slate-500 dark:text-gray-400 uppercase tracking-wider mb-2">Pilihan Cepat</p>
+                        <div class="flex flex-wrap gap-1">
+                            @foreach($techPresets as $preset)
+                                <button
+                                    type="button"
+                                    wire:click="addTechStackPreset('{{ $preset }}')"
+                                    class="px-2 py-0.5 rounded text-[10px] bg-white dark:bg-gray-800 hover:bg-sky-50 dark:hover:bg-sky-500/20 hover:text-sky-700 dark:hover:text-sky-300 text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-gray-700 transition cursor-pointer"
+                                >
+                                    + {{ $preset }}
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-gray-800">
+                        <button type="button" wire:click="closeTechStackModal" class="px-4 py-2 border border-slate-300 dark:border-gray-700 rounded-lg font-bold text-slate-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-gray-800">
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            wire:loading.attr="disabled"
+                            class="px-5 py-2 bg-slate-900 dark:bg-sky-600 text-white rounded-lg font-bold hover:bg-slate-800 dark:hover:bg-sky-500 transition shadow-xs disabled:opacity-60 cursor-pointer"
+                        >
+                            <span wire:loading.remove wire:target="saveTechStack">Simpan Tech Stack</span>
+                            <span wire:loading wire:target="saveTechStack">Menyimpan...</span>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     @endif
@@ -511,7 +643,7 @@
                                 @endif
                             </div>
                             <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
-                                {{ $viewingStudent->kelas ?: 'Belum diisi kelas' }} • NISN: {{ $viewingStudent->nisn ?: '-' }}
+                                RPL • NIS: {{ $viewingStudent->nisn ?: '-' }}
                             </p>
                             <div class="flex flex-wrap items-center gap-1.5 mt-2">
                                 @forelse($viewingStudent->verified_tags_list as $tag)
@@ -562,7 +694,8 @@
                                     wire:navigate
                                     class="text-xs font-bold text-amber-700 dark:text-amber-400 hover:text-amber-900 underline flex items-center gap-1"
                                 >
-                                    <span>⚠️ Verifikasi Karya Menunggu Review</span>
+                                    <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                                    <span>Verifikasi Karya Menunggu Review</span>
                                 </a>
                             @endif
                         </div>

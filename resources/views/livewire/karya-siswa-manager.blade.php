@@ -3,9 +3,20 @@
         {{-- Header Section --}}
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
             <div>
-                <h1 class="type-section-title text-slate-900 dark:text-gray-50">
-                    {{ auth()->user()->role === 'siswa' ? __('Karya Saya') : __('Koleksi Karya Siswa') }}
-                </h1>
+                <div class="flex items-center gap-2">
+                    <h1 class="type-section-title text-slate-900 dark:text-gray-50">
+                        {{ auth()->user()->role === 'siswa' ? __('Karya Saya') : __('Koleksi Karya Siswa') }}
+                    </h1>
+                    @if(auth()->user()->role === 'siswa')
+                        <x-info-popover
+                            title="Panduan Halaman Karya Saya"
+                            example="1) Buat Karya -> 2) Simpan sebagai Draft -> 3) Kirim untuk verifikasi"
+                            tips="Selama masih berstatus Draft, kamu bebas mengedit karya kapan saja. Setelah dikirim ke verifikasi, karya akan ditinjau guru/moderator dan tidak dapat diedit."
+                        >
+                            Kelola karya portofolio <strong>Personal</strong> maupun <strong>Team</strong> di sini. Karya yang disetujui akan otomatis tampil di galeri publik dan profilmu.
+                        </x-info-popover>
+                    @endif
+                </div>
                 <p class="text-sm text-slate-500 dark:text-gray-400 mt-1">
                     {{ __('Portofolio proyek software, desain, dan aplikasi yang dibuat oleh siswa RPL.') }}
                 </p>
@@ -483,7 +494,7 @@
                                                 <span>{{ __('Lihat Detail') }}</span>
                                             </button>
 
-                                            @if($log->status === 'rejected' || $log->karyaSiswa->status === 'draft')
+                                            @if(auth()->user()->role === 'siswa' && $log->karyaSiswa->user_id === auth()->id() && $log->karyaSiswa->status === 'draft')
                                                 <button 
                                                     type="button" 
                                                     wire:click="openEditModal({{ $log->karya_siswa_id }})"
@@ -524,18 +535,27 @@
         @else
             {{-- Toolbar: Pencarian & Filter --}}
             <div class="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-800 p-4 mb-6 shadow-xs">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {{-- Search Input --}}
                 <div class="relative sm:col-span-2 lg:col-span-2">
                     <input 
                         type="text" 
                         wire:model.live.debounce.300ms="search" 
-                        placeholder="{{ __('Cari judul proyek, nama siswa, atau kelas...') }}" 
+                        placeholder="{{ __('Cari judul proyek, tim, atau nama siswa...') }}" 
                         class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
                     >
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
+                </div>
+
+                {{-- Filter Tipe Karya --}}
+                <div>
+                    <select wire:model.live="filterTipe" class="w-full px-3 py-2 text-xs border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
+                        <option value="">{{ __('Semua Tipe') }}</option>
+                        <option value="personal">{{ __('Karya Personal') }}</option>
+                        <option value="team">{{ __('Karya Team') }}</option>
+                    </select>
                 </div>
 
                 {{-- Filter Kategori --}}
@@ -625,11 +645,21 @@
                                         @else {{ __('Draft') }} @endif
                                     </span>
 
-                                    @if($karya->kategori)
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 dark:bg-gray-900/90 text-slate-700 dark:text-gray-200 shadow-2xs border border-slate-200/60 dark:border-gray-700">
-                                            {{ ucfirst($karya->kategori) }}
-                                        </span>
-                                    @endif
+                                    <div class="flex items-center gap-1.5">
+                                        @if($karya->isTeam())
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-600/95 text-white shadow-2xs">
+                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                                <span>{{ __('Team') }}</span>
+                                            </span>
+                                        @endif
+                                        @if($karya->kategori)
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 dark:bg-gray-900/90 text-slate-700 dark:text-gray-200 shadow-2xs border border-slate-200/60 dark:border-gray-700">
+                                                {{ ucfirst($karya->kategori) }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
 
@@ -639,10 +669,16 @@
                                     {{ $karya->judul }}
                                 </h3>
 
-                                <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-gray-400 mt-1">
-                                    <span class="font-medium text-slate-700 dark:text-gray-200">{{ $karya->nama_siswa }}</span>
-                                    <span>•</span>
-                                    <span>{{ $karya->kelas ?: 'RPL' }}</span>
+                                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-gray-400 mt-1">
+                                    @if($karya->isTeam())
+                                        <span class="font-medium text-slate-700 dark:text-gray-200">{{ $karya->nama_tim ?: $karya->nama_siswa }}</span>
+                                        <span>•</span>
+                                        <span class="text-sky-600 dark:text-sky-400 font-semibold">{{ $karya->contributorsCount() }} {{ __('kontributor') }}</span>
+                                    @else
+                                        <span class="font-medium text-slate-700 dark:text-gray-200">{{ $karya->nama_siswa }}</span>
+                                        <span>•</span>
+                                        <span>RPL</span>
+                                    @endif
                                     @if($karya->tahun)
                                         <span>•</span>
                                         <span>{{ $karya->tahun }}</span>
@@ -713,6 +749,16 @@
                                                 </span>
                                             </div>
                                         </div>
+                                    @elseif($karya->catatan_admin)
+                                        <div class="flex items-start gap-2 p-2.5 rounded-lg bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/50">
+                                            <svg class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                            </svg>
+                                            <div class="text-[11px] leading-snug min-w-0">
+                                                <span class="font-bold text-rose-800 dark:text-rose-300 block">{{ __('Butuh Perbaikan (Draft)') }}</span>
+                                                <span class="text-rose-700 dark:text-rose-200 line-clamp-2 block mt-0.5">{{ $karya->catatan_admin }}</span>
+                                            </div>
+                                        </div>
                                     @else
                                         <div class="flex items-start gap-2 p-2 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
                                             <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -731,7 +777,49 @@
                         {{-- Card Footer: Aksi Karya Siswa --}}
                         <div class="px-4 sm:px-5 py-3.5 bg-slate-50 dark:bg-gray-800/80 border-t border-slate-100 dark:border-gray-800 flex items-center justify-between gap-3 mt-auto">
                             @if(auth()->user()->role === 'siswa')
-                                @if($karya->status === 'draft')
+                                @if(auth()->id() !== $karya->user_id)
+                                    @if($karya->status === 'published')
+                                        <a 
+                                            href="{{ route('karya.detail', $karya->id) }}" 
+                                            target="_blank"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 border border-sky-200/80 dark:border-sky-500/20 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/20 transition cursor-pointer shrink-0"
+                                        >
+                                            <span>{{ __('Lihat Publik') }}</span>
+                                            <span class="text-[10px]">&nearr;</span>
+                                        </a>
+                                    @else
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-gray-300 bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg truncate" title="{{ __('Hanya uploader karya yang dapat mengubah atau mengajukan karya tim ini.') }}">
+                                            {{ __('Anggota Tim • Dikelola :nama', ['nama' => \Illuminate\Support\Str::words($karya->nama_siswa, 2, '')]) }}
+                                        </span>
+                                    @endif
+
+                                    @if($karya->status === 'published')
+                                        <button 
+                                            type="button" 
+                                            wire:click="openDetailModal({{ $karya->id }})" 
+                                            class="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
+                                        >
+                                            <svg class="w-3.5 h-3.5 text-slate-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            <span>{{ __('Detail') }}</span>
+                                        </button>
+                                    @else
+                                        <a 
+                                            href="{{ route('karya.detail', $karya->id) }}" 
+                                            target="_blank"
+                                            class="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
+                                            title="{{ __('Lihat preview tampilan asli karya') }}"
+                                        >
+                                            <svg class="w-3.5 h-3.5 text-slate-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            <span>{{ __('Detail') }}</span>
+                                        </a>
+                                    @endif
+                                @elseif($karya->status === 'draft')
                                     <div class="flex items-center gap-1.5 shrink-0">
                                         <button 
                                             type="button" 
@@ -742,17 +830,18 @@
                                             <svg class="w-3 h-3 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                             <span>{{ __('Edit') }}</span>
                                         </button>
-                                        <button 
-                                            type="button" 
-                                            wire:click="openDetailModal({{ $karya->id }})" 
+                                        <a 
+                                            href="{{ route('karya.detail', $karya->id) }}" 
+                                            target="_blank"
                                             class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
+                                            title="{{ __('Lihat preview tampilan asli karya saat dipublikasikan') }}"
                                         >
                                             <svg class="w-3.5 h-3.5 text-slate-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                             </svg>
                                             <span>{{ __('Detail') }}</span>
-                                        </button>
+                                        </a>
                                         <button 
                                             type="button" 
                                             wire:click="confirmDelete({{ $karya->id }})" 
@@ -797,17 +886,32 @@
                                     @endif
 
                                     <div class="flex items-center gap-1.5 ml-auto shrink-0">
-                                        <button 
-                                            type="button" 
-                                            wire:click="openDetailModal({{ $karya->id }})" 
-                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
-                                        >
-                                            <svg class="w-3.5 h-3.5 text-slate-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                            </svg>
-                                            <span>{{ __('Detail') }}</span>
-                                        </button>
+                                        @if($karya->status === 'review')
+                                            <a 
+                                                href="{{ route('karya.detail', $karya->id) }}" 
+                                                target="_blank"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
+                                                title="{{ __('Lihat preview tampilan asli karya') }}"
+                                            >
+                                                <svg class="w-3.5 h-3.5 text-slate-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                </svg>
+                                                <span>{{ __('Detail') }}</span>
+                                            </a>
+                                        @else
+                                            <button 
+                                                type="button" 
+                                                wire:click="openDetailModal({{ $karya->id }})" 
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
+                                            >
+                                                <svg class="w-3.5 h-3.5 text-slate-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                                </svg>
+                                                <span>{{ __('Detail') }}</span>
+                                            </button>
+                                        @endif
 
                                         @if($karya->status !== 'review')
                                             <button 
@@ -1008,12 +1112,18 @@
                     {{-- Info Siswa & Proyek --}}
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 dark:bg-gray-800/80 rounded-xl border border-slate-200/80 dark:border-gray-700">
                         <div>
-                            <span class="text-slate-400 block mb-0.5">{{ __('Siswa Pembuat') }}</span>
+                            <span class="text-slate-400 block mb-0.5">{{ $detailKarya->isTeam() ? __('Uploader') : __('Siswa Pembuat') }}</span>
                             <span class="font-bold text-slate-900 dark:text-gray-50">{{ $detailKarya->nama_siswa }}</span>
                         </div>
                         <div>
-                            <span class="text-slate-400 block mb-0.5">{{ __('Kelas') }}</span>
-                            <span class="font-semibold text-slate-800 dark:text-gray-200">{{ $detailKarya->kelas ?: '-' }}</span>
+                            <span class="text-slate-400 block mb-0.5">{{ $detailKarya->isTeam() ? __('Tipe / Tim') : __('Jurusan') }}</span>
+                            <span class="font-semibold text-slate-800 dark:text-gray-200">
+                                @if($detailKarya->isTeam())
+                                    {{ __('Team') }}{{ $detailKarya->nama_tim ? ' • ' . $detailKarya->nama_tim : '' }}
+                                @else
+                                    RPL
+                                @endif
+                            </span>
                         </div>
                         <div>
                             <span class="text-slate-400 block mb-0.5">{{ __('Tahun') }}</span>
@@ -1024,6 +1134,35 @@
                             <span class="font-semibold text-slate-800 dark:text-gray-200">{{ $detailKarya->published_at ? $detailKarya->published_at->translatedFormat('d M Y') : __('Belum') }}</span>
                         </div>
                     </div>
+
+                    @if($detailKarya->isTeam())
+                        <div class="p-4 rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800/40 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-gray-200">{{ __('Kontributor Tim') }}</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30">
+                                    {{ $detailKarya->contributorsCount() }} {{ __('Anggota') }}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-slate-900 dark:text-gray-50 truncate">{{ $detailKarya->user?->name ?? $detailKarya->nama_siswa }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $detailKarya->peran_pembuat ?: __('Uploader') }}</p>
+                                    </div>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Uploader') }}</span>
+                                </div>
+                                @foreach($detailKarya->members as $member)
+                                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-slate-900 dark:text-gray-50 truncate">{{ $member->name }}</p>
+                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $member->pivot?->peran ?: __('Anggota Tim') }}</p>
+                                        </div>
+                                        <span class="text-[10px] font-semibold text-slate-500 dark:text-gray-400 shrink-0">RPL</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
                     {{-- Demo & Repository Links --}}
                     @if($detailKarya->url_demo || $detailKarya->url_repo)
@@ -1093,7 +1232,7 @@
 
                 {{-- Modal Footer --}}
                 <div wire:key="modal-detail-karya-footer" class="shrink-0 mt-auto px-6 py-3.5 border-t border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-800/80 flex flex-wrap items-center justify-between gap-2">
-                    @if(auth()->user()->role !== 'siswa' || $detailKarya->status !== 'review')
+                    @if(auth()->user()->role !== 'siswa' || ($detailKarya->user_id === auth()->id() && $detailKarya->status !== 'review'))
                         <button 
                             type="button" 
                             wire:click="confirmDelete({{ $detailKarya->id }})" 
@@ -1104,16 +1243,31 @@
                             </svg>
                             <span>{{ __('Hapus Karya Ini') }}</span>
                         </button>
-                    @else
+                    @elseif($detailKarya->user_id === auth()->id())
                         <div class="inline-flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400 font-medium">
                             <svg class="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                             </svg>
                             <span>{{ __('Terkunci dari perubahan selama proses verifikasi') }}</span>
                         </div>
+                    @else
+                        <div class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-gray-400 font-medium">
+                            <span>{{ __('Dikelola oleh uploader karya') }}</span>
+                        </div>
                     @endif
 
                     <div class="flex items-center gap-2">
+                        @if($detailKarya->status !== 'published' && ($detailKarya->hasContributor(auth()->id()) || (auth()->user()?->canVerifyKarya() && $detailKarya->status === 'review')))
+                            <a
+                                href="{{ route('karya.detail', $detailKarya->id) }}"
+                                target="_blank"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/25 transition shadow-2xs cursor-pointer"
+                            >
+                                <span>{{ __('Buka Preview Asli') }}</span>
+                                <span class="text-[10px]">&nearr;</span>
+                            </a>
+                        @endif
+
                         @if(auth()->user()->role === 'siswa' && $detailKarya->user_id === auth()->id() && $detailKarya->status === 'draft')
                             <button
                                 type="button"
@@ -1126,7 +1280,7 @@
 
                             <button
                                 type="button"
-                                wire:click="submitDraft({{ $detailKarya->id }})"
+                                wire:click="confirmSubmitDraft({{ $detailKarya->id }})"
                                 class="inline-flex items-center gap-1.5 px-4 py-2 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white rounded-lg text-xs font-bold transition shadow-2xs cursor-pointer"
                             >
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -1294,11 +1448,32 @@
 
                 {{-- Modal Body Form --}}
                 <div wire:key="modal-buat-karya-body" class="flex-1 min-h-0 p-6 overflow-y-auto space-y-5">
+                    @if($editingKaryaId && $editingCatatanAdmin)
+                        <div class="p-3.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-xs">
+                            <div class="flex items-center gap-1.5 font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider text-[11px] mb-1">
+                                <svg class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                                <span>{{ __('Catatan Perbaikan dari Peninjau') }}</span>
+                            </div>
+                            <p class="text-rose-900 dark:text-rose-100 whitespace-pre-line leading-relaxed">{{ $editingCatatanAdmin }}</p>
+                        </div>
+                    @endif
+
                     {{-- Judul Karya --}}
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                            {{ __('Judul Karya / Proyek') }} <span class="text-rose-500">*</span>
-                        </label>
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                {{ __('Judul Karya / Proyek') }} <span class="text-rose-500">*</span>
+                            </label>
+                            <x-info-popover
+                                title="Panduan Judul Karya"
+                                example="Skansaba Pay — Sistem Pembayaran Kantin Digital"
+                                tips="Hindari judul singkat yang terlalu umum seperti 'Project Laravel' atau 'Tugas Akhir'. Gunakan format Nama Aplikasi — Fungsi Utama agar langsung mudah dipahami."
+                            >
+                                Buat judul yang spesifik, ringkas, dan mencerminkan masalah atau solusi utama dari proyek yang kamu buat.
+                            </x-info-popover>
+                        </div>
                         <input 
                             type="text" 
                             wire:model="judul" 
@@ -1308,12 +1483,328 @@
                         @error('judul') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                     </div>
 
+                    {{-- Tipe Karya (Personal vs Team) --}}
+                    <div class="space-y-2.5">
+                        <div class="flex items-center gap-1.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                {{ __('Tipe Karya') }} <span class="text-rose-500">*</span>
+                            </label>
+                            <x-info-popover
+                                title="Panduan Karya Personal & Team"
+                                example="Personal: dikerjakan 1 siswa | Team: misalnya 3 siswa (Frontend, Backend, UI/UX)"
+                                tips="Jika memilih Team, hanya kamu (uploader) yang dapat mengedit data, tetapi karya akan otomatis muncul di profil publik seluruh anggota setelah disetujui."
+                            >
+                                Pilih <strong>Personal</strong> untuk karya individu, atau <strong>Team</strong> jika dikerjakan bersama rekan satu sekolah agar kontribusi setiap anggota tercatat rapi.
+                            </x-info-popover>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button
+                                type="button"
+                                wire:click="$set('tipe_karya', 'personal')"
+                                aria-pressed="{{ $tipe_karya === 'personal' ? 'true' : 'false' }}"
+                                @class([
+                                    'flex items-center gap-3 p-3.5 rounded-xl border text-left transition cursor-pointer',
+                                    'border-sky-500 bg-sky-50/70 dark:bg-sky-500/10 ring-1 ring-sky-500/40' => $tipe_karya === 'personal',
+                                    'border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 hover:border-slate-300 dark:hover:border-gray-600' => $tipe_karya !== 'personal',
+                                ])
+                            >
+                                <span @class([
+                                    'w-9 h-9 rounded-lg flex items-center justify-center shrink-0',
+                                    'bg-sky-600 text-white' => $tipe_karya === 'personal',
+                                    'bg-slate-100 dark:bg-gray-800 text-slate-500 dark:text-gray-400' => $tipe_karya !== 'personal',
+                                ])>
+                                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-xs font-bold text-slate-900 dark:text-gray-50">{{ __('Karya Personal') }}</span>
+                                    <span class="block text-[11px] text-slate-500 dark:text-gray-400">{{ __('Dikerjakan mandiri oleh 1 siswa') }}</span>
+                                </span>
+                            </button>
+
+                            <button
+                                type="button"
+                                wire:click="$set('tipe_karya', 'team')"
+                                aria-pressed="{{ $tipe_karya === 'team' ? 'true' : 'false' }}"
+                                @class([
+                                    'flex items-center gap-3 p-3.5 rounded-xl border text-left transition cursor-pointer',
+                                    'border-sky-500 bg-sky-50/70 dark:bg-sky-500/10 ring-1 ring-sky-500/40' => $tipe_karya === 'team',
+                                    'border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 hover:border-slate-300 dark:hover:border-gray-600' => $tipe_karya !== 'team',
+                                ])
+                            >
+                                <span @class([
+                                    'w-9 h-9 rounded-lg flex items-center justify-center shrink-0',
+                                    'bg-sky-600 text-white' => $tipe_karya === 'team',
+                                    'bg-slate-100 dark:bg-gray-800 text-slate-500 dark:text-gray-400' => $tipe_karya !== 'team',
+                                ])>
+                                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-xs font-bold text-slate-900 dark:text-gray-50">{{ __('Karya Team') }}</span>
+                                    <span class="block text-[11px] text-slate-500 dark:text-gray-400">{{ __('Kolaborasi bersama tim siswa RPL') }}</span>
+                                </span>
+                            </button>
+                        </div>
+                        @error('tipe_karya') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+
+                        @if($tipe_karya === 'team')
+                            <div wire:key="team-composition-panel" class="p-4 rounded-xl border border-sky-200/80 dark:border-sky-800/70 bg-slate-50/80 dark:bg-gray-800/50 space-y-3.5">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                        <p class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">{{ __('Anggota Tim & Kontributor') }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">{{ __('Karya ini otomatis tampil di Profil Publik dan daftar Karya Saya seluruh anggota tim.') }}</p>
+                                    </div>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 shrink-0">
+                                        {{ 1 + count($team_members) }} {{ __('Anggota') }}
+                                    </span>
+                                </div>
+
+                                {{-- Nama Tim (Opsional) --}}
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 dark:text-gray-300 uppercase tracking-wider mb-1">
+                                        {{ __('Nama Tim (Opsional)') }}
+                                    </label>
+                                    <input
+                                        type="text"
+                                        wire:model="nama_tim"
+                                        placeholder="{{ __('Contoh: Tim Skansaba Labs') }}"
+                                        class="w-full px-3 py-2 text-xs border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                    >
+                                    @error('nama_tim') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                                </div>
+
+                                {{-- Daftar Kontributor Tim (Pembuat Utama + Anggota Terpilih) --}}
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold text-slate-600 dark:text-gray-300 uppercase tracking-wider">
+                                            {{ __('Daftar Kontributor & Peran') }}
+                                        </span>
+                                        <span class="text-[10px] text-slate-400 dark:text-gray-500">
+                                            {{ __('Isi atau ubah peran masing-masing anggota di kolom sebelah kanan') }}
+                                        </span>
+                                    </div>
+
+                                    {{-- Uploader (Pemilik Karya) --}}
+                                    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                                        <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                                            @if($teamCreator?->photo_url)
+                                                <img src="{{ $teamCreator->photo_url }}" alt="{{ $teamCreator->name }}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-gray-700">
+                                            @else
+                                                <div class="w-8 h-8 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                                    {{ $teamCreator ? $teamCreator->initials() : 'U' }}
+                                                </div>
+                                            @endif
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-1.5">
+                                                    <span class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $teamCreator?->name }}</span>
+                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Uploader') }}</span>
+                                                </div>
+                                                <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">RPL • {{ __('Dapat edit & ajukan verifikasi') }}</p>
+                                            </div>
+                                        </div>
+                                        <div class="sm:w-52 shrink-0">
+                                            <input
+                                                type="text"
+                                                wire:model="peran_pembuat"
+                                                placeholder="{{ __('Uploader (atau tulis peranmu)') }}"
+                                                aria-label="{{ __('Peran uploader') }}"
+                                                class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-slate-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                            >
+                                        </div>
+                                    </div>
+                                    @error('peran_pembuat') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+
+                                    {{-- Anggota Kontributor Terpilih --}}
+                                    @foreach($team_members as $idx => $member)
+                                        @php
+                                            $isReplacingThis = $replacingMemberIndex === $idx;
+                                        @endphp
+                                        <div
+                                            wire:key="selected-member-{{ $member['user_id'] }}-idx-{{ $idx }}"
+                                            @class([
+                                                'flex flex-col sm:flex-row sm:items-center gap-2.5 p-2.5 rounded-lg border bg-white dark:bg-gray-800 transition',
+                                                'border-sky-500 ring-1 ring-sky-500/40 bg-sky-50/40 dark:bg-sky-500/10' => $isReplacingThis,
+                                                'border-slate-200 dark:border-gray-700' => ! $isReplacingThis,
+                                            ])
+                                        >
+                                            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                                                @if(!empty($member['photo_url']))
+                                                    <img src="{{ $member['photo_url'] }}" alt="{{ $member['name'] }}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-gray-700">
+                                                @else
+                                                    <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                                        {{ $member['initials'] ?? 'S' }}
+                                                    </div>
+                                                @endif
+                                                <div class="min-w-0">
+                                                    <div class="flex items-center gap-1.5">
+                                                        <p class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $member['name'] }}</p>
+                                                        @if($isReplacingThis)
+                                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-500/25 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Pilih pengganti di bawah') }}</span>
+                                                        @endif
+                                                    </div>
+                                                    <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">
+                                                        {{ '@' . ($member['username'] ?: $member['user_id']) }} • RPL
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 sm:w-72 shrink-0">
+                                                <input
+                                                    type="text"
+                                                    wire:model="team_members.{{ $idx }}.peran"
+                                                    placeholder="{{ __('Tulis peran (mis. Frontend / UI-UX)') }}"
+                                                    aria-label="{{ __('Peran :nama', ['nama' => $member['name']]) }}"
+                                                    class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-slate-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                                >
+                                                @if($isReplacingThis)
+                                                    <button
+                                                        type="button"
+                                                        wire:click="cancelReplaceMember"
+                                                        class="px-2 py-1.5 text-[11px] font-bold text-slate-600 dark:text-gray-300 bg-slate-100 dark:bg-gray-700 hover:bg-slate-200 dark:hover:bg-gray-600 rounded-md transition cursor-pointer shrink-0"
+                                                    >
+                                                        {{ __('Batal') }}
+                                                    </button>
+                                                @else
+                                                    <button
+                                                        type="button"
+                                                        wire:click="startReplaceMember({{ $idx }})"
+                                                        class="px-2 py-1.5 text-[11px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-500/30 hover:bg-sky-100 dark:hover:bg-sky-500/25 rounded-md transition cursor-pointer shrink-0"
+                                                        title="{{ __('Ganti kontributor ini dengan siswa lain') }}"
+                                                    >
+                                                        {{ __('Ganti') }}
+                                                    </button>
+                                                @endif
+                                                <button
+                                                    type="button"
+                                                    wire:click="removeTeamMember({{ $idx }})"
+                                                    class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition cursor-pointer shrink-0"
+                                                    title="{{ __('Hapus anggota') }}"
+                                                >
+                                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                @error('team_members') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+                                @error('team_members.*.user_id') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+                                @error('team_members.*.peran') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+
+                                {{-- Pencarian & Pilih / Ganti Anggota Siswa --}}
+                                <div class="pt-1 border-t border-slate-200/80 dark:border-gray-700/80 space-y-2">
+                                    @if($replacingMemberIndex !== null && isset($team_members[$replacingMemberIndex]))
+                                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-xs text-sky-800 dark:text-sky-200">
+                                            <span>
+                                                {!! __('Pilih siswa pengganti untuk :nama (peran akan dipertahankan).', ['nama' => '<strong>' . e($team_members[$replacingMemberIndex]['name']) . '</strong>']) !!}
+                                            </span>
+                                            <button type="button" wire:click="cancelReplaceMember" class="text-[11px] font-bold underline cursor-pointer shrink-0">
+                                                {{ __('Batal') }}
+                                            </button>
+                                        </div>
+                                    @endif
+
+                                    <div class="flex items-center gap-2">
+                                        <div class="relative flex-1">
+                                            <input
+                                                type="text"
+                                                wire:model.live.debounce.250ms="memberSearch"
+                                                placeholder="{{ $replacingMemberIndex !== null ? __('Cari nama atau @username pengganti...') : __('Cari nama atau @username siswa RPL untuk ditambahkan...') }}"
+                                                class="w-full pl-9 pr-9 py-2 text-xs border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                            >
+                                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                            </svg>
+                                            @if(trim($memberSearch) !== '')
+                                                <button
+                                                    type="button"
+                                                    wire:click="$set('memberSearch', '')"
+                                                    title="{{ __('Bersihkan pencarian') }}"
+                                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-gray-200 rounded transition cursor-pointer"
+                                                >
+                                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                                    </svg>
+                                                </button>
+                                            @endif
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            wire:click="toggleBrowseTeamStudents"
+                                            class="px-3 py-2 text-xs font-bold border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-slate-700 dark:text-gray-200 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300 rounded-lg transition cursor-pointer shrink-0"
+                                        >
+                                            {{ $browseTeamStudents ? __('Tutup Daftar') : __('Lihat Daftar Siswa') }}
+                                        </button>
+                                    </div>
+
+                                    @if(!$browseTeamStudents && $replacingMemberIndex === null && (trim($memberSearch) === '' || ltrim(trim($memberSearch), '@') === ''))
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400">
+                                            {{ __('Ketik nama atau @username untuk mencari anggota tim.') }}
+                                        </p>
+                                    @elseif($availableTeamStudents->isNotEmpty())
+                                        <div class="max-h-60 overflow-y-auto space-y-2 pr-0.5">
+                                            @foreach($availableTeamStudents as $candidate)
+                                                <button
+                                                    type="button"
+                                                    wire:key="candidate-{{ $candidate->id }}"
+                                                    wire:click="addTeamMember({{ $candidate->id }})"
+                                                    class="w-full flex items-center justify-between gap-3 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-sky-400 dark:hover:border-sky-500 hover:bg-sky-50/40 dark:hover:bg-sky-500/10 text-left transition cursor-pointer group"
+                                                >
+                                                    <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                                                        @if($candidate->photo_url)
+                                                            <img src="{{ $candidate->photo_url }}" alt="{{ $candidate->name }}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-gray-700">
+                                                        @else
+                                                            <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-gray-700 text-slate-700 dark:text-gray-200 group-hover:bg-sky-600 group-hover:text-white text-xs font-bold flex items-center justify-center transition-colors shrink-0">
+                                                                {{ $candidate->initials() }}
+                                                            </div>
+                                                        @endif
+                                                        <div class="min-w-0">
+                                                            <p class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $candidate->name }}</p>
+                                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">
+                                                                {{ '@' . ($candidate->username ?: $candidate->id) }} • RPL
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-500/30 group-hover:bg-sky-600 group-hover:text-white group-hover:border-sky-600 transition shrink-0">
+                                                        @if($replacingMemberIndex !== null)
+                                                            <span>{{ __('Pilih Pengganti') }}</span>
+                                                        @else
+                                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                                            </svg>
+                                                            <span>{{ __('Tambah') }}</span>
+                                                        @endif
+                                                    </span>
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 italic">{{ __('Tidak ada siswa yang cocok dengan pencarian.') }}</p>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
                     {{-- Kategori & Kategori Lainnya --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Kategori') }} <span class="text-rose-500">*</span>
-                            </label>
+                            <div class="flex items-center gap-1.5 mb-1.5">
+                                <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                    {{ __('Kategori') }} <span class="text-rose-500">*</span>
+                                </label>
+                                <x-info-popover
+                                    title="Panduan Pemilihan Kategori"
+                                    example="Web Development, Mobile App, Game Development, atau IoT"
+                                    tips="Jika bidang karyamu belum tersedia di daftar (misalnya Cybersecurity atau Data Science), pilih 'Lainnya' lalu tulis nama kategorinya."
+                                >
+                                    Pilih kategori utama yang paling menggambarkan platform atau fokus karya agar memudahkan pencarian di etalase publik.
+                                </x-info-popover>
+                            </div>
                             <select 
                                 wire:model.live="kategori" 
                                 class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white"
@@ -1348,9 +1839,19 @@
                             </div>
                         @else
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                    {{ __('Teknologi / Tech Stack') }} <span class="text-rose-500">*</span>
-                                </label>
+                                <div class="flex items-center gap-1.5 mb-1.5">
+                                    <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                        {{ __('Teknologi / Tech Stack') }} <span class="text-rose-500">*</span>
+                                    </label>
+                                    <x-info-popover
+                                        align="right"
+                                        title="Panduan Teknologi / Tech Stack"
+                                        example="Laravel, Tailwind CSS, MySQL, Livewire"
+                                        tips="Pisahkan setiap teknologi dengan tanda koma (,) tanpa simbol aneh. Cukup sebutkan 3-6 teknologi inti yang benar-benar digunakan."
+                                    >
+                                        Tulis bahasa pemrograman, framework, library, database, atau software utama yang membangun karyamu sebagai badge pencarian.
+                                    </x-info-popover>
+                                </div>
                                 <input 
                                     type="text" 
                                     wire:model="teknologi" 
@@ -1364,9 +1865,18 @@
 
                     @if($kategori === 'lainnya')
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Teknologi / Tech Stack') }} <span class="text-rose-500">*</span>
-                            </label>
+                            <div class="flex items-center gap-1.5 mb-1.5">
+                                <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                    {{ __('Teknologi / Tech Stack') }} <span class="text-rose-500">*</span>
+                                </label>
+                                <x-info-popover
+                                    title="Panduan Teknologi / Tech Stack"
+                                    example="Python, FastAPI, PostgreSQL, Docker"
+                                    tips="Pisahkan setiap teknologi dengan tanda koma (,). Cukup cantumkan 3-6 tools utama yang dipakai."
+                                >
+                                    Tulis bahasa pemrograman, framework, library, database, atau software utama yang membangun karyamu sebagai badge pencarian.
+                                </x-info-popover>
+                            </div>
                             <input 
                                 type="text" 
                                 wire:model="teknologi" 
@@ -1379,9 +1889,18 @@
 
                     {{-- Deskripsi Singkat --}}
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                            {{ __('Deskripsi Singkat (Ringkasan)') }} <span class="text-rose-500">*</span>
-                        </label>
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                {{ __('Deskripsi Singkat (Ringkasan)') }} <span class="text-rose-500">*</span>
+                            </label>
+                            <x-info-popover
+                                title="Panduan Deskripsi Singkat"
+                                example="Aplikasi web untuk membantu transaksi non-tunai kantin sekolah dan rekap laporan harian otomatis."
+                                tips="Usahakan maksimal 1-2 kalimat padat (sekitar 100-180 karakter) agar tidak terpotong pada kartu daftar karya."
+                            >
+                                Teks ini tampil langsung sebagai pratinjau di halaman beranda dan galeri karya. Jelaskan manfaat utama aplikasimu dalam satu tarikan napas.
+                            </x-info-popover>
+                        </div>
                         <input 
                             type="text" 
                             wire:model="deskripsi_singkat" 
@@ -1393,9 +1912,18 @@
 
                     {{-- Deskripsi Lengkap --}}
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                            {{ __('Deskripsi Lengkap Proyek') }} <span class="text-rose-500">*</span>
-                        </label>
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                {{ __('Deskripsi Lengkap Proyek') }} <span class="text-rose-500">*</span>
+                            </label>
+                            <x-info-popover
+                                title="Panduan Deskripsi Lengkap Proyek"
+                                example="## Latar Belakang&#10;Antrean kantin saat istirahat sering menumpuk...&#10;&#10;## Fitur Utama&#10;- Pembayaran QRIS & Saldo Siswa&#10;- Laporan Otomatis Kasir"
+                                tips="Mendukung format Markdown (## Subjudul, **tebal**, - daftar poin). Susun menjadi: Latar Belakang, Fitur Utama, Cara Kerja, serta Kontribusimu."
+                            >
+                                Ceritakan proyekmu secara terstruktur layaknya <code>README.md</code> portofolio profesional agar guru/verifikator maupun industri memahami kualitas karyamu.
+                            </x-info-popover>
+                        </div>
                         <textarea 
                             wire:model="deskripsi" 
                             rows="5" 
@@ -1408,9 +1936,18 @@
                     {{-- Tautan Demo dan Repositori --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Tautan Demo / Live Website (Opsional)') }}
-                            </label>
+                            <div class="flex items-center gap-1.5 mb-1.5">
+                                <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                    {{ __('Tautan Demo / Live Website (Opsional)') }}
+                                </label>
+                                <x-info-popover
+                                    title="Panduan Tautan Demo"
+                                    example="https://skansabapay.vercel.app"
+                                    tips="Pastikan link bisa dibuka publik tanpa login lokal (localhost tidak bisa diakses orang lain). Boleh diisi tautan prototype Figma atau APK."
+                                >
+                                    Tautan langsung agar pengunjung atau penguji dapat mencoba aplikasimu secara langsung melalui browser.
+                                </x-info-popover>
+                            </div>
                             <input
                                 type="url"
                                 wire:model="url_demo"
@@ -1421,9 +1958,19 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Tautan Repositori GitHub / GitLab (Opsional)') }}
-                            </label>
+                            <div class="flex items-center gap-1.5 mb-1.5">
+                                <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                    {{ __('Tautan Repositori GitHub / GitLab (Opsional)') }}
+                                </label>
+                                <x-info-popover
+                                    align="right"
+                                    title="Panduan Tautan Repositori"
+                                    example="https://github.com/username/skansaba-pay"
+                                    tips="Pastikan file sensitif seperti .env atau API key tidak ikut ter-commit ke repositori publik."
+                                >
+                                    Tautkan repositori kode sumber jika proyek bersifat terbuka sehingga rekrutmen atau guru pembimbing dapat meninjau kualitas kode kamu.
+                                </x-info-popover>
+                            </div>
                             <input
                                 type="url"
                                 wire:model="url_repo"
@@ -1449,9 +1996,18 @@
                         <div wire:key="cover-section-container" class="p-4 rounded-2xl border border-slate-200 dark:border-gray-800 bg-slate-50/60 dark:bg-gray-800/40 space-y-3">
                             <div class="flex items-start justify-between gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
-                                        {{ __('1. Cover / Thumbnail Utama Proyek') }} <span class="text-rose-500">*</span> <span class="text-slate-400 font-normal">({{ __('Disarankan Rasio 16:9') }})</span>
-                                    </label>
+                                    <div class="flex items-center gap-1.5">
+                                        <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
+                                            {{ __('1. Cover / Thumbnail Utama Proyek') }} <span class="text-rose-500">*</span> <span class="text-slate-400 font-normal">({{ __('Disarankan Rasio 16:9') }})</span>
+                                        </label>
+                                        <x-info-popover
+                                            title="Panduan Cover Utama Proyek"
+                                            example="Mockup halaman beranda aplikasi dengan resolusi tajam 1280x720 px (16:9)"
+                                            tips="Hindari gambar buram, terpotong teksnya, atau foto layar monitor dari kamera HP. Gunakan screenshot asli atau desain cover yang rapi."
+                                        >
+                                            Gambar pertama yang dilihat pengunjung di galeri karya. Gunakan tampilan paling menarik dan representatif dari karyamu.
+                                        </x-info-popover>
+                                    </div>
                                     <p class="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">
                                         {{ __('Gambar sampul utama yang akan tampil di kartu portofolio dan katalog publik (Maks. 3 MB, JPG/PNG/WebP).') }}
                                     </p>
@@ -1539,9 +2095,18 @@
                             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
-                                            {{ __('2. Tangkapan Layar (Screenshots) Aplikasi') }} <span class="text-rose-500">*</span>
-                                        </label>
+                                        <div class="flex items-center gap-1.5">
+                                            <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
+                                                {{ __('2. Tangkapan Layar (Screenshots) Aplikasi') }} <span class="text-rose-500">*</span>
+                                            </label>
+                                            <x-info-popover
+                                                title="Panduan Screenshots Aplikasi"
+                                                example="1) Halaman Login, 2) Dashboard Utama, 3) Form Transaksi, 4) Tampilan Mobile"
+                                                tips="Minimal 1 gambar wajib diunggah (maksimal 7). Kamu juga bisa memilih file lagi untuk menambahkan tangkapan layar secara bertahap."
+                                            >
+                                                Tunjukkan alur fitur penting di dalam aplikasi agar pengunjung mendapat gambaran lengkap tanpa harus menginstal proyekmu.
+                                            </x-info-popover>
+                                        </div>
                                         <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold {{ $totalScreenshots >= 7 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300' }}">
                                             {{ $totalScreenshots }} / 7 {{ __('Foto Terisi') }}
                                         </span>
@@ -1681,9 +2246,18 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
-                                            {{ __('3. Bukti Kepemilikan & Orisinalitas Karya') }} <span class="text-rose-500">*</span>
-                                        </label>
+                                        <div class="flex items-center gap-1.5">
+                                            <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
+                                                {{ __('3. Bukti Kepemilikan & Orisinalitas Karya') }} <span class="text-rose-500">*</span>
+                                            </label>
+                                            <x-info-popover
+                                                title="Panduan Bukti Kepemilikan Karya"
+                                                example="Screenshot editor kode (VS Code) dengan struktur folder & nama proyek, riwayat git commit, atau PDF sertifikat/surat tugas"
+                                                tips="Berkas ini hanya dapat dilihat oleh guru/admin untuk proses verifikasi keaslian karya — tidak dipublikasikan ke pengunjung umum."
+                                            >
+                                                Unggah bukti bahwa karya benar-benar hasil buatanmu atau timmu sendiri (bukan salinan tanpa modifikasi). Jangan unggah file yang berisi password atau API key rahasia.
+                                            </x-info-popover>
+                                        </div>
                                         @if($totalBukti > 0)
                                             <span class="text-[11px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                                                 {{ $totalBukti }} {{ __('Berkas') }}
@@ -1800,9 +2374,18 @@
 
                     {{-- Video Demo (Upload Opsional) --}}
                     <div class="pt-2">
-                        <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                            {{ __('Video Demo Karya (Opsional)') }}
-                        </label>
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                {{ __('Video Demo Karya (Opsional)') }}
+                            </label>
+                            <x-info-popover
+                                title="Panduan Video Demo Karya"
+                                example="Rekaman layar 30-90 detik berformat MP4 yang memperlihatkan alur utama aplikasi berjalan"
+                                tips="Kompres video terlebih dahulu agar ukuran file tetap ringan (maksimal 20 MB) dan cepat dimuat di browser."
+                            >
+                                Video singkat jauh lebih meyakinkan bagi penilai dan pengunjung untuk melihat responsivitas serta alur kerja nyata aplikasimu.
+                            </x-info-popover>
+                        </div>
 
                         @if(!$video_file)
                             <label
@@ -1862,6 +2445,15 @@
                         @error('video_file') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
+
+                @if($errors->any())
+                    <div class="shrink-0 px-6 py-2.5 bg-rose-50 dark:bg-rose-950/40 border-t border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="truncate">{{ __('Belum bisa disimpan:') }} {{ $errors->first() }}</span>
+                    </div>
+                @endif
 
                 {{-- Modal Footer Actions --}}
                 <div wire:key="modal-buat-karya-footer" class="shrink-0 mt-auto flex items-center justify-between px-6 py-4 border-t border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-800/80">

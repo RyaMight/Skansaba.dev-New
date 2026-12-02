@@ -33,7 +33,16 @@
 
     {{-- Page Header --}}
     <div>
-        <h1 class="type-section-title text-gray-900 dark:text-gray-50">{{ __('Saluran & Kontak') }}</h1>
+        <div class="flex items-center gap-2">
+            <h1 class="type-section-title text-gray-900 dark:text-gray-50">{{ __('Saluran & Kontak') }}</h1>
+            <x-info-popover
+                title="Panduan Saluran & Kontak"
+                example="WhatsApp: +6281234567890 | GitHub: https://github.com/username | Website: https://portofolioku.com"
+                tips="Nyalakan switch 'Tampilkan di Profil' pada saluran yang ingin dilihat publik, lalu klik 'Simpan Perubahan' di bawah agar tersimpan."
+            >
+                Kelola email aktif dan tautan media sosial maupun portofolio pribadimu agar pengunjung dan dunia industri dapat menghubungimu langsung dari halaman profil publik.
+            </x-info-popover>
+        </div>
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ __('Kelola email aktif dan akun media sosial untuk halaman profil Anda.') }}</p>
     </div>
 

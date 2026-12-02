@@ -158,7 +158,7 @@
                                     @endif
                                 </div>
 
-                                <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-gray-700">
+                                <div class="mt-4 pt-3 border-t border-slate-200/60 dark:border-gray-700 space-y-2">
                                     <button 
                                         type="button" 
                                         wire:click="openPreviewModal({{ $karya->id }})" 
@@ -170,6 +170,14 @@
                                         </svg>
                                         {{ __('Lihat Preview Lengkap') }}
                                     </button>
+                                    <a 
+                                        href="{{ route('karya.detail', $karya->id) }}" 
+                                        target="_blank"
+                                        class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/20 transition shadow-2xs"
+                                    >
+                                        <span>{{ __('Preview Tampilan Publik') }}</span>
+                                        <span class="text-[10px]">&nearr;</span>
+                                    </a>
                                 </div>
                             </div>
 
@@ -182,6 +190,11 @@
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
                                                     {{ __('Menunggu Verifikasi') }}
                                                 </span>
+                                                @if($karya->isTeam())
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30">
+                                                        {{ __('Team') }}{{ $karya->nama_tim ? ' · ' . $karya->nama_tim : '' }}
+                                                    </span>
+                                                @endif
                                                 @if($karya->kategori)
                                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300">
                                                         {{ ucfirst($karya->kategori) }}
@@ -192,10 +205,23 @@
                                             <div class="flex flex-wrap items-center gap-y-1 gap-x-2 text-xs text-slate-500 dark:text-gray-400 mt-1">
                                                 <span class="font-medium text-slate-700 dark:text-gray-200">{{ $karya->nama_siswa }}</span>
                                                 <span>•</span>
-                                                <span>{{ $karya->kelas }}</span>
+                                                <span>RPL</span>
                                                 <span>•</span>
                                                 <span>{{ __('Diajukan') }} {{ $karya->updated_at->diffForHumans() }}</span>
                                             </div>
+                                            @if($karya->isTeam() && $karya->members->isNotEmpty())
+                                                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ __('Anggota Tim:') }}</span>
+                                                    @foreach($karya->members as $member)
+                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-200 border border-slate-200/70 dark:border-gray-700">
+                                                            <span>{{ $member->name }}</span>
+                                                            @if($member->pivot?->peran)
+                                                                <span class="text-slate-400 dark:text-gray-400">({{ $member->pivot->peran }})</span>
+                                                            @endif
+                                                        </span>
+                                                    @endforeach
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
 
@@ -337,7 +363,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-500 dark:text-gray-400">{{ __('Siswa Pembuat:') }}</span>
-                        <span class="font-medium text-slate-800 dark:text-gray-100">{{ $karyaApprove?->nama_siswa }} ({{ $karyaApprove?->kelas }})</span>
+                        <span class="font-medium text-slate-800 dark:text-gray-100">{{ $karyaApprove?->nama_siswa }} (RPL)</span>
                     </div>
                     <div class="flex justify-between items-center pt-1 border-t border-slate-200/60 dark:border-gray-700">
                         <span class="text-slate-500 dark:text-gray-400">{{ __('Tag yang Diberikan:') }}</span>
@@ -377,7 +403,7 @@
     {{-- MODAL CUSTOM 2: Preview Karya Lengkap (Tengah Layar) --}}
     @if($previewId)
         @php
-            $previewItem = \App\Models\KaryaSiswa::with('user')->find($previewId);
+            $previewItem = \App\Models\KaryaSiswa::with(['user', 'members'])->find($previewId);
         @endphp
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
             <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-2xs transition-opacity" wire:click="closePreviewModal"></div>
@@ -412,12 +438,18 @@
                     {{-- Meta Info --}}
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 dark:bg-gray-800 rounded-xl border border-slate-200/80 dark:border-gray-700 text-xs">
                         <div>
-                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ __('Pembuat') }}</span>
+                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ $previewItem?->isTeam() ? __('Uploader') : __('Pembuat') }}</span>
                             <span class="font-semibold text-slate-800 dark:text-gray-100">{{ $previewItem?->nama_siswa }}</span>
                         </div>
                         <div>
-                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ __('Kelas') }}</span>
-                            <span class="font-semibold text-slate-800 dark:text-gray-100">{{ $previewItem?->kelas ?? '-' }}</span>
+                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ $previewItem?->isTeam() ? __('Tipe / Tim') : __('Jurusan') }}</span>
+                            <span class="font-semibold text-slate-800 dark:text-gray-100">
+                                @if($previewItem?->isTeam())
+                                    {{ __('Team') }}{{ $previewItem->nama_tim ? ' · ' . $previewItem->nama_tim : '' }}
+                                @else
+                                    RPL
+                                @endif
+                            </span>
                         </div>
                         <div>
                             <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ __('Tahun Proyek') }}</span>
@@ -429,17 +461,48 @@
                         </div>
                     </div>
 
+                    @if($previewItem?->isTeam())
+                        <div class="p-4 rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800/40 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-gray-200">{{ __('Kontributor Tim') }}</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30">
+                                    {{ $previewItem->contributorsCount() }} {{ __('Anggota') }}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-slate-900 dark:text-gray-50 truncate">{{ $previewItem->user?->name ?? $previewItem->nama_siswa }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $previewItem->peran_pembuat ?: __('Uploader') }}</p>
+                                    </div>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Uploader') }}</span>
+                                </div>
+                                @foreach($previewItem->members as $member)
+                                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-slate-900 dark:text-gray-50 truncate">{{ $member->name }}</p>
+                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $member->pivot?->peran ?: __('Anggota Tim') }}</p>
+                                        </div>
+                                        <span class="text-[10px] font-semibold text-slate-500 dark:text-gray-400 shrink-0">RPL</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
                     {{-- Tautan URL --}}
                     @if($previewItem?->url_demo || $previewItem?->url_repo)
                         <div class="flex flex-wrap gap-3">
                             @if($previewItem->url_demo)
                                 <a href="{{ $previewItem->url_demo }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 rounded-lg text-xs font-bold hover:bg-sky-100 dark:hover:bg-sky-500/30">
-                                    🔗 {{ __('Buka Live Demo ↗') }}
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+                                    {{ __('Buka Live Demo') }}
                                 </a>
                             @endif
                             @if($previewItem->url_repo)
                                 <a href="{{ $previewItem->url_repo }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-200 border border-slate-200 dark:border-gray-700 rounded-lg text-xs font-bold hover:bg-slate-200 dark:hover:bg-gray-700">
-                                    📦 {{ __('Repositori Kode ↗') }}
+                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+                                    {{ __('Repositori Kode') }}
                                 </a>
                             @endif
                         </div>
@@ -467,6 +530,16 @@
                         </div>
                     @endif
 
+                    {{-- Video Demo Karya --}}
+                    @if($previewItem?->video_url)
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-900 dark:text-gray-50 uppercase tracking-wider mb-2">{{ __('Video Demo Karya') }}</h4>
+                            <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-gray-700 bg-slate-900">
+                                <video src="{{ $previewItem->video_url }}" class="w-full aspect-video object-contain bg-black" controls preload="metadata" playsinline></video>
+                            </div>
+                        </div>
+                    @endif
+
                     {{-- Berkas Bukti --}}
                     @if(count($previewItem?->bukti ?? []) > 0)
                         <div>
@@ -484,15 +557,27 @@
                 </div>
 
                 {{-- Modal Footer --}}
-                <div class="px-6 py-3.5 border-t border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-800/50 flex items-center justify-between">
+                <div class="px-6 py-3.5 border-t border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-800/50 flex items-center justify-between gap-2">
                     <span class="text-xs text-slate-500 dark:text-gray-400">{{ __('Status') }}: <strong class="text-amber-600 dark:text-amber-400">Review</strong></span>
-                    <button 
-                        type="button" 
-                        wire:click="closePreviewModal" 
-                        class="px-4 py-2 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-300 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-800 transition shadow-2xs"
-                    >
-                        {{ __('Tutup Preview') }}
-                    </button>
+                    <div class="flex items-center gap-2">
+                        @if($previewItem)
+                            <a
+                                href="{{ route('karya.detail', $previewItem->id) }}"
+                                target="_blank"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/25 transition shadow-2xs"
+                            >
+                                <span>{{ __('Preview Tampilan Publik') }}</span>
+                                <span class="text-[10px]">&nearr;</span>
+                            </a>
+                        @endif
+                        <button 
+                            type="button" 
+                            wire:click="closePreviewModal" 
+                            class="px-4 py-2 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-300 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-800 transition shadow-2xs"
+                        >
+                            {{ __('Tutup Preview') }}
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

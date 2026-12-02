@@ -1,85 +1,87 @@
 <div class="min-h-screen bg-slate-100 dark:bg-gray-950">
-    {{-- Header --}}
-    <section class="bg-slate-100 dark:bg-gray-950 py-12 lg:py-16">
-        <div class="site-container text-center">
-            
-            <h1 class="type-page-title text-gray-900 dark:text-gray-50 leading-tight mb-3">
-                {{ __('Dokumen') }} <span style="color: {{ $globalSettings->primary_color_style }}">{{ __('Kurikulum') }}</span>
-            </h1>
-            <p class="type-lead text-gray-600 dark:text-gray-300 max-w-4xl mx-auto">{{ __('Unduh dokumen kurikulum dan silabus Jurusan RPL') }}</p>
-        </div>
-    </section>
+    {{-- Header ringkas: judul, subjudul, dan pencarian dalam satu blok --}}
+    <section class="bg-slate-100 dark:bg-gray-950">
+        <div class="site-container py-8 lg:py-11">
+            <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                <div class="max-w-2xl">
+                    <h1 class="type-page-title text-gray-900 dark:text-gray-50 leading-tight mb-2">
+                        {{ __('Dokumen') }} <span style="color: {{ $globalSettings->primary_color_style }}">{{ __('Kurikulum') }}</span>
+                    </h1>
+                    <p class="type-lead text-gray-600 dark:text-gray-300">
+                        {{ __('Unduh dokumen kurikulum dan silabus Jurusan RPL') }}
+                    </p>
+                </div>
 
-    {{-- Search Only --}}
-    <section class="py-12 lg:py-16 bg-slate-100 dark:bg-gray-950">
-        <div class="site-container">
-            <div class="max-w-2xl">
-                <div class="relative">
-                    <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                    </svg>
-                    <input 
-                        type="text" 
-                        wire:model.live.debounce.300ms="search" 
-                        placeholder="{{ __('Cari dokumen...') }}"
-                        class="w-full pl-12 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:border-transparent text-gray-700 dark:text-gray-200"
-                        style="--tw-ring-color: {{ $globalSettings->primary_color_style }}"
-                    >
+                <div class="w-full lg:w-80 shrink-0">
+                    <label for="dokumen-search" class="sr-only">{{ __('Cari dokumen') }}</label>
+                    <div class="relative">
+                        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input
+                            id="dokumen-search"
+                            type="search"
+                            wire:model.live.debounce.300ms="search"
+                            placeholder="{{ __('Cari dokumen...') }}"
+                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:ring-2 focus:border-transparent transition-colors"
+                            style="--tw-ring-color: {{ $globalSettings->primary_color_style }}33"
+                        >
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
     {{-- Documents Grid --}}
-    <section class="py-14 lg:py-20">
+    <section class="py-10 lg:py-14">
         <div class="site-container">
             @if($dokumens->count() > 0)
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
                     @foreach($dokumens as $dokumen)
-                        <div class="bg-white dark:bg-gray-900 rounded-xl overflow-hidden hover:shadow-lg transition-shadow group">
-                            {{-- Document Icon/Header --}}
-                            <div class="aspect-video flex items-center justify-center relative" style="background: linear-gradient(135deg, {{ $globalSettings->primary_color_style }} 0%, {{ $globalSettings->primary_color_style }}cc 100%)">
-                                <svg class="w-20 h-20 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        <div class="card doc-card">
+                            <div class="relative aspect-[16/9] overflow-hidden rounded-lg bg-slate-100 dark:bg-[#0f1626]">
+                                {{-- Cover default: pola titik + ikon dokumen + nama file, sama seperti karya siswa. --}}
+                                <svg class="absolute inset-0 h-full w-full text-slate-300 dark:text-gray-700/60" aria-hidden="true">
+                                    <defs>
+                                        <pattern id="dokumen-dots-{{ $dokumen->id }}" width="18" height="18" patternUnits="userSpaceOnUse">
+                                            <circle cx="1" cy="1" r="1" fill="currentColor"/>
+                                        </pattern>
+                                    </defs>
+                                    <rect width="100%" height="100%" fill="url(#dokumen-dots-{{ $dokumen->id }})"/>
                                 </svg>
-                                
-                                {{-- Badge Jenis --}}
-                                <div class="absolute top-3 right-3">
-                                    <span class="inline-flex px-3 py-1 text-xs font-bold rounded-full bg-white/20 backdrop-blur-sm text-white border border-white/30">
-                                        {{ $dokumen->jenis }}
+                                <div class="relative flex h-full flex-col items-center justify-center gap-2.5 px-4 text-center">
+                                    <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/70 text-sky-600 dark:bg-white/5 dark:text-sky-400">
+                                        <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                        </svg>
+                                    </span>
+                                    <span class="max-w-full truncate font-mono text-[11px] text-slate-400 dark:text-gray-500">
+                                        {{ \Illuminate\Support\Str::slug($dokumen->judul) }}.{{ strtolower($dokumen->file_extension ?: 'pdf') }}
                                     </span>
                                 </div>
                             </div>
-                            
-                            {{-- Document Info --}}
-                            <div class="p-5">
-                                <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50 mb-3 line-clamp-2 min-h-[3rem]">
-                                    {{ $dokumen->judul }}
-                                </h3>
-                                
-                                <div class="space-y-2 mb-4">
-                                    <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                        </svg>
-                                        <span>{{ $dokumen->tahun_berlaku }}</span>
-                                    </div>
-                                    
-                                    <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                        </svg>
-                                        <span>{{ $dokumen->formatted_file_size }}</span>
-                                    </div>
-                                </div>
-                                
-                                {{-- Download Button --}}
+                            <div class="title">
+                                <span>{{ $dokumen->judul }}</span>
+                            </div>
+                            <div class="size">
+                                <span>{{ __('Tahun') }} {{ $dokumen->tahun_berlaku }}</span>
+                                <ul class="list-size">
+                                    <li class="item-list"><span class="item-list-button">{{ $dokumen->file_extension ?: 'FILE' }}</span></li>
+                                    <li class="item-list"><span class="item-list-button">{{ $dokumen->formatted_file_size }}</span></li>
+                                    <li class="item-list"><span class="item-list-button">{{ __(ucfirst($dokumen->jenis)) }}</span></li>
+                                </ul>
+                            </div>
+                            <div class="action">
                                 @if($dokumen->file_url)
-                                    <a href="{{ $dokumen->file_url }}" download class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-white rounded-lg transition font-medium hover:shadow-md" style="background-color: {{ $globalSettings->primary_color_style }}">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                                        </svg>
-                                        {{ __('Unduh Dokumen') }}
+                                    <a href="{{ $dokumen->file_url }}" download class="button" aria-label="{{ __('Download') }} {{ $dokumen->judul }}">
+                                        <span class="button__text">{{ __('Download') }}</span>
+                                        <span class="button__icon">
+                                            <svg class="svg" viewBox="0 0 35 35" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                                <path d="M17.5,22.131a1.249,1.249,0,0,1-1.25-1.25V2.187a1.25,1.25,0,0,1,2.5,0V20.881A1.25,1.25,0,0,1,17.5,22.131Z"/>
+                                                <path d="M17.5,22.693a3.189,3.189,0,0,1-2.262-.936L8.487,15.006a1.249,1.249,0,0,1,1.767-1.767l6.751,6.751a.7.7,0,0,0,.99,0l6.751-6.751a1.25,1.25,0,0,1,1.768,1.767l-6.752,6.751A3.191,3.191,0,0,1,17.5,22.693Z"/>
+                                                <path d="M31.436,34.063H3.564A3.318,3.318,0,0,1,.25,30.749V22.011a1.25,1.25,0,0,1,2.5,0v8.738a.815.815,0,0,0,.814.814H31.436a.815.815,0,0,0,.814-.814V22.011a1.25,1.25,0,1,1,2.5,0v8.738A3.318,3.318,0,0,1,31.436,34.063Z"/>
+                                            </svg>
+                                        </span>
                                     </a>
                                 @endif
                             </div>
@@ -87,14 +89,14 @@
                     @endforeach
                 </div>
             @else
-                <div class="text-center py-16">
-                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style="background-color: {{ $globalSettings->primary_color_style }}22">
-                        <svg class="w-8 h-8" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="text-center py-16 border border-dashed border-gray-200 dark:border-gray-800 rounded-xl bg-white/50 dark:bg-gray-900/40">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full mb-4" style="background-color: {{ $globalSettings->primary_color_style }}22">
+                        <svg class="w-7 h-7" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
                     </div>
-                    <h3 class="type-subsection-title text-gray-900 dark:text-gray-50 mb-2">{{ __('Belum Ada Dokumen') }}</h3>
-                    <p class="type-body text-gray-600 dark:text-gray-300">
+                    <h3 class="type-subsection-title text-gray-600 dark:text-gray-300 mb-1">{{ __('Belum Ada Dokumen') }}</h3>
+                    <p class="type-body-sm text-gray-500 dark:text-gray-400">
                         @if($search || $filterJenis)
                             {{ __('Tidak ada dokumen yang sesuai dengan pencarian Anda') }}
                         @else

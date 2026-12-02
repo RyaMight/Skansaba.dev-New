@@ -1,7 +1,50 @@
 {{-- Grid Karya Siswa: kartu showcase minimalis (cover, kategori, judul, deskripsi). --}}
 <div class="space-y-6">
-    {{-- Filter Kategori: urutan (sort) kini ada di header, sejajar kolom pencarian. --}}
+    {{-- Filter Tipe Karya & Kategori: urutan (sort) ada di header. --}}
     <div class="space-y-3">
+        {{-- Segmented Filter Tipe Karya (Semua / Personal / Team) --}}
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex items-center p-1 rounded-xl bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 shadow-2xs" role="group" aria-label="{{ __('Filter tipe karya') }}">
+                <button
+                    type="button"
+                    wire:click="$set('filterTipe', '')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer {{ $filterTipe === '' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white' }}"
+                >
+                    {{ __('Semua') }} ({{ $publishedTipeCounts['all'] ?? $totalKaryaCount }})
+                </button>
+                <button
+                    type="button"
+                    wire:click="$set('filterTipe', 'personal')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer {{ $filterTipe === 'personal' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white' }}"
+                >
+                    {{ __('Personal') }} ({{ $publishedTipeCounts['personal'] ?? 0 }})
+                </button>
+                <button
+                    type="button"
+                    wire:click="$set('filterTipe', 'team')"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer {{ $filterTipe === 'team' ? 'bg-sky-600 text-white shadow-xs' : 'text-slate-600 dark:text-gray-300 hover:text-slate-900 dark:hover:text-white' }}"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>{{ __('Team') }} ({{ $publishedTipeCounts['team'] ?? 0 }})</span>
+                </button>
+            </div>
+
+            @if($categories->isEmpty() && ($search !== '' || $filterTipe !== ''))
+                <button
+                    type="button"
+                    wire:click="resetFilters"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                    <span>{{ __('Reset Filter') }}</span>
+                </button>
+            @endif
+        </div>
+
         {{-- Filter Kategori --}}
         @if($categories->isNotEmpty())
             <div class="flex flex-wrap items-center justify-start gap-2">
@@ -22,7 +65,7 @@
                     </button>
                 @endforeach
 
-                @if($search !== '' || $filterKategori !== '')
+                @if($search !== '' || $filterKategori !== '' || $filterTipe !== '')
                     <button
                         type="button"
                         wire:click="resetFilters"
@@ -115,11 +158,23 @@
                     </div>
 
                     <div class="border-t border-slate-100 p-4 dark:border-gray-800">
-                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-gray-400">
-                            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
-                                {!! $iconPaths !!}
-                            </svg>
-                            <span class="truncate">{{ __($kategori) }}</span>
+                        <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-gray-400">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                                    {!! $iconPaths !!}
+                                </svg>
+                                <span class="truncate">{{ __($kategori) }}</span>
+                            </div>
+
+                            {{-- Badge khusus hanya untuk Karya Team --}}
+                            @if($item->isTeam())
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 shrink-0">
+                                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>{{ __('Team') }}</span>
+                                </span>
+                            @endif
                         </div>
 
                         <h3 class="mt-2 line-clamp-2 text-base font-semibold tracking-tight text-balance text-slate-900 transition-colors group-hover:text-sky-600 dark:text-gray-50 dark:group-hover:text-sky-400">
@@ -130,6 +185,31 @@
                             <p class="mt-1 line-clamp-3 text-sm text-pretty text-slate-500 dark:text-gray-400">
                                 {{ $deskripsi }}
                             </p>
+                        @endif
+
+                        @if($item->isTeam())
+                            @php
+                                $cardContributors = collect([$item->user])->filter()->concat($item->members);
+                            @endphp
+                            <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-gray-800 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-gray-400">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <div class="flex -space-x-1.5 shrink-0">
+                                        @foreach($cardContributors->take(4) as $cUser)
+                                            <span class="w-5 h-5 rounded-full ring-2 ring-white dark:ring-gray-900 bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[9px] font-bold flex items-center justify-center overflow-hidden">
+                                                @if($cUser->photo_url)
+                                                    <img src="{{ $cUser->photo_url }}" alt="{{ $cUser->name }}" class="w-full h-full object-cover">
+                                                @else
+                                                    {{ $cUser->initials() }}
+                                                @endif
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                    <span class="truncate">{{ $item->contributorsCount() }} {{ __('kontributor') }}</span>
+                                </div>
+                                @if($item->nama_tim)
+                                    <span class="truncate font-medium text-slate-600 dark:text-gray-300">{{ $item->nama_tim }}</span>
+                                @endif
+                            </div>
                         @endif
                     </div>
                 </article>

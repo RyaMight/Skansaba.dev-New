@@ -25,8 +25,6 @@ class Profil extends Component
 
     public string $bio = '';
 
-    public string $keahlian = '';
-
     public $photoBase64 = null;
 
     public $crop_data = null;
@@ -49,7 +47,6 @@ class Profil extends Component
         $this->name = $this->user->name ?? '';
         $this->email = $this->user->email ?? '';
         $this->bio = $this->user->bio ?? 'Tertarik pada Web Development dan UI/UX Design. Senang belajar hal baru dan berkarya di bidang Rekayasa Perangkat Lunak.';
-        $this->keahlian = $this->user->keahlian ?? '';
         $this->photoBase64 = null;
     }
 
@@ -72,7 +69,6 @@ class Profil extends Component
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:255|unique:users,email,'.$this->user->id,
             'bio' => 'nullable|string|max:500',
-            'keahlian' => ['nullable', 'string', 'max:255', User::techStackValidationRule()],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Email aktif wajib diisi.',
@@ -118,7 +114,6 @@ class Profil extends Component
             'name' => $this->name,
             'email' => $this->email,
             'bio' => $this->bio,
-            'keahlian' => User::normalizeTechStack($this->keahlian),
         ]);
 
         // Refresh user model & sync auth guard + sidebar
@@ -134,12 +129,12 @@ class Profil extends Component
 
     public function render()
     {
-        $karyaCount = KaryaSiswa::where('user_id', $this->user->id)->published()->count();
-        $draftCount = KaryaSiswa::where('user_id', $this->user->id)->draft()->count();
-        $reviewCount = KaryaSiswa::where('user_id', $this->user->id)->inReview()->count();
-        $archivedCount = KaryaSiswa::where('user_id', $this->user->id)->archived()->count();
+        $karyaCount = KaryaSiswa::forContributor($this->user->id)->published()->count();
+        $draftCount = KaryaSiswa::forContributor($this->user->id)->draft()->count();
+        $reviewCount = KaryaSiswa::forContributor($this->user->id)->inReview()->count();
+        $archivedCount = KaryaSiswa::forContributor($this->user->id)->archived()->count();
 
-        $karyas = KaryaSiswa::where('user_id', $this->user->id)->latest()->take(3)->get();
+        $karyas = KaryaSiswa::forContributor($this->user->id)->latest()->take(3)->get();
 
         return view('livewire.siswa.profil', [
             'karyaCount' => $karyaCount ?: 8,

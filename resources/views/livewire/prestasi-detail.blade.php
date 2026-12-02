@@ -11,12 +11,12 @@
                 </a>
             </div>
 
-            <div class="flex items-center gap-3 mb-4">
-                <span class="inline-flex items-center gap-1 px-3 py-1 bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-sm font-bold rounded-full">
-                    <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                    <span>{{ __(ucfirst($prestasi->jenis)) }}</span>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                    {{ __(ucfirst($prestasi->jenis)) }}
                 </span>
-                <span class="inline-block px-3 py-1 bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300 text-sm font-bold rounded-full">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>
                     {{ __(ucfirst($prestasi->tingkat)) }}
                 </span>
             </div>
@@ -34,7 +34,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                     </svg>
-                    <span>{{ $prestasi->kelas }}</span>
+                    <span>RPL</span>
                 </div>
                 <div class="flex items-center gap-2.5">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -102,9 +102,8 @@
                                 <div class="w-full aspect-video bg-gradient-to-br" style="background-image: linear-gradient(to bottom right, {{ $globalSettings->primary_color_style }}, {{ $globalSettings->primary_color_style }}dd)"></div>
                             @endif
                             <div class="p-4">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold rounded-full mb-3">
-                                    <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                                    <span>{{ __(ucfirst($related->jenis)) }}</span>
+                                <span class="mb-3 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                                    {{ __(ucfirst($related->jenis)) }}
                                 </span>
                                 <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50 mb-2 line-clamp-2">{{ $related->judul }}</h3>
                                 <p class="type-body-sm text-gray-600 dark:text-gray-300">{{ $related->nama_siswa }}</p>

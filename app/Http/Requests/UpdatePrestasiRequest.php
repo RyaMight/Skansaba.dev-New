@@ -20,9 +20,9 @@ class UpdatePrestasiRequest extends FormRequest
             'tingkat' => ['required', 'in:sekolah,kecamatan,kota,provinsi,nasional,internasional'],
             'penyelenggara' => ['required', 'string', 'max:255'],
             'nama_siswa' => ['required', 'string', 'max:255'],
-            'kelas' => ['required', 'string', 'max:255'],
+            'kelas' => ['nullable', 'string', 'max:255'],
             'tanggal_prestasi' => ['required', 'date'],
-            'tahun' => ['required', 'integer', 'min:2000', 'max:' . (date('Y') + 1)],
+            'tahun' => ['required', 'integer', 'min:2000', 'max:'.(date('Y') + 1)],
             'gambar' => ['nullable', 'string'], // Base64 from cropper
             'sertifikat' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'], // 5MB
             'status' => ['required', 'in:draft,review,published,archived'],

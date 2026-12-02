@@ -2,9 +2,9 @@
 
 @php
     $sizeClasses = match ($size) {
-        'xs' => 'px-1.5 py-0.5 text-[10px] gap-1',
-        'md' => 'px-2.5 py-1 text-xs gap-1.5',
-        default => 'px-2 py-0.5 text-[11px] gap-1',
+        'xs' => 'text-[10px] gap-1',
+        'md' => 'text-xs gap-1.5',
+        default => 'text-[11px] gap-1',
     };
 
     $iconClasses = match ($size) {
@@ -16,7 +16,7 @@
 
 <span
     {{ $attributes->merge([
-        'class' => "inline-flex items-center rounded-md font-bold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 {$sizeClasses}",
+        'class' => "inline-flex items-center font-semibold text-amber-700 dark:text-amber-400 {$sizeClasses}",
         'title' => 'Moderator siswa — membantu verifikasi karya dan keamanan akun',
     ]) }}
 >
