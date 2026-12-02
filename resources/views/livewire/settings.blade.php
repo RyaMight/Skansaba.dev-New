@@ -53,7 +53,7 @@
             <div class="min-w-0">
                 <p class="text-sm font-bold text-gray-900 dark:text-gray-50 truncate">{{ $user->name }}</p>
                 @if($user->nisn)
-                    <p class="text-xs text-gray-500 dark:text-gray-400 truncate">NISN: {{ $user->nisn }}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 truncate">NIS: {{ $user->nisn }}</p>
                 @endif
                 @if($user->email)
                     <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ $user->email }}</p>

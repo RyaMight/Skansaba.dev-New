@@ -197,11 +197,11 @@ class SiswaRplManager extends Component
             'verified_tag' => ['nullable', 'string', 'max:255'],
         ], [
             'name.required' => 'Nama lengkap siswa wajib diisi.',
-            'nisn.required_without' => 'NIS / NISN atau Email wajib diisi salah satu.',
-            'email.required_without' => 'Email atau NIS / NISN wajib diisi salah satu.',
+            'nisn.required_without' => 'NIS atau Email wajib diisi salah satu.',
+            'email.required_without' => 'Email atau NIS wajib diisi salah satu.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
-            'nisn.unique' => 'NISN sudah digunakan.',
+            'nisn.unique' => 'NIS sudah digunakan.',
             'password.required' => 'Password awal wajib diisi.',
             'password.min' => 'Password minimal 6 karakter.',
         ]);

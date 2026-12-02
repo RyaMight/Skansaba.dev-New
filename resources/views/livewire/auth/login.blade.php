@@ -19,7 +19,7 @@
 
             {{-- Login Form --}}
             <form wire:submit.prevent="login" class="space-y-6">
-                {{-- Email / NISN Field --}}
+                {{-- Email / NIS Field --}}
                 <div>
                     <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
                         {{ __('Email atau NIS') }}

@@ -61,7 +61,7 @@
                     <input 
                         type="text" 
                         wire:model.live.debounce.300ms="search" 
-                        placeholder="Cari nama, NISN, username, email..." 
+                        placeholder="Cari nama, NIS, username, email..." 
                         class="w-full pl-9 pr-3 py-2 text-xs bg-white dark:bg-gray-800 text-slate-800 dark:text-gray-100 border border-slate-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
                     >
                     <svg class="w-4 h-4 text-slate-400 dark:text-gray-500 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -106,7 +106,7 @@
                     <thead class="bg-slate-50 dark:bg-gray-800/70 border-b border-slate-200 dark:border-gray-800 text-slate-500 dark:text-gray-400 font-semibold uppercase tracking-wider">
                         <tr>
                             <th class="py-3 px-4">Siswa</th>
-                            <th class="py-3 px-4">Kelas / NISN</th>
+                            <th class="py-3 px-4">Kelas / NIS</th>
                             <th class="py-3 px-4">Tag Verified (Role)</th>
                             <th class="py-3 px-4">Portofolio Karya</th>
                             <th class="py-3 px-4">Status</th>
@@ -142,7 +142,7 @@
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <p class="font-medium text-slate-800 dark:text-gray-200">{{ $student->kelas ?: '-' }}</p>
-                                    <p class="text-[11px] text-slate-400 dark:text-gray-500">NISN: {{ $student->nisn ?: '-' }}</p>
+                                    <p class="text-[11px] text-slate-400 dark:text-gray-500">NIS: {{ $student->nisn ?: '-' }}</p>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <div class="flex flex-wrap items-center gap-1 max-w-[280px]">
@@ -316,7 +316,7 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block font-semibold text-slate-700 dark:text-gray-200 mb-1">NISN (Nomor Induk Siswa Nasional)</label>
+                            <label class="block font-semibold text-slate-700 dark:text-gray-200 mb-1">NIS (Nomor Induk Siswa)</label>
                             <input type="text" wire:model="nisn" placeholder="Contoh: 0061234567" class="w-full px-3 py-2 bg-white dark:bg-gray-800 text-slate-800 dark:text-gray-100 border border-slate-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
                             @error('nisn') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -511,7 +511,7 @@
                                 @endif
                             </div>
                             <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
-                                {{ $viewingStudent->kelas ?: 'Belum diisi kelas' }} • NISN: {{ $viewingStudent->nisn ?: '-' }}
+                                {{ $viewingStudent->kelas ?: 'Belum diisi kelas' }} • NIS: {{ $viewingStudent->nisn ?: '-' }}
                             </p>
                             <div class="flex flex-wrap items-center gap-1.5 mt-2">
                                 @forelse($viewingStudent->verified_tags_list as $tag)

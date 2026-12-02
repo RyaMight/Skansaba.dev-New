@@ -65,7 +65,7 @@ class Login extends Component
             return;
         }
 
-        // Trim input so copy-pasted NISN/Email with spaces doesn't fail
+        // Trim input so copy-pasted NIS/Email with spaces doesn't fail
         $this->email = trim($this->email);
 
         // Validate input
@@ -156,7 +156,7 @@ class Login extends Component
         // Audit failed login
         $this->auditFailedLogin('Invalid credentials');
 
-        $this->addError('email', 'Email/NISN atau password yang Anda masukkan salah.');
+        $this->addError('email', 'Email/NIS atau password yang Anda masukkan salah.');
         $this->password = '';
     }
 

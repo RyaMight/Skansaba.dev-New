@@ -161,7 +161,7 @@
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Nonaktifkan akun mencurigakan atau buka blokir login sementara. Akun moderator hanya dapat dikelola oleh administrator.</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari nama / NISN / email..." class="w-48 px-3 py-1.5 text-xs bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                    <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari nama / NIS / email..." class="w-48 px-3 py-1.5 text-xs bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
                     <select wire:model.live="filterStatus" class="px-3 py-1.5 text-xs bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
                         <option value="">Semua Status</option>
                         <option value="active">Aktif</option>
@@ -176,7 +176,7 @@
                 <thead class="bg-gray-50 dark:bg-gray-800/70 text-gray-500 dark:text-gray-400 font-semibold uppercase tracking-wider">
                     <tr>
                         <th class="py-2.5 px-4">Siswa</th>
-                        <th class="py-2.5 px-4">Kelas / NISN</th>
+                        <th class="py-2.5 px-4">Kelas / NIS</th>
                         <th class="py-2.5 px-4">Gagal Login (15 mnt)</th>
                         <th class="py-2.5 px-4">Status</th>
                         <th class="py-2.5 px-4 text-right">Aksi</th>
@@ -217,7 +217,7 @@
                             </td>
                             <td class="py-3 px-4">
                                 <p class="font-medium text-gray-800 dark:text-gray-200">{{ $student->kelas ?: '-' }}</p>
-                                <p class="text-[11px] text-gray-400 dark:text-gray-500">NISN: {{ $student->nisn ?: '-' }}</p>
+                                <p class="text-[11px] text-gray-400 dark:text-gray-500">NIS: {{ $student->nisn ?: '-' }}</p>
                             </td>
                             <td class="py-3 px-4">
                                 @if($recentFailures >= 5)

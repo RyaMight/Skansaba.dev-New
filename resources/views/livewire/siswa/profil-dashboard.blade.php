@@ -82,7 +82,7 @@
                     @foreach($user->verified_tags_list as $vTag)
                         <x-verified-tag-badge :tag="$vTag" size="sm" />
                     @endforeach
-                    <span class="text-xs text-gray-400">• NISN: {{ $user->nisn ?: '-' }}</span>
+                    <span class="text-xs text-gray-400">• NIS: {{ $user->nisn ?: '-' }}</span>
                 </div>
                 
                 {{-- Keahlian / Tech Stack Badges --}}

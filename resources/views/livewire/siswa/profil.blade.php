@@ -96,7 +96,7 @@
                     @endforeach
                 </div>
                 <p class="text-sm font-semibold text-gray-700 dark:text-gray-200 mt-1">
-                    {{ __('Siswa') }} • NISN: {{ $user->nisn ?: '0054321980' }}
+                    {{ __('Siswa') }} • NIS: {{ $user->nisn ?: '0054321980' }}
                 </p>
                 <p class="text-xs md:text-sm text-gray-600 dark:text-gray-300 mt-2 max-w-2xl leading-relaxed">
                     {{ $user->bio ?: __('Tertarik pada Web Development dan UI/UX Design. Senang belajar hal baru dan berkarya di bidang Rekayasa Perangkat Lunak.') }}
