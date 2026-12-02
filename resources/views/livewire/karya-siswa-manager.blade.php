@@ -3,9 +3,20 @@
         {{-- Header Section --}}
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
             <div>
-                <h1 class="type-section-title text-slate-900 dark:text-gray-50">
-                    {{ auth()->user()->role === 'siswa' ? __('Karya Saya') : __('Koleksi Karya Siswa') }}
-                </h1>
+                <div class="flex items-center gap-2">
+                    <h1 class="type-section-title text-slate-900 dark:text-gray-50">
+                        {{ auth()->user()->role === 'siswa' ? __('Karya Saya') : __('Koleksi Karya Siswa') }}
+                    </h1>
+                    @if(auth()->user()->role === 'siswa')
+                        <x-info-popover
+                            title="Panduan Halaman Karya Saya"
+                            example="1) Buat Karya (Draft) -> 2) Lengkapi data & lampiran -> 3) Ajukan Verifikasi"
+                            tips="Selama masih berstatus Draft, kamu bebas mengedit karya kapan saja. Setelah diajukan verifikasi, karya akan ditinjau guru/moderator dan tidak dapat diedit."
+                        >
+                            Kelola karya portofolio <strong>Personal</strong> maupun <strong>Team</strong> di sini. Karya yang disetujui akan otomatis tampil di galeri publik dan profilmu.
+                        </x-info-popover>
+                    @endif
+                </div>
                 <p class="text-sm text-slate-500 dark:text-gray-400 mt-1">
                     {{ __('Portofolio proyek software, desain, dan aplikasi yang dibuat oleh siswa RPL.') }}
                 </p>
@@ -530,7 +541,7 @@
                     <input 
                         type="text" 
                         wire:model.live.debounce.300ms="search" 
-                        placeholder="{{ __('Cari judul proyek, tim, nama siswa, atau kelas...') }}" 
+                        placeholder="{{ __('Cari judul proyek, tim, atau nama siswa...') }}" 
                         class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
                     >
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -666,7 +677,7 @@
                                     @else
                                         <span class="font-medium text-slate-700 dark:text-gray-200">{{ $karya->nama_siswa }}</span>
                                         <span>•</span>
-                                        <span>{{ $karya->kelas ?: 'RPL' }}</span>
+                                        <span>RPL</span>
                                     @endif
                                     @if($karya->tahun)
                                         <span>•</span>
@@ -1064,12 +1075,12 @@
                             <span class="font-bold text-slate-900 dark:text-gray-50">{{ $detailKarya->nama_siswa }}</span>
                         </div>
                         <div>
-                            <span class="text-slate-400 block mb-0.5">{{ $detailKarya->isTeam() ? __('Tipe / Tim') : __('Kelas') }}</span>
+                            <span class="text-slate-400 block mb-0.5">{{ $detailKarya->isTeam() ? __('Tipe / Tim') : __('Jurusan') }}</span>
                             <span class="font-semibold text-slate-800 dark:text-gray-200">
                                 @if($detailKarya->isTeam())
                                     {{ __('Team') }}{{ $detailKarya->nama_tim ? ' • ' . $detailKarya->nama_tim : '' }}
                                 @else
-                                    {{ $detailKarya->kelas ?: '-' }}
+                                    RPL
                                 @endif
                             </span>
                         </div>
@@ -1103,11 +1114,9 @@
                                     <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
                                         <div class="min-w-0">
                                             <p class="font-bold text-slate-900 dark:text-gray-50 truncate">{{ $member->name }}</p>
-                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $member->pivot?->peran ?: ($member->kelas ?: __('Anggota Tim')) }}</p>
+                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $member->pivot?->peran ?: __('Anggota Tim') }}</p>
                                         </div>
-                                        @if($member->kelas)
-                                            <span class="text-[10px] font-semibold text-slate-500 dark:text-gray-400 shrink-0">{{ $member->kelas }}</span>
-                                        @endif
+                                        <span class="text-[10px] font-semibold text-slate-500 dark:text-gray-400 shrink-0">RPL</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -1511,7 +1520,7 @@
                                                 <span class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $teamCreator?->name }}</span>
                                                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Pembuat Utama') }}</span>
                                             </div>
-                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $teamCreator?->kelas ?: 'RPL' }} • {{ __('Dapat edit & ajukan verifikasi') }}</p>
+                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">RPL • {{ __('Dapat edit & ajukan verifikasi') }}</p>
                                         </div>
                                     </div>
                                     <div class="sm:w-48 shrink-0">
@@ -1531,7 +1540,7 @@
                                         <input
                                             type="text"
                                             wire:model.live.debounce.250ms="memberSearch"
-                                            placeholder="{{ __('Cari nama, kelas, atau @username siswa RPL untuk ditambahkan...') }}"
+                                            placeholder="{{ __('Cari nama atau @username siswa RPL untuk ditambahkan...') }}"
                                             class="w-full pl-9 pr-9 py-2 text-xs border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
                                         >
                                         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1553,7 +1562,7 @@
 
                                     @if(trim($memberSearch) === '' || ltrim(trim($memberSearch), '@') === '')
                                         <p class="text-[11px] text-slate-500 dark:text-gray-400">
-                                            {{ __('Ketik nama, kelas, atau @username untuk mencari anggota tim.') }}
+                                            {{ __('Ketik nama atau @username untuk mencari anggota tim.') }}
                                         </p>
                                     @elseif($availableTeamStudents->isNotEmpty())
                                         <div class="max-h-60 overflow-y-auto space-y-2 pr-0.5">
@@ -1571,8 +1580,7 @@
                                                         <div class="min-w-0">
                                                             <p class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $candidate->name }}</p>
                                                             <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">
-                                                                {{ '@' . ($candidate->username ?: $candidate->id) }}
-                                                                @if($candidate->kelas) • {{ $candidate->kelas }} @endif
+                                                                {{ '@' . ($candidate->username ?: $candidate->id) }} • RPL
                                                             </p>
                                                         </div>
                                                     </div>
@@ -1602,8 +1610,7 @@
                                                     <div class="min-w-0">
                                                         <p class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $member['name'] }}</p>
                                                         <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">
-                                                            {{ '@' . ($member['username'] ?: $member['user_id']) }}
-                                                            @if(!empty($member['kelas'])) • {{ $member['kelas'] }} @endif
+                                                            {{ '@' . ($member['username'] ?: $member['user_id']) }} • RPL
                                                         </p>
                                                     </div>
                                                 </div>

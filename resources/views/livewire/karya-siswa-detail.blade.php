@@ -136,10 +136,8 @@
                                 <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
                             </svg>
                             <span class="font-medium text-gray-900 dark:text-gray-50">{{ $karya->nama_siswa }}</span>
-                            @if($karya->kelas)
-                                <span class="text-gray-400">•</span>
-                                <span class="text-gray-500 dark:text-gray-400">{{ $karya->kelas }}</span>
-                            @endif
+                            <span class="text-gray-400">•</span>
+                            <span class="text-gray-500 dark:text-gray-400">RPL</span>
                         </div>
                     @endif
 
@@ -303,8 +301,7 @@
                                                         @endforeach
                                                     </div>
                                                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
-                                                        {{ '@' . ($cUser->username ?: $cUser->id) }}
-                                                        @if($cUser->kelas) • {{ $cUser->kelas }} @endif
+                                                        {{ '@' . ($cUser->username ?: $cUser->id) }} • RPL
                                                     </p>
                                                 </div>
                                             </div>

@@ -176,7 +176,7 @@
                 <thead class="bg-gray-50 dark:bg-gray-800/70 text-gray-500 dark:text-gray-400 font-semibold uppercase tracking-wider">
                     <tr>
                         <th class="py-2.5 px-4">Siswa</th>
-                        <th class="py-2.5 px-4">Kelas / NIS</th>
+                        <th class="py-2.5 px-4">Jurusan / NIS</th>
                         <th class="py-2.5 px-4">Gagal Login (15 mnt)</th>
                         <th class="py-2.5 px-4">Status</th>
                         <th class="py-2.5 px-4 text-right">Aksi</th>
@@ -216,7 +216,7 @@
                                 </div>
                             </td>
                             <td class="py-3 px-4">
-                                <p class="font-medium text-gray-800 dark:text-gray-200">{{ $student->kelas ?: '-' }}</p>
+                                <p class="font-medium text-gray-800 dark:text-gray-200">RPL</p>
                                 <p class="text-[11px] text-gray-400 dark:text-gray-500">NIS: {{ $student->nisn ?: '-' }}</p>
                             </td>
                             <td class="py-3 px-4">

@@ -73,6 +73,7 @@ test('siswa can create and submit new karya for verification', function () {
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->set('judul', 'Sistem Otomasi IoT Pertanian')
         ->set('kategori', 'iot')
@@ -91,7 +92,7 @@ test('siswa can create and submit new karya for verification', function () {
     expect($karya)->not->toBeNull()
         ->and($karya->user_id)->toBe($siswa->id)
         ->and($karya->nama_siswa)->toBe('Ahmad Faiz')
-        ->and($karya->kelas)->toBe('XII RPL 2')
+        ->and($karya->kelas)->toBe('RPL')
         ->and($karya->status)->toBe('review')
         ->and($karya->kategori)->toBe('iot')
         ->and($karya->teknologi)->toContain('ESP32');
@@ -164,6 +165,7 @@ test('screenshots limit is enforced at max 7 files', function () {
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->set('judul', 'Proyek Melebihi Batas Screenshot')
         ->set('kategori', 'web')
@@ -316,6 +318,7 @@ test('create and edit modal renders simpan perubahan button', function () {
     // 1. Create mode modal shows only "Simpan Draft"
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->assertSet('showCreateModal', true)
         ->assertDontSee('Simpan Perubahan')
@@ -456,6 +459,7 @@ test('siswa can upload up to 7 screenshots and save successfully', function () {
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->set('judul', 'Proyek Lengkap Tujuh Screenshot')
         ->set('kategori', 'web')
@@ -549,6 +553,7 @@ test('deskripsi singkat, tech stack, thumbnail, screenshot, and bukti kepemilika
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->set('judul', 'Proyek Tanpa Kelengkapan')
         ->set('kategori', 'web')
@@ -571,6 +576,7 @@ test('tech stack field remains visible when kategori lainnya is selected', funct
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->set('kategori', 'lainnya')
         ->assertSee('Nama Kategori Lainnya')
@@ -621,6 +627,7 @@ test('create karya modal displays field guidance popovers', function () {
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
+        ->assertSee('Panduan Halaman Karya Saya')
         ->call('openCreateModal')
         ->assertSee('Panduan Judul Karya')
         ->assertSee('Panduan Karya Personal & Team')

@@ -173,12 +173,10 @@
                                                     <dd class="type-body-sm text-gray-700 dark:text-gray-200">{{ $prestasi->nama_siswa }}</dd>
                                                 </div>
                                             @endif
-                                            @if($prestasi->kelas)
                                                 <div>
-                                                    <dt class="type-meta text-gray-400 dark:text-gray-500">{{ __('Kelas') }}</dt>
-                                                    <dd class="type-body-sm text-gray-700 dark:text-gray-200">{{ $prestasi->kelas }}</dd>
+                                                    <dt class="type-meta text-gray-400 dark:text-gray-500">{{ __('Jurusan') }}</dt>
+                                                    <dd class="type-body-sm text-gray-700 dark:text-gray-200">RPL</dd>
                                                 </div>
-                                            @endif
                                             @if($prestasi->penyelenggara)
                                                 <div class="col-span-2">
                                                     <dt class="type-meta text-gray-400 dark:text-gray-500">{{ __('Penyelenggara') }}</dt>

@@ -106,7 +106,7 @@
                     <thead class="bg-slate-50 dark:bg-gray-800/70 border-b border-slate-200 dark:border-gray-800 text-slate-500 dark:text-gray-400 font-semibold uppercase tracking-wider">
                         <tr>
                             <th class="py-3 px-4">Siswa</th>
-                            <th class="py-3 px-4">Kelas / NIS</th>
+                            <th class="py-3 px-4">Jurusan / NIS</th>
                             <th class="py-3 px-4">Tag Verified (Role)</th>
                             <th class="py-3 px-4">Portofolio Karya</th>
                             <th class="py-3 px-4">Status</th>
@@ -141,7 +141,7 @@
                                     </div>
                                 </td>
                                 <td class="py-3.5 px-4">
-                                    <p class="font-medium text-slate-800 dark:text-gray-200">{{ $student->kelas ?: '-' }}</p>
+                                    <p class="font-medium text-slate-800 dark:text-gray-200">RPL</p>
                                     <p class="text-[11px] text-slate-400 dark:text-gray-500">NIS: {{ $student->nisn ?: '-' }}</p>
                                 </td>
                                 <td class="py-3.5 px-4">
@@ -314,17 +314,10 @@
                         @error('name') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block font-semibold text-slate-700 dark:text-gray-200 mb-1">NIS (Nomor Induk Siswa)</label>
-                            <input type="text" wire:model="nisn" placeholder="Contoh: 0061234567" class="w-full px-3 py-2 bg-white dark:bg-gray-800 text-slate-800 dark:text-gray-100 border border-slate-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                            @error('nisn') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-slate-700 dark:text-gray-200 mb-1">Kelas</label>
-                            <input type="text" wire:model="kelas" placeholder="Contoh: XII RPL 1" class="w-full px-3 py-2 bg-white dark:bg-gray-800 text-slate-800 dark:text-gray-100 border border-slate-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                            @error('kelas') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
-                        </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 dark:text-gray-200 mb-1">NIS (Nomor Induk Siswa)</label>
+                        <input type="text" wire:model="nisn" placeholder="Contoh: 0061234567" class="w-full px-3 py-2 bg-white dark:bg-gray-800 text-slate-800 dark:text-gray-100 border border-slate-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        @error('nisn') <p class="text-rose-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -391,7 +384,7 @@
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-gray-800">
                     <div>
                         <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50">Kelola Tag Role Verified Siswa</h3>
-                        <p class="text-xs text-slate-500 dark:text-gray-400">Siswa: <strong class="text-slate-800 dark:text-gray-100">{{ $targetStudent?->name }}</strong> ({{ $targetStudent?->kelas ?? '-' }})</p>
+                        <p class="text-xs text-slate-500 dark:text-gray-400">Siswa: <strong class="text-slate-800 dark:text-gray-100">{{ $targetStudent?->name }}</strong> (RPL)</p>
                     </div>
                     <button type="button" wire:click="closeTagModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-gray-200">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -511,7 +504,7 @@
                                 @endif
                             </div>
                             <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">
-                                {{ $viewingStudent->kelas ?: 'Belum diisi kelas' }} • NIS: {{ $viewingStudent->nisn ?: '-' }}
+                                RPL • NIS: {{ $viewingStudent->nisn ?: '-' }}
                             </p>
                             <div class="flex flex-wrap items-center gap-1.5 mt-2">
                                 @forelse($viewingStudent->verified_tags_list as $tag)

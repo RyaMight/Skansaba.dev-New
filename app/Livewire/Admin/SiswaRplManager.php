@@ -190,7 +190,6 @@ class SiswaRplManager extends Component
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:100'],
             'nisn' => ['nullable', 'required_without:email', 'string', 'max:20', 'unique:users,nisn'],
-            'kelas' => ['nullable', 'string', 'max:50'],
             'email' => ['nullable', 'required_without:nisn', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
             'status' => ['required', 'in:active,inactive'],
@@ -217,7 +216,7 @@ class SiswaRplManager extends Component
         $user = User::create([
             'name' => $this->name,
             'nisn' => trim($this->nisn) !== '' ? trim($this->nisn) : null,
-            'kelas' => trim($this->kelas) !== '' ? trim($this->kelas) : null,
+            'kelas' => 'RPL',
             'username' => $username,
             'email' => trim($this->email) !== '' ? trim($this->email) : null,
             'password' => Hash::make($this->password),

@@ -197,7 +197,7 @@
                                             <div class="flex flex-wrap items-center gap-y-1 gap-x-2 text-xs text-slate-500 dark:text-gray-400 mt-1">
                                                 <span class="font-medium text-slate-700 dark:text-gray-200">{{ $karya->nama_siswa }}</span>
                                                 <span>•</span>
-                                                <span>{{ $karya->kelas }}</span>
+                                                <span>RPL</span>
                                                 <span>•</span>
                                                 <span>{{ __('Diajukan') }} {{ $karya->updated_at->diffForHumans() }}</span>
                                             </div>
@@ -355,7 +355,7 @@
                     </div>
                     <div class="flex justify-between">
                         <span class="text-slate-500 dark:text-gray-400">{{ __('Siswa Pembuat:') }}</span>
-                        <span class="font-medium text-slate-800 dark:text-gray-100">{{ $karyaApprove?->nama_siswa }} ({{ $karyaApprove?->kelas }})</span>
+                        <span class="font-medium text-slate-800 dark:text-gray-100">{{ $karyaApprove?->nama_siswa }} (RPL)</span>
                     </div>
                     <div class="flex justify-between items-center pt-1 border-t border-slate-200/60 dark:border-gray-700">
                         <span class="text-slate-500 dark:text-gray-400">{{ __('Tag yang Diberikan:') }}</span>
@@ -434,8 +434,8 @@
                             <span class="font-semibold text-slate-800 dark:text-gray-100">{{ $previewItem?->nama_siswa }}</span>
                         </div>
                         <div>
-                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ __('Kelas') }}</span>
-                            <span class="font-semibold text-slate-800 dark:text-gray-100">{{ $previewItem?->kelas ?? '-' }}</span>
+                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ __('Jurusan') }}</span>
+                            <span class="font-semibold text-slate-800 dark:text-gray-100">RPL</span>
                         </div>
                         <div>
                             <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ __('Tahun Proyek') }}</span>

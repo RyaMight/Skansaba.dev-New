@@ -837,7 +837,7 @@ class KaryaSiswaManager extends Component
             } else {
                 $dataPayload['user_id'] = $user->id;
                 $dataPayload['nama_siswa'] = $user->name;
-                $dataPayload['kelas'] = $user->kelas ?? 'XI RPL 1';
+                $dataPayload['kelas'] = 'RPL';
                 $dataPayload['tahun'] = (int) date('Y');
 
                 $karya = DB::transaction(function () use ($dataPayload, $isTeam): KaryaSiswa {
@@ -1049,7 +1049,6 @@ class KaryaSiswaManager extends Component
                     $sub->where('judul', 'like', $like)
                         ->orWhere('nama_siswa', 'like', $like)
                         ->orWhere('nama_tim', 'like', $like)
-                        ->orWhere('kelas', 'like', $like)
                         ->orWhereHas('members', fn ($m) => $m->where('name', 'like', $like)->orWhere('username', 'like', $like));
                 });
             })
@@ -1090,8 +1089,7 @@ class KaryaSiswaManager extends Component
                         $sub->where('username', 'like', $like);
                     } else {
                         $sub->where('name', 'like', $like)
-                            ->orWhere('username', 'like', $like)
-                            ->orWhere('kelas', 'like', $like);
+                            ->orWhere('username', 'like', $like);
                     }
                 })
                 ->orderBy('name')
