@@ -54,10 +54,9 @@
                                     </svg>
                                     <div>
                                         <span class="type-meta text-gray-500 dark:text-gray-400">{{ __('Status') }}</span>
-                                        <p class="font-semibold text-gray-900 dark:text-gray-50">
-                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium" style="background-color: {{ $alumni->badge_color }}22; color: {{ $alumni->badge_color }}">
-                                                {{ $alumni->status_alumni }}
-                                            </span>
+                                        <p class="inline-flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-50">
+                                            <span class="h-1.5 w-1.5 rounded-full" style="background-color: {{ $alumni->badge_color }}"></span>
+                                            {{ $alumni->status_alumni }}
                                         </p>
                                     </div>
                                 </div>

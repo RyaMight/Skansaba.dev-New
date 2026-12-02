@@ -10,8 +10,8 @@
 <span
     title="{{ __('Role terverifikasi oleh Admin') }}"
     {{ $attributes->merge([
-        'class' => 'inline-flex items-center gap-1 rounded-md font-bold border bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-500/35 '
-            . ($isCompact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'),
+        'class' => 'inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 '
+            . ($isCompact ? 'text-[10px]' : 'text-[11px]'),
     ]) }}
 >
     {{-- Verified Seal Checkmark Icon --}}
@@ -20,7 +20,7 @@
     </svg>
     <span>{{ $tag }}</span>
     @unless($isCompact)
-        <span class="ml-0.5 px-1 py-px rounded text-[9px] uppercase tracking-wider bg-emerald-600/15 dark:bg-emerald-400/20 text-emerald-800 dark:text-emerald-200 font-bold">
+        <span class="text-[9px] uppercase tracking-wider opacity-70">
             {{ __('Verified') }}
         </span>
     @endunless

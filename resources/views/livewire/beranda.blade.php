@@ -766,7 +766,7 @@
                             @endif
 
                             @if ($prestasi->tanggal_prestasi)
-                                <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-gray-900 shadow-sm backdrop-blur dark:bg-gray-900/90 dark:text-gray-50">
+                                <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-gray-900 shadow-sm backdrop-blur dark:bg-gray-900/90 dark:text-gray-50">
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M3.75 8.25h16.5M4.5 5.25h15a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75h-15a.75.75 0 01-.75-.75V6a.75.75 0 01.75-.75z" />
                                     </svg>
@@ -791,7 +791,8 @@
                             <div class="mt-auto flex items-center justify-between gap-3 pt-5">
                                 <div class="flex min-w-0 flex-wrap items-center gap-2">
                                     @foreach ($badges as $badge)
-                                        <span class="rounded-full bg-slate-200/80 px-3 py-1.5 text-xs font-medium capitalize text-slate-700 dark:bg-white/10 dark:text-gray-300">
+                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-slate-400 dark:bg-gray-500"></span>
                                             {{ $badge }}
                                         </span>
                                     @endforeach
@@ -1076,8 +1077,8 @@
                                 @endif
 
                                 @if($item->is_highlight)
-                                    <span class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 dark:bg-gray-900/90 text-gray-900 dark:text-gray-50 shadow-sm backdrop-blur">
-                                        ⭐ {{ __('Unggulan') }}
+                                    <span class="absolute left-3 top-3 inline-flex items-center rounded-md bg-slate-900/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm dark:bg-black/60">
+                                        {{ __('Unggulan') }}
                                     </span>
                                 @endif
                             </div>

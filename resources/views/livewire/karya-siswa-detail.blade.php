@@ -55,7 +55,7 @@
                 <div class="p-4 sm:p-8">
                     {{-- Kategori, Tahun & Badge Team + Like (di luar gambar) --}}
                     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex flex-wrap items-center gap-2">
+<div class="flex flex-wrap items-center gap-2">
                             @if($karya->kategori || $karya->tahun)
                                 <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold" style="background-color: color-mix(in srgb, {{ $globalSettings->primary_color_style }} 14%, transparent); color: {{ $globalSettings->primary_color_style }}">
                                     @if($karya->kategori)
@@ -89,7 +89,7 @@
                     @if(count($karya->tags ?? []) > 0)
                         <div class="flex flex-wrap items-center gap-3 mb-6">
                             @foreach($karya->tags ?? [] as $tag)
-                                <span class="inline-block px-3 py-1 text-sm font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-100 dark:border-sky-500/30 rounded-full">{{ $tag }}</span>
+                                <span class="inline-block rounded-md border border-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:border-gray-700 dark:text-gray-300">{{ $tag }}</span>
                             @endforeach
                         </div>
                     @endif
@@ -187,7 +187,7 @@
                             <h3 class="type-subsection-title text-gray-900 dark:text-gray-50 mb-3">{{ __('Teknologi yang Digunakan') }}</h3>
                             <div class="flex flex-wrap gap-2">
                                 @foreach($karya->teknologi as $tech)
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-100">
+                                    <span class="inline-flex items-center rounded-md border border-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:border-gray-700 dark:text-gray-300">
                                         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                                             <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
                                         </svg>
@@ -203,7 +203,7 @@
                         <div class="mb-8">
                             <div class="flex items-center gap-2 mb-3">
                                 <h3 class="type-subsection-title text-gray-900 dark:text-gray-50">{{ __('Tangkapan Layar Aplikasi') }}</h3>
-                                <span class="text-xs px-2 py-0.5 rounded-full font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-100 dark:border-sky-500/30">
+                                <span class="text-xs font-medium text-slate-500 dark:text-gray-400">
                                     {{ count($karya->screenshots) }} {{ __('Foto') }}
                                 </span>
                             </div>
@@ -386,7 +386,7 @@
                                                     <span>Tech Stack:</span>
                                                 </span>
                                                 @foreach($karya->user->keahlian_list as $skill)
-                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 rounded-md text-[11px] font-bold">
+                                                    <span class="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-gray-700 dark:text-gray-300">
                                                         <svg class="w-3 h-3 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                                         </svg>

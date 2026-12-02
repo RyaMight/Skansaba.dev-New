@@ -46,8 +46,7 @@
                                     <div class="w-full aspect-video bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-800 dark:to-gray-700"></div>
                                 @endif
                                 @if($berita->is_highlight)
-                                    <span class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-full backdrop-blur-sm" style="background-color: {{ $globalSettings->primary_color_style }}1f; color: {{ $globalSettings->primary_color_style }}">
-                                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z"/></svg>
+                                    <span class="absolute left-3 top-3 inline-flex items-center rounded-md bg-slate-900/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm dark:bg-black/60">
                                         {{ __('Unggulan') }}
                                     </span>
                                 @endif

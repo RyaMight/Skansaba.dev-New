@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-slate-100 dark:bg-gray-950">
     {{-- Header --}}
-    <section class="bg-slate-100 dark:bg-gray-950 py-12 lg:py-16">
-        <div class="site-container text-center">
+    <section class="bg-slate-100 dark:bg-gray-950">
+        <div class="site-container text-center py-8 lg:py-11">
             
             <h1 class="type-page-title text-gray-900 dark:text-gray-50 leading-tight mb-3">
                 <span style="color: {{ $globalSettings->primary_color_style }}">{{ __('Galeri') }}</span> {{ __('Kegiatan') }}
@@ -11,8 +11,108 @@
     </section>
 
     {{-- Gallery Grid (Masonry) --}}
-    <section class="py-14 lg:py-20">
+    <section class="pb-12 lg:pb-16">
         <div class="site-container">
+            {{-- ============================================ --}}
+            {{-- Prestasi Siswa — panggung 3D time-machine (di paling atas) --}}
+            {{-- ============================================ --}}
+            @if($prestasis->isNotEmpty())
+                <div class="mb-14 lg:mb-16" data-reveal>
+                    <div
+                        x-data="{
+                            active: 0,
+                            total: {{ $prestasis->count() }},
+                            setActive(i) { if (i !== this.active) this.active = i; },
+                            next() { this.active = (this.active + 1) % this.total; },
+                            prev() { this.active = (this.active - 1 + this.total) % this.total; },
+                            cardStyle(i) {
+                                const d = i - this.active;
+                                if (d === 0) {
+                                    return 'transform: translateY(0) translateZ(0) scale(1) rotateX(0deg); opacity: 1; z-index: 30;';
+                                }
+                                if (d > 0) {
+                                    const k = Math.min(d, 4);
+                                    return 'transform: translateY(' + (-14 * k) + 'px) translateZ(' + (-70 * k) + 'px) scale(' + (1 - 0.025 * k) + ') rotateX(' + (2.5 * k) + 'deg); opacity: ' + Math.max(0, 1 - 0.24 * k) + '; z-index: ' + (30 - k) + ';';
+                                }
+                                const k = Math.min(-d, 3);
+                                return 'transform: translateY(' + (90 * k) + 'px) translateZ(' + (110 * k) + 'px) scale(' + (1 + 0.07 * k) + ') rotateX(-6deg); opacity: 0; z-index: 40;';
+                            }
+                        }"
+                    >
+                        <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 lg:p-8 dark:border-white/10 dark:bg-[#09090b]">
+                            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(2,132,199,0.07),transparent_70%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.06),transparent_70%)]"></div>
+
+                            {{-- Panggung foto 3D --}}
+                            <div class="relative mx-auto flex w-full max-w-3xl items-center justify-center pt-14 sm:pt-16" style="perspective: 900px;">
+                                <div class="relative h-[270px] w-[380px] sm:h-[310px] sm:w-[450px] md:h-[370px] md:w-[560px] lg:h-[410px] lg:w-[650px]">
+                                    @foreach($prestasis as $i => $prestasi)
+                                        <div
+                                            class="prestasi-3d-card pointer-events-none absolute inset-0 overflow-hidden rounded-2xl border border-white/10 shadow-[0_20px_45px_-20px_rgba(0,0,0,0.9)] transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
+                                            x-cloak
+                                            :style="cardStyle({{ $i }})"
+                                        >
+                                            @if($prestasi->gambar)
+                                                <img src="{{ asset('storage/' . $prestasi->gambar) }}" alt="{{ $prestasi->judul }}" class="h-full w-full object-cover" loading="lazy">
+                                            @else
+                                                <div class="grid h-full w-full place-items-center bg-slate-900 text-slate-600">
+                                                    <svg class="h-10 w-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                                                </div>
+                                            @endif
+                                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent"></div>
+                                            <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
+                                                <p class="line-clamp-2 text-sm font-semibold leading-snug text-white">{{ $prestasi->judul }}</p>
+                                                <span class="shrink-0 text-[11px] font-medium tabular-nums text-white/70">{{ $prestasi->tahun }}</span>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+
+                                {{-- Tick selector ala time-machine — hover untuk ganti foto --}}
+                                <div class="absolute right-0 top-1/2 z-50 flex -translate-y-1/2 flex-col items-end gap-1.5" role="tablist" aria-orientation="vertical" aria-label="{{ __('Pilih prestasi') }}">
+                                    @foreach($prestasis as $i => $prestasi)
+                                        <button
+                                            type="button"
+                                            @mouseenter="setActive({{ $i }})"
+                                            @focus="setActive({{ $i }})"
+                                            @click="setActive({{ $i }})"
+                                            role="tab"
+                                            :aria-selected="active === {{ $i }}"
+                                            :tabindex="active === {{ $i }} ? 0 : -1"
+                                            aria-label="{{ $prestasi->judul }}"
+                                            class="group flex h-4 w-16 cursor-pointer items-center justify-end"
+                                        >
+                                            <span
+                                                class="h-[3px] origin-right rounded-full transition-all duration-300"
+                                                :class="active === {{ $i }} ? 'w-10 bg-sky-500 dark:bg-sky-400' : 'w-5 bg-gray-300 group-hover:w-7 group-hover:bg-gray-400 dark:bg-white/25 dark:group-hover:bg-white/50'"
+                                            ></span>
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            {{-- Kontrol bawah --}}
+                            <div class="relative z-10 mx-auto mt-6 flex w-full max-w-3xl items-center justify-between gap-4">
+                                <div class="type-meta font-medium tabular-nums text-gray-400 dark:text-white/50">
+                                    <span x-text="String(active + 1).padStart(2, '0')"></span>
+                                    <span class="text-gray-300 dark:text-white/25">/</span>
+                                    <span>{{ str_pad((string) $prestasis->count(), 2, '0', STR_PAD_LEFT) }}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" @click="prev()" aria-label="{{ __('Prestasi sebelumnya') }}"
+                                        class="icon-pop flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                                    </button>
+                                    <button type="button" @click="next()" aria-label="{{ __('Prestasi berikutnya') }}"
+                                        class="icon-pop flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             @if($galleries->count() > 0)
                 <div class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
                     @foreach($galleries as $gallery)
@@ -50,8 +150,8 @@
                                         <h3 class="card-live__title type-card-title-sm text-gray-900 dark:text-gray-50 flex-1">{{ $gallery->judul }}</h3>
                                         <div class="flex items-center gap-1">
                                             @if($gallery->kategori)
-                                                <span class="px-3 py-1 text-xs font-bold rounded-full whitespace-nowrap bg-cyan-500/10 text-cyan-600">
-                                                    {{ $gallery->kategori }}
+                                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                                                    <span class="h-1.5 w-1.5 rounded-full bg-cyan-500"></span>{{ $gallery->kategori }}
                                                 </span>
                                             @endif
                                             <button
@@ -89,190 +189,7 @@
                     @endforeach
                 </div>
             @else
-                <div class="text-center py-16">
-                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style="background-color: {{ $globalSettings->primary_color_style }}22">
-                        <svg class="w-8 h-8" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                    </div>
-                    <h3 class="type-subsection-title text-gray-900 dark:text-gray-50 mb-2">{{ __('Belum Ada Galeri') }}</h3>
-                    <p class="text-gray-600 dark:text-gray-300">
-                        @if($filterKategori)
-                            {{ __('Tidak ada galeri dalam kategori yang dipilih') }}
-                        @else
-                            {{ __('Galeri belum tersedia saat ini') }}
-                        @endif
-                    </p>
-                </div>
             @endif
         </div>
     </section>
-
-    {{-- ============================================ --}}
-    {{-- Prestasi Siswa — panggung 3D time-machine --}}
-    {{-- ============================================ --}}
-    @if($prestasis->isNotEmpty())
-        <section class="bg-slate-100 py-12 lg:py-16 dark:bg-gray-950" aria-labelledby="prestasi-galeri-heading">
-            <div class="site-container">
-                <div class="mb-8 flex items-end justify-between gap-6 lg:mb-10" data-reveal>
-                    <h2 id="prestasi-galeri-heading" class="type-section-title text-gray-900 dark:text-gray-50">
-                        {{ __('Prestasi Siswa') }}
-                    </h2>
-                    <a href="/prestasi" class="btn-morph type-button hidden sm:inline-flex">
-                        {{ __('Lihat Semua') }}
-                        <svg class="btn-morph__icon h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
-                        </svg>
-                    </a>
-                </div>
-
-                <div
-                    x-data="{
-                        active: 0,
-                        total: {{ $prestasis->count() }},
-                        setActive(i) { if (i !== this.active) this.active = i; },
-                        next() { this.active = (this.active + 1) % this.total; },
-                        prev() { this.active = (this.active - 1 + this.total) % this.total; },
-                        cardStyle(i) {
-                            const d = i - this.active;
-                            if (d === 0) {
-                                return 'transform: translateY(0) translateZ(0) scale(1) rotateX(0deg); opacity: 1; z-index: 30;';
-                            }
-                            if (d > 0) {
-                                const k = Math.min(d, 4);
-                                return 'transform: translateY(' + (-14 * k) + 'px) translateZ(' + (-70 * k) + 'px) scale(' + (1 - 0.025 * k) + ') rotateX(' + (2.5 * k) + 'deg); opacity: ' + Math.max(0, 1 - 0.24 * k) + '; z-index: ' + (30 - k) + ';';
-                            }
-                            const k = Math.min(-d, 3);
-                            return 'transform: translateY(' + (90 * k) + 'px) translateZ(' + (110 * k) + 'px) scale(' + (1 + 0.07 * k) + ') rotateX(-6deg); opacity: 0; z-index: 40;';
-                        }
-                    }"
-                    data-reveal
-                >
-                    <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 lg:p-8 dark:border-white/10 dark:bg-[#09090b]">
-                        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(2,132,199,0.07),transparent_70%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.06),transparent_70%)]"></div>
-
-                        <div class="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-2 lg:gap-10">
-                            {{-- Kiri: kartu deskripsi prestasi --}}
-                            <div class="grid rounded-xl border border-gray-200 bg-slate-50 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                                @foreach($prestasis as $i => $prestasi)
-                                    <div
-                                        :class="{ 'is-active': active === {{ $i }} }"
-                                        :aria-hidden="active !== {{ $i }}"
-                                        class="prestasi-desc-panel col-start-1 row-start-1 flex flex-col p-6 sm:p-7"
-                                    >
-                                        <p class="type-eyebrow text-gray-500 dark:text-gray-400">
-                                            {{ __(ucfirst($prestasi->jenis)) }}@if($prestasi->tingkat) · {{ __(ucfirst($prestasi->tingkat)) }}@endif @if($prestasi->tahun) · {{ $prestasi->tahun }}@endif
-                                        </p>
-
-                                        <h3 class="type-subsection-title mt-2 text-gray-900 dark:text-gray-50">{{ $prestasi->judul }}</h3>
-
-                                        <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
-                                            @if($prestasi->nama_siswa)
-                                                <div>
-                                                    <dt class="type-meta text-gray-400 dark:text-gray-500">{{ __('Siswa') }}</dt>
-                                                    <dd class="type-body-sm text-gray-700 dark:text-gray-200">{{ $prestasi->nama_siswa }}</dd>
-                                                </div>
-                                            @endif
-                                                <div>
-                                                    <dt class="type-meta text-gray-400 dark:text-gray-500">{{ __('Jurusan') }}</dt>
-                                                    <dd class="type-body-sm text-gray-700 dark:text-gray-200">RPL</dd>
-                                                </div>
-                                            @if($prestasi->penyelenggara)
-                                                <div class="col-span-2">
-                                                    <dt class="type-meta text-gray-400 dark:text-gray-500">{{ __('Penyelenggara') }}</dt>
-                                                    <dd class="type-body-sm text-gray-700 dark:text-gray-200">{{ $prestasi->penyelenggara }}</dd>
-                                                </div>
-                                            @endif
-                                        </dl>
-
-                                        @if($prestasi->deskripsi)
-                                            <p class="type-body-sm mt-4 line-clamp-3 text-gray-500 dark:text-gray-400">{{ html_entity_decode($prestasi->deskripsi_excerpt, ENT_QUOTES, 'UTF-8') }}</p>
-                                        @endif
-
-                                        <div class="mt-auto pt-5">
-                                            <a href="/prestasi/{{ $prestasi->id }}" class="btn-morph btn-morph--primary type-button inline-flex">
-                                                {{ __('Lihat Detail') }}
-                                                <svg class="btn-morph__icon h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
-                                                </svg>
-                                            </a>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-
-                            {{-- Kanan: panggung foto 3D + tick + kontrol --}}
-                            <div class="relative">
-                                <div class="relative flex items-center justify-center" style="perspective: 900px;">
-                                    <div class="relative h-[180px] w-[250px] sm:h-[210px] sm:w-[300px]">
-                                        @foreach($prestasis as $i => $prestasi)
-                                            <div
-                                                class="prestasi-3d-card pointer-events-none absolute inset-0 overflow-hidden rounded-2xl border border-white/10 shadow-[0_20px_45px_-20px_rgba(0,0,0,0.9)] transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
-                                                x-cloak
-                                                :style="cardStyle({{ $i }})"
-                                            >
-                                                @if($prestasi->gambar)
-                                                    <img src="{{ asset('storage/' . $prestasi->gambar) }}" alt="{{ $prestasi->judul }}" class="h-full w-full object-cover" loading="lazy">
-                                                @else
-                                                    <div class="grid h-full w-full place-items-center bg-slate-900 text-slate-600">
-                                                        <svg class="h-10 w-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                                                    </div>
-                                                @endif
-                                                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent"></div>
-                                                <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
-                                                    <p class="line-clamp-2 text-sm font-semibold leading-snug text-white">{{ $prestasi->judul }}</p>
-                                                    <span class="shrink-0 text-[11px] font-medium tabular-nums text-white/70">{{ $prestasi->tahun }}</span>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-
-                                    {{-- Tick selector ala time-machine — hover untuk ganti foto --}}
-                                    <div class="absolute right-0 top-1/2 z-50 flex -translate-y-1/2 flex-col items-end gap-1.5" role="tablist" aria-orientation="vertical" aria-label="{{ __('Pilih prestasi') }}">
-                                        @foreach($prestasis as $i => $prestasi)
-                                            <button
-                                                type="button"
-                                                @mouseenter="setActive({{ $i }})"
-                                                @focus="setActive({{ $i }})"
-                                                @click="setActive({{ $i }})"
-                                                role="tab"
-                                                :aria-selected="active === {{ $i }}"
-                                                :tabindex="active === {{ $i }} ? 0 : -1"
-                                                aria-label="{{ $prestasi->judul }}"
-                                                class="group flex h-4 w-16 cursor-pointer items-center justify-end"
-                                            >
-                                                <span
-                                                    class="h-[3px] origin-right rounded-full transition-all duration-300"
-                                                    :class="active === {{ $i }} ? 'w-10 bg-sky-500 dark:bg-sky-400' : 'w-5 bg-gray-300 group-hover:w-7 group-hover:bg-gray-400 dark:bg-white/25 dark:group-hover:bg-white/50'"
-                                                ></span>
-                                            </button>
-                                        @endforeach
-                                    </div>
-                                </div>
-
-                                {{-- Kontrol bawah --}}
-                                <div class="relative z-10 mt-5 flex items-center justify-between gap-4">
-                                    <div class="type-meta font-medium tabular-nums text-gray-400 dark:text-white/50">
-                                        <span x-text="String(active + 1).padStart(2, '0')"></span>
-                                        <span class="text-gray-300 dark:text-white/25">/</span>
-                                        <span>{{ str_pad((string) $prestasis->count(), 2, '0', STR_PAD_LEFT) }}</span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <button type="button" @click="prev()" aria-label="{{ __('Prestasi sebelumnya') }}"
-                                            class="icon-pop flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
-                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
-                                        </button>
-                                        <button type="button" @click="next()" aria-label="{{ __('Prestasi berikutnya') }}"
-                                            class="icon-pop flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
-                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    @endif
 </div>

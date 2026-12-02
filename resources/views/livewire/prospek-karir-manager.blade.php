@@ -253,7 +253,7 @@
                                         </label>
                                         <input type="text" wire:model="icon"
                                             class="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                                            placeholder="💻, 🎨, 📱">
+                                            placeholder="Contoh: kode, desain, mobile">
                                         @error('icon')
                                             <p class="mt-1.5 text-sm text-red-600 dark:text-red-400 font-medium">{{ $message }}</p>
                                         @enderror
