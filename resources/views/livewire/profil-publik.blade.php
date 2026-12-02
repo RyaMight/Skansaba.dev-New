@@ -24,8 +24,11 @@
                     :username="$profileUser->username ?: $profileUser->id"
                     :initials="$profileUser->initials()"
                     :avatar-url="$profileUser->photo_url"
+                    :frame-class="$profileUser->photoFrameClass('rounded-2xl', 'rounded-full')"
                     :bio="$profileUser->bio"
-                    :verified="$profileUser->isModerator() || count($profileUser->verified_tags_list) > 0"
+                    :verified="count($profileUser->verified_tags_list) > 0"
+                    :verified-tags="$profileUser->verified_tags_list"
+                    :moderator="$profileUser->isModerator()"
                     :karya-count="$karyaTotal"
                     :prestasi-count="$prestasiTotal"
                     :action-url="auth()->check() && auth()->id() === $profileUser->id ? route('siswa.profil-publik') : null"
@@ -154,7 +157,14 @@
                     @else
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             @foreach($karya as $item)
-                                <x-karya-card :item="$item" :index="$loop->index" />
+                                @php
+                                    $roleInTeam = $item->isTeam()
+                                        ? ($item->user_id === $profileUser->id
+                                            ? ($item->peran_pembuat ?: __('Uploader'))
+                                            : ($item->members->firstWhere('id', $profileUser->id)?->pivot?->peran ?: __('Anggota Tim')))
+                                        : null;
+                                @endphp
+                                <x-karya-card :item="$item" :index="$loop->index" :role="$roleInTeam" />
                             @endforeach
                         </div>
                     @endif

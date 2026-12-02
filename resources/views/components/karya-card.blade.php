@@ -8,6 +8,7 @@
 @props([
     'item',
     'index' => 0,
+    'role' => null,
 ])
 
 @php
@@ -89,6 +90,12 @@
         <h3 class="mt-2 line-clamp-2 text-base font-semibold tracking-tight text-balance text-slate-900 transition-colors group-hover:text-sky-600 dark:text-gray-50 dark:group-hover:text-sky-400">
             {{ $item->judul }}
         </h3>
+
+        @if($role)
+            <p class="mt-0.5 truncate text-[11px] font-medium text-sky-700 dark:text-sky-300">
+                {{ $role }}{{ $item->nama_tim ? ' · ' . $item->nama_tim : '' }}
+            </p>
+        @endif
 
         @if($deskripsi)
             <p class="mt-1 line-clamp-3 text-sm text-pretty text-slate-500 dark:text-gray-400">
