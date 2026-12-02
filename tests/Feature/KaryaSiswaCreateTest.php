@@ -677,18 +677,17 @@ test('draft and review detail button opens authentic preview privately for owner
         ->test(KaryaSiswaManager::class)
         ->assertSeeHtml('href="'.$previewUrl.'"');
 
-    // Owner and teammate can view authentic preview with private draft banner
+    // Owner and teammate can view authentic preview with simple Mode Preview indicator
     $this->actingAs($owner)
         ->get($previewUrl)
         ->assertOk()
         ->assertSee('Mode Preview')
-        ->assertSee('Draft Privat')
         ->assertSee('Karya Draft Preview Privat');
 
     $this->actingAs($member)
         ->get($previewUrl)
         ->assertOk()
-        ->assertSee('Draft Privat');
+        ->assertSee('Mode Preview');
 
     // Guest, unrelated student, moderator, and admin cannot view someone else's private draft
     Auth::logout();
@@ -734,18 +733,18 @@ test('verifiers including moderator can view authentic preview for karya in revi
     $this->actingAs($owner)
         ->get($previewUrl)
         ->assertOk()
-        ->assertSee('Dalam Verifikasi')
+        ->assertSee('Mode Preview')
         ->assertSee('Karya Review Untuk Preview');
 
     $this->actingAs($moderator)
         ->get($previewUrl)
         ->assertOk()
-        ->assertSee('Dalam Verifikasi');
+        ->assertSee('Mode Preview');
 
     $this->actingAs($guru)
         ->get($previewUrl)
         ->assertOk()
-        ->assertSee('Dalam Verifikasi');
+        ->assertSee('Mode Preview');
 
     // Guest and unrelated student still cannot view review karya
     Auth::logout();
