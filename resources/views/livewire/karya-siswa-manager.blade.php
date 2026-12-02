@@ -1385,9 +1385,18 @@
                 <div wire:key="modal-buat-karya-body" class="flex-1 min-h-0 p-6 overflow-y-auto space-y-5">
                     {{-- Judul Karya --}}
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                            {{ __('Judul Karya / Proyek') }} <span class="text-rose-500">*</span>
-                        </label>
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                {{ __('Judul Karya / Proyek') }} <span class="text-rose-500">*</span>
+                            </label>
+                            <x-info-popover
+                                title="Panduan Judul Karya"
+                                example="Skansaba Pay — Sistem Pembayaran Kantin Digital"
+                                tips="Hindari judul singkat yang terlalu umum seperti 'Project Laravel' atau 'Tugas Akhir'. Gunakan format Nama Aplikasi — Fungsi Utama agar langsung mudah dipahami."
+                            >
+                                Buat judul yang spesifik, ringkas, dan mencerminkan masalah atau solusi utama dari proyek yang kamu buat.
+                            </x-info-popover>
+                        </div>
                         <input 
                             type="text" 
                             wire:model="judul" 
@@ -1399,9 +1408,18 @@
 
                     {{-- Tipe Karya (Personal vs Team) --}}
                     <div class="space-y-2.5">
-                        <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
-                            {{ __('Tipe Karya') }} <span class="text-rose-500">*</span>
-                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                {{ __('Tipe Karya') }} <span class="text-rose-500">*</span>
+                            </label>
+                            <x-info-popover
+                                title="Panduan Karya Personal & Team"
+                                example="Personal: dikerjakan 1 siswa | Team: misalnya 3 siswa (Frontend, Backend, UI/UX)"
+                                tips="Jika memilih Team, hanya kamu (pembuat utama) yang dapat mengedit data, tetapi karya akan otomatis muncul di profil publik seluruh anggota setelah disetujui."
+                            >
+                                Pilih <strong>Personal</strong> untuk karya individu, atau <strong>Team</strong> jika dikerjakan bersama rekan satu sekolah agar kontribusi setiap anggota tercatat rapi.
+                            </x-info-popover>
+                        </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <button
@@ -1590,9 +1608,18 @@
                     {{-- Kategori & Kategori Lainnya --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Kategori') }} <span class="text-rose-500">*</span>
-                            </label>
+                            <div class="flex items-center gap-1.5 mb-1.5">
+                                <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                    {{ __('Kategori') }} <span class="text-rose-500">*</span>
+                                </label>
+                                <x-info-popover
+                                    title="Panduan Pemilihan Kategori"
+                                    example="Web Development, Mobile App, Game Development, atau IoT"
+                                    tips="Jika bidang karyamu belum tersedia di daftar (misalnya Cybersecurity atau Data Science), pilih 'Lainnya' lalu tulis nama kategorinya."
+                                >
+                                    Pilih kategori utama yang paling menggambarkan platform atau fokus karya agar memudahkan pencarian di etalase publik.
+                                </x-info-popover>
+                            </div>
                             <select 
                                 wire:model.live="kategori" 
                                 class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white"
@@ -1627,9 +1654,19 @@
                             </div>
                         @else
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                    {{ __('Teknologi / Tech Stack') }} <span class="text-rose-500">*</span>
-                                </label>
+                                <div class="flex items-center gap-1.5 mb-1.5">
+                                    <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                        {{ __('Teknologi / Tech Stack') }} <span class="text-rose-500">*</span>
+                                    </label>
+                                    <x-info-popover
+                                        align="right"
+                                        title="Panduan Teknologi / Tech Stack"
+                                        example="Laravel, Tailwind CSS, MySQL, Livewire"
+                                        tips="Pisahkan setiap teknologi dengan tanda koma (,) tanpa simbol aneh. Cukup sebutkan 3-6 teknologi inti yang benar-benar digunakan."
+                                    >
+                                        Tulis bahasa pemrograman, framework, library, database, atau software utama yang membangun karyamu sebagai badge pencarian.
+                                    </x-info-popover>
+                                </div>
                                 <input 
                                     type="text" 
                                     wire:model="teknologi" 
@@ -1643,9 +1680,18 @@
 
                     @if($kategori === 'lainnya')
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Teknologi / Tech Stack') }} <span class="text-rose-500">*</span>
-                            </label>
+                            <div class="flex items-center gap-1.5 mb-1.5">
+                                <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                    {{ __('Teknologi / Tech Stack') }} <span class="text-rose-500">*</span>
+                                </label>
+                                <x-info-popover
+                                    title="Panduan Teknologi / Tech Stack"
+                                    example="Python, FastAPI, PostgreSQL, Docker"
+                                    tips="Pisahkan setiap teknologi dengan tanda koma (,). Cukup cantumkan 3-6 tools utama yang dipakai."
+                                >
+                                    Tulis bahasa pemrograman, framework, library, database, atau software utama yang membangun karyamu sebagai badge pencarian.
+                                </x-info-popover>
+                            </div>
                             <input 
                                 type="text" 
                                 wire:model="teknologi" 
@@ -1658,9 +1704,18 @@
 
                     {{-- Deskripsi Singkat --}}
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                            {{ __('Deskripsi Singkat (Ringkasan)') }} <span class="text-rose-500">*</span>
-                        </label>
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                {{ __('Deskripsi Singkat (Ringkasan)') }} <span class="text-rose-500">*</span>
+                            </label>
+                            <x-info-popover
+                                title="Panduan Deskripsi Singkat"
+                                example="Aplikasi web untuk membantu transaksi non-tunai kantin sekolah dan rekap laporan harian otomatis."
+                                tips="Usahakan maksimal 1-2 kalimat padat (sekitar 100-180 karakter) agar tidak terpotong pada kartu daftar karya."
+                            >
+                                Teks ini tampil langsung sebagai pratinjau di halaman beranda dan galeri karya. Jelaskan manfaat utama aplikasimu dalam satu tarikan napas.
+                            </x-info-popover>
+                        </div>
                         <input 
                             type="text" 
                             wire:model="deskripsi_singkat" 
@@ -1672,9 +1727,18 @@
 
                     {{-- Deskripsi Lengkap --}}
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                            {{ __('Deskripsi Lengkap Proyek') }} <span class="text-rose-500">*</span>
-                        </label>
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                {{ __('Deskripsi Lengkap Proyek') }} <span class="text-rose-500">*</span>
+                            </label>
+                            <x-info-popover
+                                title="Panduan Deskripsi Lengkap Proyek"
+                                example="## Latar Belakang&#10;Antrean kantin saat istirahat sering menumpuk...&#10;&#10;## Fitur Utama&#10;- Pembayaran QRIS & Saldo Siswa&#10;- Laporan Otomatis Kasir"
+                                tips="Mendukung format Markdown (## Subjudul, **tebal**, - daftar poin). Susun menjadi: Latar Belakang, Fitur Utama, Cara Kerja, serta Kontribusimu."
+                            >
+                                Ceritakan proyekmu secara terstruktur layaknya <code>README.md</code> portofolio profesional agar guru/verifikator maupun industri memahami kualitas karyamu.
+                            </x-info-popover>
+                        </div>
                         <textarea 
                             wire:model="deskripsi" 
                             rows="5" 
@@ -1687,9 +1751,18 @@
                     {{-- Tautan Demo dan Repositori --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Tautan Demo / Live Website (Opsional)') }}
-                            </label>
+                            <div class="flex items-center gap-1.5 mb-1.5">
+                                <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                    {{ __('Tautan Demo / Live Website (Opsional)') }}
+                                </label>
+                                <x-info-popover
+                                    title="Panduan Tautan Demo"
+                                    example="https://skansabapay.vercel.app"
+                                    tips="Pastikan link bisa dibuka publik tanpa login lokal (localhost tidak bisa diakses orang lain). Boleh diisi tautan prototype Figma atau APK."
+                                >
+                                    Tautan langsung agar pengunjung atau penguji dapat mencoba aplikasimu secara langsung melalui browser.
+                                </x-info-popover>
+                            </div>
                             <input
                                 type="url"
                                 wire:model="url_demo"
@@ -1700,9 +1773,19 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Tautan Repositori GitHub / GitLab (Opsional)') }}
-                            </label>
+                            <div class="flex items-center gap-1.5 mb-1.5">
+                                <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                    {{ __('Tautan Repositori GitHub / GitLab (Opsional)') }}
+                                </label>
+                                <x-info-popover
+                                    align="right"
+                                    title="Panduan Tautan Repositori"
+                                    example="https://github.com/username/skansaba-pay"
+                                    tips="Pastikan file sensitif seperti .env atau API key tidak ikut ter-commit ke repositori publik."
+                                >
+                                    Tautkan repositori kode sumber jika proyek bersifat terbuka sehingga rekrutmen atau guru pembimbing dapat meninjau kualitas kode kamu.
+                                </x-info-popover>
+                            </div>
                             <input
                                 type="url"
                                 wire:model="url_repo"
@@ -1728,9 +1811,18 @@
                         <div wire:key="cover-section-container" class="p-4 rounded-2xl border border-slate-200 dark:border-gray-800 bg-slate-50/60 dark:bg-gray-800/40 space-y-3">
                             <div class="flex items-start justify-between gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
-                                        {{ __('1. Cover / Thumbnail Utama Proyek') }} <span class="text-rose-500">*</span> <span class="text-slate-400 font-normal">({{ __('Disarankan Rasio 16:9') }})</span>
-                                    </label>
+                                    <div class="flex items-center gap-1.5">
+                                        <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
+                                            {{ __('1. Cover / Thumbnail Utama Proyek') }} <span class="text-rose-500">*</span> <span class="text-slate-400 font-normal">({{ __('Disarankan Rasio 16:9') }})</span>
+                                        </label>
+                                        <x-info-popover
+                                            title="Panduan Cover Utama Proyek"
+                                            example="Mockup halaman beranda aplikasi dengan resolusi tajam 1280x720 px (16:9)"
+                                            tips="Hindari gambar buram, terpotong teksnya, atau foto layar monitor dari kamera HP. Gunakan screenshot asli atau desain cover yang rapi."
+                                        >
+                                            Gambar pertama yang dilihat pengunjung di galeri karya. Gunakan tampilan paling menarik dan representatif dari karyamu.
+                                        </x-info-popover>
+                                    </div>
                                     <p class="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">
                                         {{ __('Gambar sampul utama yang akan tampil di kartu portofolio dan katalog publik (Maks. 3 MB, JPG/PNG/WebP).') }}
                                     </p>
@@ -1818,9 +1910,18 @@
                             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
-                                            {{ __('2. Tangkapan Layar (Screenshots) Aplikasi') }} <span class="text-rose-500">*</span>
-                                        </label>
+                                        <div class="flex items-center gap-1.5">
+                                            <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
+                                                {{ __('2. Tangkapan Layar (Screenshots) Aplikasi') }} <span class="text-rose-500">*</span>
+                                            </label>
+                                            <x-info-popover
+                                                title="Panduan Screenshots Aplikasi"
+                                                example="1) Halaman Login, 2) Dashboard Utama, 3) Form Transaksi, 4) Tampilan Mobile"
+                                                tips="Minimal 1 gambar wajib diunggah (maksimal 7). Kamu juga bisa memilih file lagi untuk menambahkan tangkapan layar secara bertahap."
+                                            >
+                                                Tunjukkan alur fitur penting di dalam aplikasi agar pengunjung mendapat gambaran lengkap tanpa harus menginstal proyekmu.
+                                            </x-info-popover>
+                                        </div>
                                         <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold {{ $totalScreenshots >= 7 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300' }}">
                                             {{ $totalScreenshots }} / 7 {{ __('Foto Terisi') }}
                                         </span>
@@ -1960,9 +2061,18 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
-                                            {{ __('3. Bukti Kepemilikan & Orisinalitas Karya') }} <span class="text-rose-500">*</span>
-                                        </label>
+                                        <div class="flex items-center gap-1.5">
+                                            <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
+                                                {{ __('3. Bukti Kepemilikan & Orisinalitas Karya') }} <span class="text-rose-500">*</span>
+                                            </label>
+                                            <x-info-popover
+                                                title="Panduan Bukti Kepemilikan Karya"
+                                                example="Screenshot editor kode (VS Code) dengan struktur folder & nama proyek, riwayat git commit, atau PDF sertifikat/surat tugas"
+                                                tips="Berkas ini hanya dapat dilihat oleh guru/admin untuk proses verifikasi keaslian karya — tidak dipublikasikan ke pengunjung umum."
+                                            >
+                                                Unggah bukti bahwa karya benar-benar hasil buatanmu atau timmu sendiri (bukan salinan tanpa modifikasi). Jangan unggah file yang berisi password atau API key rahasia.
+                                            </x-info-popover>
+                                        </div>
                                         @if($totalBukti > 0)
                                             <span class="text-[11px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                                                 {{ $totalBukti }} {{ __('Berkas') }}
@@ -2079,9 +2189,18 @@
 
                     {{-- Video Demo (Upload Opsional) --}}
                     <div class="pt-2">
-                        <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                            {{ __('Video Demo Karya (Opsional)') }}
-                        </label>
+                        <div class="flex items-center gap-1.5 mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                                {{ __('Video Demo Karya (Opsional)') }}
+                            </label>
+                            <x-info-popover
+                                title="Panduan Video Demo Karya"
+                                example="Rekaman layar 30-90 detik berformat MP4 yang memperlihatkan alur utama aplikasi berjalan"
+                                tips="Kompres video terlebih dahulu agar ukuran file tetap ringan (maksimal 20 MB) dan cepat dimuat di browser."
+                            >
+                                Video singkat jauh lebih meyakinkan bagi penilai dan pengunjung untuk melihat responsivitas serta alur kerja nyata aplikasimu.
+                            </x-info-popover>
+                        </div>
 
                         @if(!$video_file)
                             <label

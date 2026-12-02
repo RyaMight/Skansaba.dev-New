@@ -612,3 +612,26 @@ test('editing karya requires cover, screenshot, and bukti if existing ones are r
             'bukti_files',
         ]);
 });
+
+test('create karya modal displays field guidance popovers', function () {
+    $siswa = User::factory()->create([
+        'role' => 'siswa',
+        'name' => 'Ahmad Faiz',
+    ]);
+
+    Livewire::actingAs($siswa)
+        ->test(KaryaSiswaManager::class)
+        ->call('openCreateModal')
+        ->assertSee('Panduan Judul Karya')
+        ->assertSee('Panduan Karya Personal & Team')
+        ->assertSee('Panduan Pemilihan Kategori')
+        ->assertSee('Panduan Teknologi / Tech Stack')
+        ->assertSee('Panduan Deskripsi Singkat')
+        ->assertSee('Panduan Deskripsi Lengkap Proyek')
+        ->assertSee('Panduan Tautan Demo')
+        ->assertSee('Panduan Tautan Repositori')
+        ->assertSee('Panduan Cover Utama Proyek')
+        ->assertSee('Panduan Screenshots Aplikasi')
+        ->assertSee('Panduan Bukti Kepemilikan Karya')
+        ->assertSee('Panduan Video Demo Karya');
+});
