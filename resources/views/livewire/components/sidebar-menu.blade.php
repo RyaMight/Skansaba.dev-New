@@ -2,6 +2,7 @@
     x-data="{ 
         collapsed: false,
         mobileOpen: false,
+        confirmLogout: false,
         init() {
             try {
                 this.collapsed = localStorage.getItem('sidebar-collapsed') === 'true';
@@ -18,7 +19,7 @@
     @open-mobile-sidebar.window="mobileOpen = true"
     @close-mobile-sidebar.window="mobileOpen = false"
     x-on:livewire:navigated.window="mobileOpen = false"
-    @keydown.escape.window="mobileOpen = false"
+    @keydown.escape.window="mobileOpen = false; confirmLogout = false"
     class="relative h-full flex"
 >
     {{-- Desktop Sidebar --}}
@@ -203,14 +204,19 @@
                         @endauth
                     </div>
                     @auth
-                        <form action="{{ route('logout') }}" method="POST" x-show="!collapsed" x-transition>
-                            @csrf
-                            <button type="submit" class="text-gray-400 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" title="Logout">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                </svg>
-                            </button>
-                        </form>
+                        <button
+                            type="button"
+                            x-show="!collapsed"
+                            x-transition
+                            @click="confirmLogout = true"
+                            class="text-gray-400 dark:text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+                            title="{{ __('Logout') }}"
+                            aria-label="{{ __('Logout') }}"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                        </button>
                     @endauth
                 </div>
             </div>
@@ -372,16 +378,77 @@
                     @endauth
                 </div>
                 @auth
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="text-gray-400 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                            </svg>
-                        </button>
-                    </form>
+                    <button
+                        type="button"
+                        @click="mobileOpen = false; confirmLogout = true"
+                        class="text-gray-400 dark:text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
+                        title="{{ __('Logout') }}"
+                        aria-label="{{ __('Logout') }}"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                    </button>
                 @endauth
             </div>
         </div>
     </div>
+
+    {{-- Modal Konfirmasi Logout --}}
+    @auth
+        <div
+            x-cloak
+            x-show="confirmLogout"
+            x-transition:enter="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition duration-150 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            @click.self="confirmLogout = false"
+            class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sidebar-logout-title"
+        >
+            <div
+                x-show="confirmLogout"
+                x-transition:enter="transition duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                x-transition:enter-start="opacity-0 scale-95"
+                x-transition:enter-end="opacity-100 scale-100"
+                x-transition:leave="transition duration-150 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]"
+                x-transition:leave-start="opacity-100 scale-100"
+                x-transition:leave-end="opacity-0 scale-95"
+                class="bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-xl max-w-sm w-full p-6 shadow-sm text-center space-y-4"
+            >
+                <div class="mx-auto w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-500/15 border border-rose-200/80 dark:border-rose-500/20 flex items-center justify-center">
+                    <svg class="w-6 h-6 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 id="sidebar-logout-title" class="text-base font-semibold text-slate-900 dark:text-gray-100">{{ __('Yakin mau logout?') }}</h3>
+                    <p class="text-sm text-slate-500 dark:text-gray-400 mt-1">{{ __('Sesi Anda akan diakhiri. Anda bisa masuk lagi kapan saja.') }}</p>
+                </div>
+                <div class="flex items-center justify-center gap-2.5 pt-2">
+                    <button
+                        type="button"
+                        @click="confirmLogout = false"
+                        class="px-4 py-2 text-sm font-medium border border-slate-300 dark:border-gray-700 text-slate-700 dark:text-gray-200 rounded-lg hover:bg-slate-50 dark:hover:bg-gray-800 transition cursor-pointer"
+                    >
+                        {{ __('Batal') }}
+                    </button>
+                    <form action="{{ route('logout') }}" method="POST" class="contents">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="px-4 py-2 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-lg transition cursor-pointer"
+                        >
+                            {{ __('Ya, Logout') }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endauth
 </div>
