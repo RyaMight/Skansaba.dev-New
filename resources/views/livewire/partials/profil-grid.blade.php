@@ -16,7 +16,6 @@
                 wire:click="$set('filterProfil', 'with_karya')"
                 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer {{ $filterProfil === 'with_karya' ? 'bg-sky-600 text-white border-sky-600 shadow-xs dark:bg-sky-600 dark:border-sky-600 dark:text-white' : 'morph-sweep morph-chip bg-white dark:bg-gray-900 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-gray-800' }}"
             >
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span>{{ __('Memiliki Karya') }} ({{ $siswaWithKaryaCount }})</span>
             </button>
         @endif
@@ -107,7 +106,7 @@
 
                 <a
                     href="{{ $siswa->profil_url }}"
-                    class="card-profile group relative flex h-[300px] w-full max-w-[250px] flex-col items-center justify-center justify-self-center overflow-hidden rounded-2xl border border-slate-200/90 bg-white px-4 text-center transition-colors duration-200 hover:border-sky-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-sky-500/50 dark:focus-visible:ring-offset-gray-950"
+                    class="card-profile group relative flex h-[300px] w-full max-w-[250px] flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] border border-slate-200/90 bg-white px-4 text-center transition-colors duration-200 hover:border-sky-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-sky-500/50 dark:focus-visible:ring-offset-gray-950"
                     aria-label="{{ __('Lihat profil') }} {{ $siswa->name }}"
                 >
                     @if($siswa->isModerator())

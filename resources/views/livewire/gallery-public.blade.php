@@ -151,7 +151,7 @@
                                         <div class="flex items-center gap-1">
                                             @if($gallery->kategori)
                                                 <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
-                                                    <span class="h-1.5 w-1.5 rounded-full bg-cyan-500"></span>{{ $gallery->kategori }}
+                                                    {{ $gallery->kategori }}
                                                 </span>
                                             @endif
                                             <button

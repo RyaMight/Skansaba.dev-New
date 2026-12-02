@@ -136,7 +136,6 @@
             <div class="p-4 space-y-3">
                 @forelse($recentLogs as $log)
                     <div class="flex items-start gap-2.5">
-                        <span class="mt-1 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
                         <div class="min-w-0">
                             <p class="text-xs font-semibold text-gray-800 dark:text-gray-100">{{ $log->action_label }}</p>
                             <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">{{ $log->description }}</p>
