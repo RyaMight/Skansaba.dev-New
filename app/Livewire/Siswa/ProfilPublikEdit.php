@@ -2,30 +2,22 @@
 
 namespace App\Livewire\Siswa;
 
-use App\Models\ProfilAset;
 use App\Models\User;
 use App\Services\ImageService;
 use App\Services\MarkdownService;
-use App\Services\SvgService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
-use Livewire\WithFileUploads;
-use RuntimeException;
 
 #[Layout('components.layouts.app')]
 #[Title('Profil Saya - CMS Jurusan RPL')]
 class ProfilPublikEdit extends Component
 {
-    use WithFileUploads;
-
     public $user;
 
     // Form state
     public string $bio = '';
-
-    public string $keahlian = '';
 
     public string $username = '';
 
@@ -44,7 +36,6 @@ class ProfilPublikEdit extends Component
     public function initForm()
     {
         $this->bio = $this->user->bio ?? '';
-        $this->keahlian = $this->user->keahlian ?? '';
         $this->username = $this->user->username ?? '';
     }
 
@@ -54,69 +45,6 @@ class ProfilPublikEdit extends Component
     public $photoBase64 = null;
 
     public $crop_data = null;
-
-    // Aset SVG README
-    public $fileSvg = null;
-
-    public function updatedFileSvg()
-    {
-        $this->validate([
-            'fileSvg' => 'nullable|file|mimes:svg|max:1024',
-        ], [
-            'fileSvg.mimes' => 'File harus berekstensi .svg',
-            'fileSvg.max' => 'Ukuran SVG maksimal 1 MB.',
-        ]);
-
-        $this->resetErrorBag('fileSvg');
-    }
-
-    public function uploadSvg()
-    {
-        $this->validate([
-            'fileSvg' => 'required|file|mimes:svg|max:1024',
-        ], [
-            'fileSvg.required' => 'Pilih file SVG dulu.',
-            'fileSvg.mimes' => 'File harus berekstensi .svg',
-            'fileSvg.max' => 'Ukuran SVG maksimal 1 MB.',
-        ]);
-
-        $jumlah = ProfilAset::where('user_id', $this->user->id)->count();
-        if ($jumlah >= SvgService::MAX_FILES_PER_USER) {
-            $this->addError('fileSvg', 'Kuota aset penuh. Maksimal '.SvgService::MAX_FILES_PER_USER.' file SVG per akun — hapus salah satu dulu.');
-
-            return;
-        }
-
-        $svgService = app(SvgService::class);
-
-        try {
-            $svgService->store($this->fileSvg, $this->user->id);
-        } catch (RuntimeException $e) {
-            $this->addError('fileSvg', $e->getMessage());
-
-            return;
-        }
-
-        $this->reset('fileSvg');
-        session()->flash('message', 'SVG berhasil diupload! Klik "Sisipkan" untuk menaruhnya di README.');
-    }
-
-    public function deleteSvg(int $asetId)
-    {
-        $aset = ProfilAset::where('user_id', $this->user->id)->find($asetId);
-
-        if ($aset) {
-            app(SvgService::class)->delete($aset);
-            session()->flash('message', 'Aset SVG dihapus.');
-        }
-    }
-
-    protected function asetSvgList()
-    {
-        return ProfilAset::where('user_id', $this->user->id)
-            ->orderByDesc('created_at')
-            ->get();
-    }
 
     protected $imageService;
 
@@ -222,7 +150,6 @@ class ProfilPublikEdit extends Component
         $items = [
             'Foto Profil' => (bool) $this->user->photo_url,
             'Bio Singkat' => ! empty(trim($this->user->bio ?? '')),
-            'Keahlian (Skills)' => ! empty(trim($this->user->keahlian ?? '')),
             'Username Kustom' => ! empty(trim($this->user->username ?? '')),
             'README Profil' => ! empty(trim($this->user->profil_readme ?? '')),
         ];
@@ -264,7 +191,6 @@ class ProfilPublikEdit extends Component
     {
         return $this->validate([
             'bio' => 'nullable|string|max:500',
-            'keahlian' => ['nullable', 'string', 'max:255', User::techStackValidationRule()],
             'username' => [
                 'nullable',
                 'string',
@@ -311,21 +237,18 @@ class ProfilPublikEdit extends Component
             return;
         }
 
-        // Jika username tidak berubah, hanya update biodata (bio, keahlian)
+        // Jika username tidak berubah, hanya update biodata (bio)
         $this->validate([
             'bio' => 'nullable|string|max:500',
-            'keahlian' => ['nullable', 'string', 'max:255', User::techStackValidationRule()],
         ], [
             'bio.max' => 'Bio maksimal 500 karakter.',
         ]);
 
         $this->user->update([
             'bio' => $this->bio,
-            'keahlian' => User::normalizeTechStack($this->keahlian),
         ]);
 
         $this->user = $this->user->fresh();
-        $this->keahlian = $this->user->keahlian ?? '';
         session()->flash('message', 'Biodata profil berhasil diperbarui!');
     }
 
@@ -349,21 +272,18 @@ class ProfilPublikEdit extends Component
 
             $this->user->update([
                 'bio' => $this->bio,
-                'keahlian' => User::normalizeTechStack($this->keahlian),
                 'username' => $normalizedNewUsername,
                 'username_changed_at' => now(),
             ]);
         } else {
             $this->validate([
                 'bio' => 'nullable|string|max:500',
-                'keahlian' => ['nullable', 'string', 'max:255', User::techStackValidationRule()],
             ], [
                 'bio.max' => 'Bio maksimal 500 karakter.',
             ]);
 
             $this->user->update([
                 'bio' => $this->bio,
-                'keahlian' => User::normalizeTechStack($this->keahlian),
             ]);
         }
 
@@ -423,8 +343,6 @@ class ProfilPublikEdit extends Component
         $this->user = $this->user->fresh();
         Auth::setUser($this->user);
 
-        return view('livewire.siswa.profil-publik-edit', [
-            'asetSvgList' => $this->asetSvgList(),
-        ]);
+        return view('livewire.siswa.profil-publik-edit');
     }
 }

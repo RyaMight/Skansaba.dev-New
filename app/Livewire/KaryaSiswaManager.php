@@ -4,11 +4,14 @@ namespace App\Livewire;
 
 use App\Models\KaryaLog;
 use App\Models\KaryaSiswa;
+use App\Models\User;
 use App\Services\ImageService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -31,6 +34,8 @@ class KaryaSiswaManager extends Component
 
     public string $filterTahun = '';
 
+    public string $filterTipe = '';
+
     public string $sortField = 'created_at';
 
     public string $sortDirection = 'desc';
@@ -51,6 +56,8 @@ class KaryaSiswaManager extends Component
 
     public ?int $editingKaryaId = null;
 
+    public ?string $editingCatatanAdmin = null;
+
     public string $judul = '';
 
     public string $deskripsi_singkat = '';
@@ -60,6 +67,21 @@ class KaryaSiswaManager extends Component
     public string $kategori = 'web';
 
     public string $kategori_lainnya = '';
+
+    public string $tipe_karya = KaryaSiswa::TIPE_PERSONAL;
+
+    public string $nama_tim = '';
+
+    public string $peran_pembuat = '';
+
+    /** @var array<int, array{user_id: int, name: string, kelas: ?string, username: ?string, photo_url: ?string, initials: string, peran: string}> */
+    public array $team_members = [];
+
+    public string $memberSearch = '';
+
+    public ?int $replacingMemberIndex = null;
+
+    public bool $browseTeamStudents = false;
 
     public string $teknologi = '';
 
@@ -128,6 +150,119 @@ class KaryaSiswaManager extends Component
         $this->resetPage();
     }
 
+    public function updatingFilterTipe(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedTipeKarya(string $value): void
+    {
+        $this->replacingMemberIndex = null;
+        $this->browseTeamStudents = false;
+        $this->resetErrorBag(['tipe_karya', 'nama_tim', 'peran_pembuat', 'team_members', 'team_members.*']);
+    }
+
+    public function toggleBrowseTeamStudents(): void
+    {
+        $this->browseTeamStudents = ! $this->browseTeamStudents;
+        if (! $this->browseTeamStudents && trim($this->memberSearch) === '') {
+            $this->replacingMemberIndex = null;
+        }
+    }
+
+    public function startReplaceMember(int $index): void
+    {
+        if (! isset($this->team_members[$index])) {
+            return;
+        }
+
+        $this->replacingMemberIndex = $index;
+        $this->browseTeamStudents = true;
+        $this->memberSearch = '';
+        $this->resetErrorBag(['team_members', 'team_members.*']);
+    }
+
+    public function cancelReplaceMember(): void
+    {
+        $this->replacingMemberIndex = null;
+        $this->browseTeamStudents = false;
+    }
+
+    public function addTeamMember(int $userId): void
+    {
+        $creatorId = $this->resolveCreatorId();
+
+        if ($userId === $creatorId) {
+            return;
+        }
+
+        if (collect($this->team_members)->contains('user_id', $userId)) {
+            return;
+        }
+
+        $isReplacing = $this->replacingMemberIndex !== null && isset($this->team_members[$this->replacingMemberIndex]);
+
+        if (! $isReplacing && count($this->team_members) >= 10) {
+            $this->addError('team_members', 'Maksimal 10 anggota tim tambahan per karya.');
+
+            return;
+        }
+
+        $member = User::query()
+            ->where('id', $userId)
+            ->where('role', 'siswa')
+            ->where('status', 'active')
+            ->first();
+
+        if (! $member) {
+            return;
+        }
+
+        $memberData = [
+            'user_id' => $member->id,
+            'name' => $member->name,
+            'kelas' => $member->kelas,
+            'username' => $member->username,
+            'photo_url' => $member->photo_url,
+            'initials' => $member->initials(),
+            'peran' => $isReplacing ? (string) ($this->team_members[$this->replacingMemberIndex]['peran'] ?? '') : '',
+        ];
+
+        if ($isReplacing) {
+            $this->team_members[$this->replacingMemberIndex] = $memberData;
+            $this->replacingMemberIndex = null;
+        } else {
+            $this->team_members[] = $memberData;
+        }
+
+        $this->memberSearch = '';
+        $this->browseTeamStudents = false;
+        $this->resetErrorBag(['team_members', 'team_members.*']);
+    }
+
+    public function removeTeamMember(int $index): void
+    {
+        if (isset($this->team_members[$index])) {
+            unset($this->team_members[$index]);
+            $this->team_members = array_values($this->team_members);
+        }
+
+        if ($this->replacingMemberIndex === $index) {
+            $this->replacingMemberIndex = null;
+        } elseif ($this->replacingMemberIndex !== null && $this->replacingMemberIndex > $index) {
+            $this->replacingMemberIndex--;
+        }
+    }
+
+    protected function resolveCreatorId(): int
+    {
+        if ($this->editingKaryaId) {
+            return KaryaSiswa::query()->whereKey($this->editingKaryaId)->value('user_id') ?? (int) Auth::id();
+        }
+
+        return (int) Auth::id();
+    }
+
     public function sortBy(string $field)
     {
         if ($this->sortField === $field) {
@@ -177,7 +312,7 @@ class KaryaSiswaManager extends Component
 
     public function openEditModal(int $id): void
     {
-        $karya = KaryaSiswa::findOrFail($id);
+        $karya = KaryaSiswa::with('members')->findOrFail($id);
 
         if (Auth::user()->role === 'siswa' && $karya->user_id !== Auth::id()) {
             session()->flash('error', 'Anda tidak memiliki hak akses untuk mengedit karya ini.');
@@ -191,11 +326,30 @@ class KaryaSiswaManager extends Component
             return;
         }
 
+        if (Auth::user()->role === 'siswa' && $karya->status === 'published') {
+            session()->flash('error', 'Karya yang sudah terpublikasi tidak dapat diedit.');
+
+            return;
+        }
+
         $this->resetForm();
         $this->editingKaryaId = $karya->id;
+        $this->editingCatatanAdmin = $karya->status === 'draft' ? $karya->catatan_admin : null;
         $this->judul = $karya->judul ?? '';
         $this->deskripsi_singkat = $karya->deskripsi_singkat ?? '';
         $this->deskripsi = $karya->deskripsi ?? '';
+        $this->tipe_karya = $karya->isTeam() ? KaryaSiswa::TIPE_TEAM : KaryaSiswa::TIPE_PERSONAL;
+        $this->nama_tim = $karya->nama_tim ?? '';
+        $this->peran_pembuat = $karya->peran_pembuat ?? '';
+        $this->team_members = $karya->members->map(fn (User $member): array => [
+            'user_id' => $member->id,
+            'name' => $member->name,
+            'kelas' => $member->kelas,
+            'username' => $member->username,
+            'photo_url' => $member->photo_url,
+            'initials' => $member->initials(),
+            'peran' => (string) ($member->pivot?->peran ?? ''),
+        ])->values()->all();
 
         $standardCategories = ['web', 'mobile', 'desktop', 'game', 'iot', 'ui-ux', 'data', 'jaringan', 'robotika', 'ai'];
         if (in_array(strtolower($karya->kategori ?? ''), $standardCategories, true)) {
@@ -232,11 +386,19 @@ class KaryaSiswaManager extends Component
     {
         $this->reset([
             'editingKaryaId',
+            'editingCatatanAdmin',
             'judul',
             'deskripsi_singkat',
             'deskripsi',
             'kategori',
             'kategori_lainnya',
+            'tipe_karya',
+            'nama_tim',
+            'peran_pembuat',
+            'team_members',
+            'memberSearch',
+            'replacingMemberIndex',
+            'browseTeamStudents',
             'teknologi',
             'cover_image',
             'existing_cover',
@@ -253,11 +415,56 @@ class KaryaSiswaManager extends Component
             'filesToDelete',
         ]);
         $this->kategori = 'web';
+        $this->tipe_karya = KaryaSiswa::TIPE_PERSONAL;
         $this->resetValidation();
+    }
+
+    public function updatedCoverImage(): void
+    {
+        try {
+            $this->validateOnly('cover_image', [
+                'cover_image' => 'nullable|image|max:3072|mimes:jpg,jpeg,png,webp',
+            ], [
+                'cover_image.image' => 'Cover / thumbnail harus berupa berkas gambar.',
+                'cover_image.max' => 'Ukuran gambar cover maksimal 3 MB.',
+                'cover_image.mimes' => 'Format gambar cover harus JPG, PNG, atau WebP.',
+            ]);
+        } catch (ValidationException $e) {
+            $this->cover_image = null;
+            throw $e;
+        }
+    }
+
+    public function updatedVideoFile(): void
+    {
+        try {
+            $this->validateOnly('video_file', [
+                'video_file' => 'nullable|file|max:20480|mimes:mp4,webm,ogg,mov',
+            ], [
+                'video_file.max' => 'Ukuran video demo maksimal 20 MB.',
+                'video_file.mimes' => 'Format video harus MP4, WebM, OGG, atau MOV.',
+            ]);
+        } catch (ValidationException $e) {
+            $this->video_file = null;
+            throw $e;
+        }
     }
 
     public function updatedNewScreenshots(): void
     {
+        try {
+            $this->validate([
+                'new_screenshots.*' => 'image|max:3072|mimes:jpg,jpeg,png,webp',
+            ], [
+                'new_screenshots.*.image' => 'Tangkapan layar harus berupa berkas gambar.',
+                'new_screenshots.*.max' => 'Ukuran setiap screenshot maksimal 3 MB.',
+                'new_screenshots.*.mimes' => 'Format screenshot harus JPG, PNG, atau WebP.',
+            ]);
+        } catch (ValidationException $e) {
+            $this->new_screenshots = [];
+            throw $e;
+        }
+
         $newFiles = is_array($this->new_screenshots) ? $this->new_screenshots : [$this->new_screenshots];
         $added = 0;
         $ignored = 0;
@@ -282,7 +489,7 @@ class KaryaSiswaManager extends Component
         if ($totalScreenshots > 7) {
             $this->addError('screenshots', 'Maksimal 7 tangkapan layar (screenshot) aplikasi yang diizinkan.');
         } else {
-            $this->resetErrorBag('screenshots');
+            $this->resetErrorBag(['screenshots', 'screenshots.*', 'new_screenshots.*']);
         }
     }
 
@@ -292,25 +499,46 @@ class KaryaSiswaManager extends Component
         if ($totalScreenshots > 7) {
             $this->addError('screenshots', 'Maksimal 7 tangkapan layar (screenshot) aplikasi yang diizinkan.');
         } else {
-            $this->resetErrorBag('screenshots');
+            $this->resetErrorBag(['screenshots', 'screenshots.*']);
         }
     }
 
     public function updatedNewBuktiFiles(): void
     {
+        try {
+            $this->validate([
+                'new_bukti_files.*' => 'file|max:5120|mimes:jpg,jpeg,png,webp,pdf,zip',
+            ], [
+                'new_bukti_files.*.max' => 'Ukuran setiap berkas bukti maksimal 5 MB.',
+                'new_bukti_files.*.mimes' => 'Format berkas bukti harus berupa gambar (JPG, PNG, WebP) atau dokumen (PDF, ZIP).',
+            ]);
+        } catch (ValidationException $e) {
+            $this->new_bukti_files = [];
+            throw $e;
+        }
+
         $newFiles = is_array($this->new_bukti_files) ? $this->new_bukti_files : [$this->new_bukti_files];
+        $ignored = 0;
         foreach ($newFiles as $file) {
-            if ($file && count($this->existing_bukti) + count($this->bukti_files) < 5) {
-                $this->bukti_files[] = $file;
+            if ($file) {
+                if (count($this->existing_bukti) + count($this->bukti_files) < 5) {
+                    $this->bukti_files[] = $file;
+                } else {
+                    $ignored++;
+                }
             }
         }
         $this->new_bukti_files = [];
+
+        if ($ignored > 0) {
+            session()->flash('warning', "Maksimal 5 berkas bukti. {$ignored} berkas tidak ditambahkan karena kuota penuh.");
+        }
 
         $totalBukti = count($this->existing_bukti) + count($this->bukti_files);
         if ($totalBukti > 5) {
             $this->addError('bukti_files', 'Maksimal 5 berkas bukti karya yang diizinkan.');
         } else {
-            $this->resetErrorBag('bukti_files');
+            $this->resetErrorBag(['bukti_files', 'bukti_files.*', 'new_bukti_files.*']);
         }
     }
 
@@ -320,7 +548,7 @@ class KaryaSiswaManager extends Component
         if ($totalBukti > 5) {
             $this->addError('bukti_files', 'Maksimal 5 berkas bukti karya yang diizinkan.');
         } else {
-            $this->resetErrorBag('bukti_files');
+            $this->resetErrorBag(['bukti_files', 'bukti_files.*']);
         }
     }
 
@@ -386,6 +614,7 @@ class KaryaSiswaManager extends Component
             $this->existing_cover = null;
         }
         $this->cover_image = null;
+        $this->resetErrorBag('cover_image');
     }
 
     public function removeScreenshot(int $index): void
@@ -394,6 +623,7 @@ class KaryaSiswaManager extends Component
             unset($this->screenshots[$index]);
             $this->screenshots = array_values($this->screenshots);
         }
+        $this->resetErrorBag(['screenshots', 'screenshots.*', 'new_screenshots.*']);
     }
 
     public function removeExistingScreenshot(int $index): void
@@ -403,6 +633,7 @@ class KaryaSiswaManager extends Component
             unset($this->existing_screenshots[$index]);
             $this->existing_screenshots = array_values($this->existing_screenshots);
         }
+        $this->resetErrorBag(['screenshots', 'screenshots.*', 'new_screenshots.*']);
     }
 
     public function removeBukti(int $index): void
@@ -411,6 +642,7 @@ class KaryaSiswaManager extends Component
             unset($this->bukti_files[$index]);
             $this->bukti_files = array_values($this->bukti_files);
         }
+        $this->resetErrorBag(['bukti_files', 'bukti_files.*', 'new_bukti_files.*']);
     }
 
     public function removeExistingBukti(int $index): void
@@ -420,11 +652,13 @@ class KaryaSiswaManager extends Component
             unset($this->existing_bukti[$index]);
             $this->existing_bukti = array_values($this->existing_bukti);
         }
+        $this->resetErrorBag(['bukti_files', 'bukti_files.*', 'new_bukti_files.*']);
     }
 
     public function removeVideoFile(): void
     {
         $this->video_file = null;
+        $this->resetErrorBag('video_file');
     }
 
     public function removeExistingVideo(): void
@@ -433,6 +667,7 @@ class KaryaSiswaManager extends Component
             $this->filesToDelete[] = $this->existing_video;
             $this->existing_video = null;
         }
+        $this->resetErrorBag('video_file');
     }
 
     /**
@@ -450,6 +685,12 @@ class KaryaSiswaManager extends Component
 
         if ($karya->status !== 'draft') {
             session()->flash('error', 'Hanya karya berstatus draft yang dapat diajukan untuk verifikasi.');
+
+            return;
+        }
+
+        if ($karya->isTeam() && $karya->members()->count() < 1) {
+            session()->flash('error', 'Karya Team wajib memiliki minimal 1 anggota tim. Silakan Edit draft terlebih dahulu.');
 
             return;
         }
@@ -489,8 +730,16 @@ class KaryaSiswaManager extends Component
             return;
         }
 
+        if ($karya->isTeam() && $karya->members()->count() < 1) {
+            session()->flash('error', 'Karya Team wajib memiliki minimal 1 anggota tim. Silakan Edit draft terlebih dahulu.');
+            $this->confirmingSubmitId = null;
+
+            return;
+        }
+
         $karya->update([
             'status' => 'review',
+            'catatan_admin' => null,
             'updated_at' => now(),
         ]);
 
@@ -506,7 +755,7 @@ class KaryaSiswaManager extends Component
         );
 
         if ($this->detailKarya && $this->detailKarya->id === $karya->id) {
-            $this->detailKarya = $karya->fresh(['user']);
+            $this->detailKarya = $karya->fresh(['user', 'members']);
         }
 
         $this->confirmingSubmitId = null;
@@ -517,9 +766,22 @@ class KaryaSiswaManager extends Component
     public function save(string $targetStatus = 'draft'): void
     {
         $isSiswa = Auth::user()->role === 'siswa';
+        $creatorId = $this->resolveCreatorId();
 
         $this->validate([
             'judul' => 'required|string|max:255',
+            'tipe_karya' => ['required', Rule::in([KaryaSiswa::TIPE_PERSONAL, KaryaSiswa::TIPE_TEAM])],
+            'nama_tim' => 'nullable|string|max:100',
+            'peran_pembuat' => 'nullable|string|max:80',
+            'team_members' => 'required_if:tipe_karya,team|array|max:10',
+            'team_members.*.user_id' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists('users', 'id')->where('role', 'siswa')->where('status', 'active'),
+                Rule::notIn([$creatorId]),
+            ],
+            'team_members.*.peran' => 'nullable|string|max:80',
             'kategori' => 'required|string|max:50',
             'kategori_lainnya' => 'required_if:kategori,lainnya|nullable|string|max:100',
             'teknologi' => [
@@ -573,6 +835,15 @@ class KaryaSiswaManager extends Component
             'video_file' => 'nullable|file|max:20480|mimes:mp4,webm,ogg,mov',
         ], [
             'judul.required' => 'Judul karya wajib diisi.',
+            'tipe_karya.in' => 'Pilih tipe karya Personal atau Team.',
+            'nama_tim.max' => 'Nama tim maksimal 100 karakter.',
+            'peran_pembuat.max' => 'Peran pembuat maksimal 80 karakter.',
+            'team_members.required_if' => 'Karya Team wajib memiliki minimal 1 anggota tim selain pembuat utama.',
+            'team_members.max' => 'Maksimal 10 anggota tim tambahan per karya.',
+            'team_members.*.user_id.exists' => 'Anggota tim harus merupakan akun siswa RPL yang aktif.',
+            'team_members.*.user_id.distinct' => 'Anggota tim tidak boleh dipilih lebih dari sekali.',
+            'team_members.*.user_id.not_in' => 'Pembuat utama sudah otomatis tergabung di tim.',
+            'team_members.*.peran.max' => 'Peran anggota tim maksimal 80 karakter.',
             'kategori.required' => 'Pilih kategori karya.',
             'kategori_lainnya.required_if' => 'Tuliskan kategori karya Anda.',
             'teknologi.required' => 'Teknologi / tech stack wajib diisi.',
@@ -607,7 +878,7 @@ class KaryaSiswaManager extends Component
             $gambarPath = $this->existing_cover;
             if ($this->cover_image) {
                 if ($this->existing_cover) {
-                    app(ImageService::class)->delete($this->existing_cover);
+                    $this->filesToDelete[] = $this->existing_cover;
                 }
                 $gambarPath = app(ImageService::class)->processAndStore(
                     $this->cover_image,
@@ -650,7 +921,7 @@ class KaryaSiswaManager extends Component
             $videoPath = $this->existing_video;
             if ($this->video_file) {
                 if ($this->existing_video) {
-                    Storage::disk('public')->delete($this->existing_video);
+                    $this->filesToDelete[] = $this->existing_video;
                 }
                 $videoPath = $this->video_file->store('karya-video', 'public');
             }
@@ -663,12 +934,16 @@ class KaryaSiswaManager extends Component
 
             // Status: draft tetap draft jika disimpan draft, atau review untuk siswa, published untuk admin/guru
             $status = ($targetStatus === 'draft') ? 'draft' : ($isSiswa ? 'review' : 'published');
+            $isTeam = $this->tipe_karya === KaryaSiswa::TIPE_TEAM;
 
             $dataPayload = [
                 'judul' => $this->judul,
                 'deskripsi_singkat' => $this->deskripsi_singkat ?: Str::limit(strip_tags($this->deskripsi), 120),
                 'deskripsi' => $this->deskripsi,
                 'kategori' => $kat,
+                'tipe_karya' => $this->tipe_karya,
+                'nama_tim' => $isTeam && trim($this->nama_tim) !== '' ? trim($this->nama_tim) : null,
+                'peran_pembuat' => $isTeam ? (trim($this->peran_pembuat) !== '' ? trim($this->peran_pembuat) : 'Uploader') : null,
                 'teknologi' => $teknologiArray,
                 'gambar' => $gambarPath,
                 'screenshots' => $screenshotsPaths,
@@ -677,34 +952,54 @@ class KaryaSiswaManager extends Component
                 'url_repo' => $this->url_repo ?: null,
                 'video_path' => $videoPath,
                 'status' => $status,
+                'catatan_admin' => ($status === 'review') ? null : ($this->editingKaryaId ? $this->editingCatatanAdmin : null),
                 'published_at' => ($status === 'published') ? now() : null,
             ];
 
+            $karya = null;
+            $actionText = 'dibuat';
+
             if ($this->editingKaryaId) {
-                $karya = KaryaSiswa::findOrFail($this->editingKaryaId);
+                $existingKarya = KaryaSiswa::findOrFail($this->editingKaryaId);
 
                 // Authorization check
-                if ($isSiswa && $karya->user_id !== $user->id) {
+                if ($isSiswa && $existingKarya->user_id !== $user->id) {
                     session()->flash('error', 'Anda tidak memiliki hak akses untuk mengedit karya ini.');
 
                     return;
                 }
 
-                if ($isSiswa && $karya->status === 'review') {
+                if ($isSiswa && $existingKarya->status === 'review') {
                     session()->flash('error', 'Karya yang sedang dalam peninjauan tidak dapat diedit karena sudah diajukan.');
 
                     return;
                 }
 
-                $karya->update($dataPayload);
+                if ($isSiswa && $existingKarya->status === 'published') {
+                    session()->flash('error', 'Karya yang sudah terpublikasi tidak dapat diedit.');
+
+                    return;
+                }
+
+                DB::transaction(function () use ($existingKarya, $dataPayload, $isTeam): void {
+                    $existingKarya->update($dataPayload);
+                    $this->syncTeamMembers($existingKarya, $isTeam);
+                });
+
+                $karya = $existingKarya;
                 $actionText = 'diperbarui';
             } else {
                 $dataPayload['user_id'] = $user->id;
                 $dataPayload['nama_siswa'] = $user->name;
-                $dataPayload['kelas'] = $user->kelas ?? 'XI RPL 1';
+                $dataPayload['kelas'] = 'RPL';
                 $dataPayload['tahun'] = (int) date('Y');
 
-                $karya = KaryaSiswa::create($dataPayload);
+                $karya = DB::transaction(function () use ($dataPayload, $isTeam): KaryaSiswa {
+                    $created = KaryaSiswa::create($dataPayload);
+                    $this->syncTeamMembers($created, $isTeam);
+
+                    return $created;
+                });
                 $actionText = 'dibuat';
             }
 
@@ -759,12 +1054,32 @@ class KaryaSiswaManager extends Component
         }
     }
 
+    protected function syncTeamMembers(KaryaSiswa $karya, bool $isTeam): void
+    {
+        if (! $isTeam) {
+            $karya->members()->detach();
+
+            return;
+        }
+
+        $syncData = [];
+        foreach (array_values($this->team_members) as $index => $member) {
+            $peran = trim((string) ($member['peran'] ?? ''));
+            $syncData[(int) $member['user_id']] = [
+                'peran' => $peran !== '' ? $peran : null,
+                'urutan' => $index + 1,
+            ];
+        }
+
+        $karya->members()->sync($syncData);
+    }
+
     // --- Detail Modal ---
     public function openDetailModal(int $id): void
     {
-        $karya = KaryaSiswa::with('user')->findOrFail($id);
+        $karya = KaryaSiswa::with(['user', 'members'])->findOrFail($id);
 
-        if (Auth::user()->role === 'siswa' && $karya->user_id !== Auth::id()) {
+        if (Auth::user()->role === 'siswa' && ! $karya->hasContributor(Auth::id())) {
             session()->flash('error', 'Anda tidak memiliki hak akses untuk melihat detail karya ini.');
 
             return;
@@ -836,11 +1151,26 @@ class KaryaSiswaManager extends Component
                 app(ImageService::class)->delete($karya->gambar);
             }
 
+            // Delete screenshots if present
+            foreach ((array) ($karya->screenshots ?? []) as $shotPath) {
+                if ($shotPath) {
+                    app(ImageService::class)->delete($shotPath);
+                }
+            }
+
+            // Delete bukti files if present
+            foreach ((array) ($karya->bukti ?? []) as $buktiPath) {
+                if ($buktiPath) {
+                    app(ImageService::class)->delete($buktiPath);
+                }
+            }
+
             // Delete demo video if present
             if ($karya->video_path) {
                 app(ImageService::class)->delete($karya->video_path);
             }
 
+            $karya->members()->detach();
             $karya->delete();
 
             session()->flash('message', "Karya \"{$judul}\" berhasil dihapus.");
@@ -862,33 +1192,44 @@ class KaryaSiswaManager extends Component
         $user = Auth::user();
 
         $baseQuery = KaryaSiswa::query()
-            ->when($user->role === 'siswa', fn ($q) => $q->where('user_id', $user->id));
+            ->when($user->role === 'siswa', fn ($q) => $q->forContributor($user->id));
+
+        $logQuery = KaryaLog::query()
+            ->when($user->role === 'siswa', function ($q) use ($user): void {
+                $q->where(function ($sub) use ($user): void {
+                    $sub->where('user_id', $user->id)
+                        ->orWhereHas('karyaSiswa', fn ($k) => $k->forContributor($user->id));
+                });
+            });
 
         $stats = [
             'total' => (clone $baseQuery)->count(),
             'published' => (clone $baseQuery)->where('status', 'published')->count(),
             'review' => (clone $baseQuery)->where('status', 'review')->count(),
             'draft' => (clone $baseQuery)->where('status', 'draft')->count(),
-            'keterangan' => KaryaLog::when($user->role === 'siswa', fn ($q) => $q->where('user_id', $user->id))->count(),
+            'keterangan' => (clone $logQuery)->count(),
         ];
 
         $karyaSiswas = (clone $baseQuery)
-            ->with('user')
+            ->with(['user', 'members'])
             ->when($this->search, function ($q) {
-                $q->where(function ($sub) {
-                    $sub->where('judul', 'like', '%'.$this->search.'%')
-                        ->orWhere('nama_siswa', 'like', '%'.$this->search.'%')
-                        ->orWhere('kelas', 'like', '%'.$this->search.'%');
+                $like = '%'.$this->search.'%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('judul', 'like', $like)
+                        ->orWhere('nama_siswa', 'like', $like)
+                        ->orWhere('nama_tim', 'like', $like)
+                        ->orWhereHas('members', fn ($m) => $m->where('name', 'like', $like)->orWhere('username', 'like', $like));
                 });
             })
             ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
             ->when($this->filterKategori, fn ($q) => $q->where('kategori', 'like', '%'.$this->filterKategori.'%'))
+            ->when(in_array($this->filterTipe, [KaryaSiswa::TIPE_PERSONAL, KaryaSiswa::TIPE_TEAM], true), fn ($q) => $q->where('tipe_karya', $this->filterTipe))
             ->when($this->filterTahun, fn ($q) => $q->where('tahun', $this->filterTahun))
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(12);
 
-        $logs = KaryaLog::with(['admin', 'karyaSiswa'])
-            ->when($user->role === 'siswa', fn ($q) => $q->where('user_id', $user->id))
+        $logs = (clone $logQuery)
+            ->with(['admin', 'karyaSiswa'])
             ->latest('id')
             ->take(5)
             ->get();
@@ -899,11 +1240,45 @@ class KaryaSiswaManager extends Component
             ->orderByDesc('tahun')
             ->pluck('tahun');
 
+        $availableTeamStudents = collect();
+        $memberTerm = trim($this->memberSearch);
+        $cleanMemberTerm = ltrim($memberTerm, '@');
+        $shouldQueryStudents = $this->showCreateModal
+            && $this->tipe_karya === KaryaSiswa::TIPE_TEAM
+            && ($cleanMemberTerm !== '' || $this->browseTeamStudents || $this->replacingMemberIndex !== null);
+
+        if ($shouldQueryStudents) {
+            $creatorId = $this->resolveCreatorId();
+            $selectedIds = collect($this->team_members)->pluck('user_id')->push($creatorId)->unique()->values()->all();
+            $isUsernameSearch = str_starts_with($memberTerm, '@');
+
+            $availableTeamStudents = User::query()
+                ->where('role', 'siswa')
+                ->where('status', 'active')
+                ->whereNotIn('id', $selectedIds)
+                ->when($cleanMemberTerm !== '', function ($q) use ($cleanMemberTerm, $isUsernameSearch): void {
+                    $like = '%'.$cleanMemberTerm.'%';
+                    $q->where(function ($sub) use ($like, $isUsernameSearch): void {
+                        if ($isUsernameSearch) {
+                            $sub->where('username', 'like', $like);
+                        } else {
+                            $sub->where('name', 'like', $like)
+                                ->orWhere('username', 'like', $like);
+                        }
+                    });
+                })
+                ->orderBy('name')
+                ->take($cleanMemberTerm !== '' ? 12 : 10)
+                ->get(['id', 'name', 'username', 'kelas', 'photo']);
+        }
+
         return view('livewire.karya-siswa-manager', [
             'karyaSiswas' => $karyaSiswas,
             'stats' => $stats,
             'logs' => $logs,
             'years' => $years,
+            'availableTeamStudents' => $availableTeamStudents,
+            'teamCreator' => $this->editingKaryaId ? KaryaSiswa::with('user')->find($this->editingKaryaId)?->user : $user,
         ]);
     }
 }

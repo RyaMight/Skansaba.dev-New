@@ -1,16 +1,42 @@
 <div class="min-h-screen bg-slate-100 dark:bg-gray-950">
     {{-- Header --}}
     <section class="bg-slate-100 dark:bg-gray-950 pt-6 pb-2 lg:pt-8 lg:pb-3">
-        <div class="site-container">
-            
-            {{-- Back Button --}}
-            <div class="flex justify-center">
-                <a href="/karya" class="btn-morph btn-morph--primary type-button inline-flex">
+        <div class="site-container space-y-4">
+            @php
+                $viewer = auth()->user();
+                $isVerifierViewer = $viewer && $viewer->canVerifyKarya() && ! $karya->hasContributor($viewer->id);
+                $backHref = '/karya';
+                $backLabel = __('Kembali ke Karya Siswa');
+
+                if ($karya->status !== 'published') {
+                    if ($isVerifierViewer) {
+                        $backHref = $viewer->isModerator() ? route('moderator.verifikasi') : route('karya-siswa.verifikasi');
+                        $backLabel = __('Kembali ke Verifikasi Karya');
+                    } elseif ($viewer && $karya->hasContributor($viewer->id)) {
+                        $backHref = route('karya-siswa.index');
+                        $backLabel = __('Kembali ke Karya Saya');
+                    }
+                }
+            @endphp
+
+            {{-- Back Button & Simple Preview Indicator --}}
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <a href="{{ $backHref }}" class="btn-morph btn-morph--primary type-button inline-flex">
                     <svg class="btn-morph__icon btn-morph__icon--back w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
-                    {{ __('Kembali ke Karya Siswa') }}
+                    {{ $backLabel }}
                 </a>
+
+                @if($karya->status !== 'published')
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 text-slate-600 dark:text-gray-300 shadow-2xs">
+                        <svg class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <span>{{ __('Mode Preview') }}</span>
+                    </span>
+                @endif
             </div>
         </div>
     </section>
@@ -27,22 +53,32 @@
                 @endif
 
                 <div class="p-4 sm:p-8">
-                    {{-- Kategori & Tahun + Like (di luar gambar) --}}
+                    {{-- Kategori, Tahun & Badge Team + Like (di luar gambar) --}}
                     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                        @if($karya->kategori || $karya->tahun)
-                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
-                                <span class="h-1.5 w-1.5 rounded-full" style="background-color: {{ $globalSettings->primary_color_style }}"></span>
-                                @if($karya->kategori)
-                                    <span>{{ $karya->kategori }}</span>
-                                @endif
-                                @if($karya->kategori && $karya->tahun)
-                                    <span class="opacity-50" aria-hidden="true">·</span>
-                                @endif
-                                @if($karya->tahun)
-                                    <span class="tabular-nums">{{ $karya->tahun }}</span>
-                                @endif
-                            </span>
-                        @endif
+<div class="flex flex-wrap items-center gap-2">
+                            @if($karya->kategori || $karya->tahun)
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold" style="background-color: color-mix(in srgb, {{ $globalSettings->primary_color_style }} 14%, transparent); color: {{ $globalSettings->primary_color_style }}">
+                                    @if($karya->kategori)
+                                        <span>{{ $karya->kategori }}</span>
+                                    @endif
+                                    @if($karya->kategori && $karya->tahun)
+                                        <span class="opacity-50" aria-hidden="true">·</span>
+                                    @endif
+                                    @if($karya->tahun)
+                                        <span class="tabular-nums">{{ $karya->tahun }}</span>
+                                    @endif
+                                </span>
+                            @endif
+
+                            @if($karya->isTeam())
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-500/30">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>{{ __('Team') }}{{ $karya->nama_tim ? ' · ' . $karya->nama_tim : '' }}</span>
+                                </span>
+                            @endif
+                        </div>
 
                         @if($karya->status === 'published')
                             <livewire:karya-like-button :karya-id="$karya->id" :key="'like-detail-'.$karya->id" />
@@ -62,7 +98,39 @@
                     <h1 class="type-page-title text-gray-900 dark:text-gray-50 mb-4">{{ $karya->judul }}</h1>
 
                     {{-- Author Info --}}
-                    @if($karya->user && $karya->user->isSiswa())
+                    @if($karya->isTeam())
+                        @php
+                            $contributorsTop = collect([$karya->user])->filter()->concat($karya->members);
+                        @endphp
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-6 border-b border-gray-100 dark:border-gray-800">
+                            <a href="#kontributor-proyek" class="inline-flex items-center gap-3 text-gray-700 dark:text-gray-200 hover:text-sky-600 transition group">
+                                <div class="flex -space-x-2 shrink-0">
+                                    @foreach($contributorsTop->take(4) as $cUser)
+                                        <div class="w-9 h-9 {{ $cUser->photoFrameClass('rounded-lg') }} overflow-hidden bg-slate-100 dark:bg-gray-800 ring-2 ring-white dark:ring-gray-900 shrink-0">
+                                            @if($cUser->photo_url)
+                                                <img src="{{ $cUser->photo_url }}" alt="{{ $cUser->name }}" class="w-full h-full object-cover">
+                                            @else
+                                                <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-xs font-bold">
+                                                    {{ $cUser->initials() }}
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-900 dark:text-gray-50 group-hover:text-sky-600 transition text-sm">
+                                        {{ $karya->nama_tim ?: __('Proyek Kolaborasi Tim') }} • {{ $karya->contributorsCount() }} {{ __('Kontributor') }}
+                                    </p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate max-w-md">
+                                        {{ $contributorsTop->pluck('name')->join(', ') }}
+                                    </p>
+                                </div>
+                            </a>
+                            <a href="#kontributor-proyek" class="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline">
+                                {{ __('Lihat Kontributor ↓') }}
+                            </a>
+                        </div>
+                    @elseif($karya->user && $karya->user->isSiswa())
                         <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-6 border-b border-gray-100 dark:border-gray-800">
                             <a href="{{ $karya->user->profil_url }}" class="inline-flex items-center gap-3 text-gray-700 dark:text-gray-200 hover:text-sky-600 transition group">
                                 <div class="w-10 h-10 {{ $karya->user->photoFrameClass('rounded-lg') }} overflow-hidden bg-slate-100 dark:bg-gray-800 ring-2 ring-gray-100 dark:ring-gray-700 shrink-0">
@@ -94,10 +162,8 @@
                                 <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
                             </svg>
                             <span class="font-medium text-gray-900 dark:text-gray-50">{{ $karya->nama_siswa }}</span>
-                            @if($karya->kelas)
-                                <span class="text-gray-400">•</span>
-                                <span class="text-gray-500 dark:text-gray-400">{{ $karya->kelas }}</span>
-                            @endif
+                            <span class="text-gray-400">•</span>
+                            <span class="text-gray-500 dark:text-gray-400">RPL</span>
                         </div>
                     @endif
 
@@ -197,8 +263,90 @@
                         @endif
                     </div>
 
-                    {{-- Tentang Pembuat Karya / Profil Siswa Card --}}
-                    @if($karya->user && $karya->user->isSiswa())
+                    {{-- Kontributor Proyek (Team ala GitHub) atau Tentang Pembuat Karya (Personal) --}}
+                    @if($karya->isTeam())
+                        @php
+                            $allContributors = collect();
+                            if ($karya->user) {
+                                $allContributors->push([
+                                    'user' => $karya->user,
+                                    'is_lead' => true,
+                                    'peran' => $karya->peran_pembuat ?: __('Uploader'),
+                                ]);
+                            }
+                            foreach ($karya->members as $member) {
+                                $allContributors->push([
+                                    'user' => $member,
+                                    'is_lead' => false,
+                                    'peran' => $member->pivot?->peran ?: __('Anggota Tim'),
+                                ]);
+                            }
+                        @endphp
+                        <div id="kontributor-proyek" class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
+                            <div class="p-5 sm:p-6 bg-slate-50 dark:bg-gray-800/60 border border-slate-200/80 dark:border-gray-700 rounded-2xl space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50">{{ __('Kontributor Proyek') }}</h3>
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white dark:bg-gray-900 text-slate-700 dark:text-gray-200 border border-slate-200 dark:border-gray-700">
+                                            {{ $allContributors->count() }}
+                                        </span>
+                                    </div>
+                                    <span class="text-xs text-slate-500 dark:text-gray-400">{{ __('Klik kontributor untuk membuka profil siswa') }}</span>
+                                </div>
+
+                                <div class="space-y-2.5">
+                                    @foreach($allContributors as $entry)
+                                        @php($cUser = $entry['user'])
+                                        <a
+                                            href="{{ $cUser->profil_url }}"
+                                            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white dark:bg-gray-900 border {{ $entry['is_lead'] ? 'border-sky-200 dark:border-sky-500/30' : 'border-slate-200/80 dark:border-gray-700' }} hover:border-sky-500 dark:hover:border-sky-400 transition group"
+                                        >
+                                            <div class="flex items-center gap-3.5 min-w-0">
+                                                <div class="w-11 h-11 {{ $cUser->photoFrameClass('rounded-xl') }} overflow-hidden bg-slate-200 dark:bg-gray-700 ring-2 ring-white dark:ring-gray-800 shrink-0">
+                                                    @if($cUser->photo_url)
+                                                        <img src="{{ $cUser->photo_url }}" alt="{{ $cUser->name }}" class="w-full h-full object-cover">
+                                                    @else
+                                                        <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-sm font-bold">
+                                                            {{ $cUser->initials() }}
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <div class="flex flex-wrap items-center gap-1.5">
+                                                        <h4 class="font-bold text-sm text-gray-900 dark:text-gray-50 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition truncate">{{ $cUser->name }}</h4>
+                                                        @if($entry['is_lead'])
+                                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30">
+                                                                {{ __('Uploader') }}
+                                                            </span>
+                                                        @endif
+                                                        @if($cUser->isModerator())
+                                                            <x-moderator-badge size="xs" />
+                                                        @endif
+                                                        @foreach($cUser->verified_tags_list as $vTag)
+                                                            <x-verified-tag-badge :tag="$vTag" />
+                                                        @endforeach
+                                                    </div>
+                                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                                                        {{ '@' . ($cUser->username ?: $cUser->id) }} • RPL
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-200 border border-slate-200/70 dark:border-gray-700">
+                                                    {{ $entry['peran'] }}
+                                                </span>
+                                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold text-slate-700 dark:text-gray-200 bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 group-hover:border-sky-500 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">
+                                                    <span>{{ __('Lihat Profil') }}</span>
+                                                    <span aria-hidden="true">&nearr;</span>
+                                                </span>
+                                            </div>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @elseif($karya->user && $karya->user->isSiswa())
                         <div class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
                             <div class="p-5 bg-slate-50 dark:bg-gray-800/80 border border-slate-200/80 dark:border-gray-700 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                 <div class="flex items-start sm:items-center gap-4 min-w-0">
@@ -278,8 +426,15 @@
                                     <div class="w-full aspect-video bg-gradient-to-br from-gray-200 to-gray-300"></div>
                                 @endif
                                 <div class="p-4">
-                                    <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50 mb-1 line-clamp-2">{{ $related->judul }}</h3>
-                                    <p class="type-body-sm text-gray-600 dark:text-gray-300">{{ $related->nama_siswa }}</p>
+                                    <div class="flex items-start justify-between gap-2 mb-1">
+                                        <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50 line-clamp-2">{{ $related->judul }}</h3>
+                                        @if($related->isTeam())
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 shrink-0">{{ __('Team') }}</span>
+                                        @endif
+                                    </div>
+                                    <p class="type-body-sm text-gray-600 dark:text-gray-300">
+                                        {{ $related->isTeam() ? ($related->nama_tim ?: $related->nama_siswa . ' · ' . $related->contributorsCount() . ' ' . __('kontributor')) : $related->nama_siswa }}
+                                    </p>
                                 </div>
                             </a>
                         @endforeach

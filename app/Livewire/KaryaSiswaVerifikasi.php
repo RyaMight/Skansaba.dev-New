@@ -65,13 +65,14 @@ class KaryaSiswaVerifikasi extends Component
     {
         $user = Auth::user();
 
-        $query = KaryaSiswa::with('user')
+        $query = KaryaSiswa::with(['user', 'members'])
             ->where('status', 'review')
             ->oldest('updated_at');
 
-        // Moderator tidak boleh meninjau karya miliknya sendiri.
+        // Moderator tidak boleh meninjau karya miliknya sendiri maupun karya timnya.
         if ($user->isModerator()) {
-            $query->where('user_id', '!=', $user->id);
+            $query->where('user_id', '!=', $user->id)
+                ->whereDoesntHave('members', fn ($q) => $q->where('users.id', $user->id));
         }
 
         if ($this->userId) {
@@ -107,7 +108,7 @@ class KaryaSiswaVerifikasi extends Component
             return false;
         }
 
-        return ! ($user->isModerator() && $karya->user_id === $user->id);
+        return ! ($user->isModerator() && $karya->hasContributor($user->id));
     }
 
     protected function rejectOwnKarya(): void
@@ -149,7 +150,7 @@ class KaryaSiswaVerifikasi extends Component
             return;
         }
 
-        $karya = KaryaSiswa::with('user')->findOrFail($this->approvingId);
+        $karya = KaryaSiswa::with(['user', 'members'])->findOrFail($this->approvingId);
 
         if (! $this->canModerateKarya($karya)) {
             $this->rejectOwnKarya();

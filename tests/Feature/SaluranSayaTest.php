@@ -44,3 +44,15 @@ test('website portofolio tidak tampil jika toggle dimatikan', function () {
         ->assertOk()
         ->assertDontSee('portofolio-off.com');
 });
+
+test('halaman saluran saya menampilkan panduan di samping judul', function () {
+    $siswa = User::factory()->create([
+        'role' => 'siswa',
+        'username' => 'panduan-saluran',
+    ]);
+
+    Livewire::actingAs($siswa)
+        ->test(SaluranSaya::class)
+        ->assertSee('Saluran & Kontak')
+        ->assertSee('Panduan Saluran & Kontak');
+});

@@ -128,6 +128,41 @@ test('moderator dapat menyetujui karya siswa lain dan memberikan tag terverifika
     expect(ModerationLog::where('action', 'karya.approved')->where('target_user_id', $siswaLain->id)->exists())->toBeTrue();
 });
 
+test('moderator dapat mengatur tech stack siswa lain', function () {
+    $moderator = User::factory()->create(['role' => 'siswa', 'is_moderator' => true]);
+    $siswaLain = User::factory()->create([
+        'role' => 'siswa',
+        'keahlian' => 'PHP',
+    ]);
+
+    Livewire::actingAs($moderator)
+        ->test(SiswaRplManager::class)
+        ->assertSee('Akun Siswa RPL')
+        ->call('openTechStackModal', $siswaLain->id)
+        ->set('techStack', 'PHP, Laravel, MySQL')
+        ->call('saveTechStack')
+        ->assertHasNoErrors();
+
+    expect($siswaLain->fresh()->keahlian_list)->toBe(['PHP', 'Laravel', 'MySQL']);
+});
+
+test('moderator tidak dapat menambah akun atau mengubah tag role siswa', function () {
+    $moderator = User::factory()->create(['role' => 'siswa', 'is_moderator' => true]);
+    $siswaLain = User::factory()->create(['role' => 'siswa']);
+
+    Livewire::actingAs($moderator)
+        ->test(SiswaRplManager::class)
+        ->call('openCreateModal')
+        ->assertForbidden();
+
+    Livewire::actingAs($moderator)
+        ->test(SiswaRplManager::class)
+        ->call('giveTag', $siswaLain->id, 'Web Development')
+        ->assertForbidden();
+
+    expect($siswaLain->fresh()->verified_tags_list)->toBe([]);
+});
+
 test('moderator tidak dapat menyetujui karya miliknya sendiri', function () {
     $moderator = User::factory()->create(['role' => 'siswa', 'is_moderator' => true]);
     $karya = makeKarya($moderator, 'Karya Sendiri Moderator');

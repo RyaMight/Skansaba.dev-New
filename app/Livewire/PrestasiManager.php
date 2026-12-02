@@ -5,7 +5,7 @@ namespace App\Livewire;
 use App\Models\Prestasi;
 use App\Services\ContentStatusService;
 use App\Services\ImageService;
-use App\Services\MarkdownService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
@@ -21,33 +21,55 @@ class PrestasiManager extends Component
 
     // List properties
     public $prestasis = [];
+
     public $search = '';
+
     public $filterStatus = '';
+
     public $filterJenis = '';
+
     public $filterTingkat = '';
+
     public $filterTahun = '';
+
     public $sortField = 'created_at';
+
     public $sortDirection = 'desc';
 
     // Form properties
     public $showModal = false;
+
     public $isEditMode = false;
+
     public $prestasiId = null;
 
     // Form fields
     public $judul = '';
+
     public $deskripsi = '';
+
     public $jenis = 'akademik';
+
     public $tingkat = 'sekolah';
+
     public $penyelenggara = '';
+
     public $nama_siswa = '';
+
     public $kelas = '';
+
     public $tanggal_prestasi = '';
+
     public $tahun = '';
+
     public $gambar = null;
+
     public $currentGambar = null;
+
     public $sertifikat = null;
+
     public $currentSertifikat = null;
+
     public $status = 'draft';
 
     protected $listeners = ['refreshPrestasis' => 'loadPrestasis'];
@@ -63,15 +85,15 @@ class PrestasiManager extends Component
         $query = Prestasi::with('user')
             ->when($this->search, function ($q) {
                 $q->where(function ($query) {
-                    $query->where('judul', 'like', '%' . $this->search . '%')
-                        ->orWhere('nama_siswa', 'like', '%' . $this->search . '%')
-                        ->orWhere('kelas', 'like', '%' . $this->search . '%');
+                    $query->where('judul', 'like', '%'.$this->search.'%')
+                        ->orWhere('nama_siswa', 'like', '%'.$this->search.'%')
+                        ->orWhere('kelas', 'like', '%'.$this->search.'%');
                 });
             })
-            ->when($this->filterStatus, fn($q) => $q->where('status', $this->filterStatus))
-            ->when($this->filterJenis, fn($q) => $q->where('jenis', $this->filterJenis))
-            ->when($this->filterTingkat, fn($q) => $q->where('tingkat', $this->filterTingkat))
-            ->when($this->filterTahun, fn($q) => $q->where('tahun', $this->filterTahun))
+            ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
+            ->when($this->filterJenis, fn ($q) => $q->where('jenis', $this->filterJenis))
+            ->when($this->filterTingkat, fn ($q) => $q->where('tingkat', $this->filterTingkat))
+            ->when($this->filterTahun, fn ($q) => $q->where('tahun', $this->filterTahun))
             ->orderBy($this->sortField, $this->sortDirection);
 
         $this->prestasis = $query->get();
@@ -123,7 +145,7 @@ class PrestasiManager extends Component
     public function openEditModal($id)
     {
         $prestasi = Prestasi::findOrFail($id);
-        
+
         $this->prestasiId = $prestasi->id;
         $this->judul = $prestasi->judul;
         $this->deskripsi = $prestasi->deskripsi;
@@ -137,7 +159,7 @@ class PrestasiManager extends Component
         $this->currentGambar = $prestasi->gambar;
         $this->currentSertifikat = $prestasi->sertifikat;
         $this->status = $prestasi->status;
-        
+
         $this->isEditMode = true;
         $this->showModal = true;
     }
@@ -151,9 +173,9 @@ class PrestasiManager extends Component
             'tingkat' => 'required|in:sekolah,kecamatan,kota,provinsi,nasional,internasional',
             'penyelenggara' => 'required|string|max:255',
             'nama_siswa' => 'required|string|max:255',
-            'kelas' => 'required|string|max:255',
+            'kelas' => 'nullable|string|max:255',
             'tanggal_prestasi' => 'required|date',
-            'tahun' => 'required|integer|min:2000|max:' . (date('Y') + 1),
+            'tahun' => 'required|integer|min:2000|max:'.(date('Y') + 1),
             'gambar' => 'nullable|string',
             'sertifikat' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp|max:5120',
             'status' => 'required|in:draft,review,published,archived',
@@ -168,7 +190,7 @@ class PrestasiManager extends Component
                 'tingkat' => $this->tingkat,
                 'penyelenggara' => $this->penyelenggara,
                 'nama_siswa' => $this->nama_siswa,
-                'kelas' => $this->kelas,
+                'kelas' => 'RPL',
                 'tanggal_prestasi' => $this->tanggal_prestasi,
                 'tahun' => $this->tahun,
                 'status' => $this->status,
@@ -188,20 +210,20 @@ class PrestasiManager extends Component
                 // Decode base64 to image
                 $base64 = preg_replace('/^data:image\/\w+;base64,/', '', $this->gambar);
                 $imageData = base64_decode($base64);
-                
+
                 // Create temporary file
                 $tempPath = storage_path('app/temp');
-                if (!file_exists($tempPath)) {
+                if (! file_exists($tempPath)) {
                     mkdir($tempPath, 0755, true);
                 }
-                
-                $tempFile = $tempPath . '/' . uniqid('crop_') . '.jpg';
+
+                $tempFile = $tempPath.'/'.uniqid('crop_').'.jpg';
                 file_put_contents($tempFile, $imageData);
-                
+
                 // Create UploadedFile instance
-                $uploadedFile = new \Illuminate\Http\UploadedFile(
+                $uploadedFile = new UploadedFile(
                     $tempFile,
-                    uniqid() . '.jpg',
+                    uniqid().'.jpg',
                     'image/jpeg',
                     null,
                     true
@@ -213,7 +235,7 @@ class PrestasiManager extends Component
                     $uploadedFile,
                     'prestasi'
                 );
-                
+
                 // Cleanup temp file
                 @unlink($tempFile);
 
@@ -238,7 +260,7 @@ class PrestasiManager extends Component
             if ($this->isEditMode) {
                 $prestasi = Prestasi::findOrFail($this->prestasiId);
                 $prestasi->update($data);
-                
+
                 // Log status change
                 if ($prestasi->wasChanged('status')) {
                     app(ContentStatusService::class)->logStatusChange(
@@ -259,7 +281,7 @@ class PrestasiManager extends Component
             $this->loadPrestasis();
 
         } catch (\Exception $e) {
-            session()->flash('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            session()->flash('error', 'Terjadi kesalahan: '.$e->getMessage());
         }
     }
 
@@ -267,7 +289,7 @@ class PrestasiManager extends Component
     {
         try {
             $prestasi = Prestasi::findOrFail($id);
-            
+
             // Delete images
             if ($prestasi->gambar) {
                 app(ImageService::class)->delete($prestasi->gambar);
@@ -277,12 +299,12 @@ class PrestasiManager extends Component
             }
 
             $prestasi->delete();
-            
+
             session()->flash('message', 'Prestasi berhasil dihapus!');
             $this->loadPrestasis();
 
         } catch (\Exception $e) {
-            session()->flash('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            session()->flash('error', 'Terjadi kesalahan: '.$e->getMessage());
         }
     }
 
@@ -293,7 +315,7 @@ class PrestasiManager extends Component
             session()->flash('message', 'Prestasi berhasil dipulihkan!');
             $this->loadPrestasis();
         } catch (\Exception $e) {
-            session()->flash('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            session()->flash('error', 'Terjadi kesalahan: '.$e->getMessage());
         }
     }
 
@@ -301,7 +323,7 @@ class PrestasiManager extends Component
     {
         try {
             $prestasi = Prestasi::withTrashed()->findOrFail($id);
-            
+
             // Delete images permanently
             if ($prestasi->gambar) {
                 app(ImageService::class)->deleteImage($prestasi->gambar);
@@ -311,12 +333,12 @@ class PrestasiManager extends Component
             }
 
             $prestasi->forceDelete();
-            
+
             session()->flash('message', 'Prestasi berhasil dihapus permanen!');
             $this->loadPrestasis();
 
         } catch (\Exception $e) {
-            session()->flash('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            session()->flash('error', 'Terjadi kesalahan: '.$e->getMessage());
         }
     }
 

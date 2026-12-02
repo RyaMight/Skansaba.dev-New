@@ -42,6 +42,7 @@ test('profil siswa diurutkan berdasarkan jumlah karya published terbanyak', func
     makeKaryaForProfilSort($sedikit, 'Karya B Satu');
 
     Livewire::test(KaryaSiswaPublic::class)
+        ->set('activeTab', 'profil')
         ->assertSeeInOrder([
             '@siswa-paling-banyak',
             '@siswa-sedikit',
