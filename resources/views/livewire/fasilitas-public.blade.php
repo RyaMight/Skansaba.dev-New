@@ -60,62 +60,59 @@
     </section>
 
     @foreach($sections as $section)
-        {{-- Section: {{ $section['judul'] }} --}}
-        <section class="{{ $loop->last ? 'pb-16 lg:pb-24' : 'pb-10 lg:pb-14' }}">
+        <section class="{{ $loop->last ? 'pb-16 lg:pb-24' : 'pb-12 lg:pb-16' }}">
+            {{-- Judul section --}}
             <div class="site-container">
-                <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-8 mb-6 lg:mb-8">
+                <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-8 mb-5 lg:mb-6">
                     <div>
                         <p class="type-eyebrow uppercase mb-2" style="color: {{ $globalSettings->primary_color_style }}">{{ $section['kicker'] }}</p>
                         <h2 class="type-section-title text-gray-900 dark:text-gray-50">{{ $section['judul'] }}</h2>
                     </div>
-                    <p class="type-body text-gray-600 dark:text-gray-300 max-w-xl sm:text-right">{{ $section['deskripsi'] }}</p>
+                    <p class="type-body text-gray-600 dark:text-gray-300 max-w-md sm:text-right">{{ $section['deskripsi'] }}</p>
                 </div>
             </div>
 
             {{-- Daftar baris teks-gambar bergantian --}}
             <div class="border-y border-slate-200 dark:border-gray-800">
                 @foreach($section['items'] as $item)
-                    @php $imageFirst = $loop->odd; @endphp
+                    @php $imageFirst = $loop->even; @endphp
                     <div @class([
                         'border-b border-slate-200 dark:border-gray-800 last:border-b-0',
                         'bg-white dark:bg-gray-900' => $loop->odd,
-                        'bg-slate-50 dark:bg-gray-900/60' => $loop->even,
+                        'bg-slate-50 dark:bg-gray-900' => $loop->even,
                     ])>
                         <div class="site-container">
-                            <div class="grid grid-cols-1 md:grid-cols-12 items-stretch">
-
-                                {{-- Blok teks: judul + deskripsi --}}
+                            <div class="max-w-5xl mx-auto">
                                 <div @class([
-                                    'md:col-span-8 py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8 items-start',
-                                    'md:order-2 md:pl-10' => $imageFirst,
-                                    'md:pr-10' => ! $imageFirst,
+                                    'flex flex-col md:flex-row md:items-stretch',
+                                    'md:flex-row-reverse' => $imageFirst,
                                 ])>
-                                    <h3 class="type-subsection-title text-gray-900 dark:text-gray-50">{{ $item['judul'] }}</h3>
-                                    <div>
-                                        <p class="type-body text-gray-600 dark:text-gray-300">{{ $item['deskripsi'] }}</p>
-                                        <span class="mt-4 inline-flex items-center gap-1.5 type-button-sm font-semibold" style="color: {{ $globalSettings->primary_color_style }}">
-                                            {{ __('Selengkapnya') }}
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
-                                            </svg>
-                                        </span>
+                                    {{-- Blok teks: judul + deskripsi --}}
+                                    <div class="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2">
+                                        <div class="px-5 sm:px-6 lg:px-8 pt-6 sm:pt-7">
+                                            <h3 class="type-subsection-title text-gray-900 dark:text-gray-50">{{ $item['judul'] }}</h3>
+                                        </div>
+                                        <div class="px-5 sm:px-6 lg:px-8 pb-6 sm:pt-7">
+                                            <p class="type-body text-gray-600 dark:text-gray-300">{{ $item['deskripsi'] }}</p>
+                                            <span class="mt-3 inline-flex items-center gap-1.5 type-button-sm font-semibold" style="color: {{ $globalSettings->primary_color_style }}">
+                                                {{ __('Selengkapnya') }}
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+                                                </svg>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {{-- Placeholder gambar: mengisi penuh tinggi baris, flush tanpa padding --}}
+                                    <div class="md:w-[32%] md:flex-none">
+                                        <div
+                                            class="relative aspect-[16/9] md:aspect-auto md:h-full min-h-[190px] w-full overflow-hidden flex items-center justify-center"
+                                            style="background-color: #141c2b; background-image: radial-gradient(rgba(148,163,184,0.28) 1px, transparent 1px); background-size: 22px 22px;"
+                                        >
+                                            <span class="type-body-xs text-slate-400/80">{{ __('Gambar belum tersedia') }}</span>
+                                        </div>
                                     </div>
                                 </div>
-
-                                {{-- Placeholder gambar --}}
-                                <div @class([
-                                    'md:col-span-4 py-8 sm:py-10',
-                                    'md:order-1 md:pr-10' => $imageFirst,
-                                    'md:pl-10' => ! $imageFirst,
-                                ])>
-                                    <div
-                                        class="relative h-full min-h-[200px] w-full overflow-hidden flex items-center justify-center"
-                                        style="background-color: #141c2b; background-image: radial-gradient(rgba(148,163,184,0.28) 1px, transparent 1px); background-size: 22px 22px;"
-                                    >
-                                        <span class="type-body-xs text-slate-400/80">{{ __('Gambar belum tersedia') }}</span>
-                                    </div>
-                                </div>
-
                             </div>
                         </div>
                     </div>
