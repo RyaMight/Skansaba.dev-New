@@ -24,7 +24,7 @@ test('modal structure remains intact with header, body, and footer during cover 
         ->assertSee('1. Cover / Thumbnail Utama Proyek')
         ->assertSee('2. Tangkapan Layar (Screenshots) Aplikasi')
         ->assertSee('3. Bukti Kepemilikan & Orisinalitas Karya')
-        ->assertSee('Simpan Perubahan');
+        ->assertSee('Simpan Draft');
 
     // 1. Upload Cover
     $cover = UploadedFile::fake()->image('cover_project.png', 1280, 720);
@@ -34,7 +34,7 @@ test('modal structure remains intact with header, body, and footer during cover 
     $component->assertSee('Cover Baru Terpilih')
         ->assertSee('Ganti Cover')
         ->assertSee('Buat Karya Baru')
-        ->assertSee('Simpan Perubahan');
+        ->assertSee('Simpan Draft');
 
     // 2. Upload Bukti (PDF & Image)
     $buktiPdf = UploadedFile::fake()->create('laporan-dokumentasi.pdf', 1024, 'application/pdf');
@@ -46,7 +46,7 @@ test('modal structure remains intact with header, body, and footer during cover 
         ->assertSee('bukti-ide.jpg')
         ->assertSee('2 Berkas')
         ->assertSee('Buat Karya Baru')
-        ->assertSee('Simpan Perubahan');
+        ->assertSee('Simpan Draft');
 
     // 3. Upload Screenshot
     $shot = UploadedFile::fake()->image('screenshot-dashboard.webp', 1920, 1080);
@@ -54,7 +54,7 @@ test('modal structure remains intact with header, body, and footer during cover 
 
     $component->assertSee('1 / 7 Foto Terisi')
         ->assertSee('Buat Karya Baru')
-        ->assertSee('Simpan Perubahan');
+        ->assertSee('Simpan Draft');
 
     // 4. Test Removal
     $component->call('removeBukti', 0)

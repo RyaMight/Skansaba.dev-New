@@ -308,22 +308,62 @@ test('create and edit modal renders simpan perubahan button', function () {
         'status' => 'draft',
     ]);
 
-    // 1. Create mode modal shows "Simpan Perubahan"
+    // 1. Create mode modal shows only "Simpan Draft"
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
         ->call('openCreateModal')
         ->assertSet('showCreateModal', true)
-        ->assertSee('Simpan Perubahan')
+        ->assertDontSee('Simpan Perubahan')
+        ->assertDontSee('Simpan Sebagai Draft')
         ->assertSee('Simpan Draft');
 
-    // 2. Edit mode modal shows "Simpan Perubahan"
+    // 2. Edit mode modal also shows only "Simpan Draft"
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
         ->call('openEditModal', $karya->id)
         ->assertSet('showCreateModal', true)
         ->assertSet('editingKaryaId', $karya->id)
-        ->assertSee('Simpan Perubahan')
-        ->assertSee('Simpan Sebagai Draft');
+        ->assertDontSee('Simpan Perubahan')
+        ->assertDontSee('Simpan Sebagai Draft')
+        ->assertSee('Simpan Draft');
+});
+
+test('siswa saves karya to draft by default and must confirm before submitting for verification', function () {
+    $siswa = User::factory()->create([
+        'role' => 'siswa',
+        'name' => 'Kalis Lintang Pradipta',
+    ]);
+
+    $component = Livewire::actingAs($siswa)
+        ->test(KaryaSiswaManager::class)
+        ->call('openCreateModal')
+        ->set('judul', 'Aplikasi Konfirmasi Draft')
+        ->set('kategori', 'web')
+        ->set('deskripsi', 'Deskripsi lengkap aplikasi untuk menguji alur simpan ke draft lalu konfirmasi ajukan verifikasi.')
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertSet('showCreateModal', false);
+
+    $karya = KaryaSiswa::where('judul', 'Aplikasi Konfirmasi Draft')->firstOrFail();
+    expect($karya->status)->toBe('draft');
+
+    // Klik Ajukan Verifikasi membuka modal konfirmasi terlebih dahulu
+    $component->call('confirmSubmitDraft', $karya->id)
+        ->assertSet('confirmingSubmitId', $karya->id)
+        ->assertSee('Yakin mau kirim karya ini?')
+        ->assertSee('Setelah diajukan, karya akan dikunci dan tidak dapat diedit')
+        ->call('cancelSubmitDraft')
+        ->assertSet('confirmingSubmitId', null);
+
+    expect($karya->fresh()->status)->toBe('draft');
+
+    // Konfirmasi Ya, Ajukan Verifikasi mengirim karya ke review
+    $component->call('confirmSubmitDraft', $karya->id)
+        ->assertSet('confirmingSubmitId', $karya->id)
+        ->call('submitDraft')
+        ->assertSet('confirmingSubmitId', null);
+
+    expect($karya->fresh()->status)->toBe('review');
 });
 
 test('siswa with multiple karya renders each card independently in grid without nesting collision', function () {

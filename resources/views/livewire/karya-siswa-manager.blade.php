@@ -735,7 +735,7 @@
                                     <div class="flex items-center gap-2 shrink-0">
                                         <button 
                                             type="button" 
-                                            wire:click="submitDraft({{ $karya->id }})" 
+                                            wire:click="confirmSubmitDraft({{ $karya->id }})" 
                                             class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 active:bg-sky-800 rounded-lg transition shadow-2xs cursor-pointer shrink-0"
                                             title="{{ __('Ajukan karya ini untuk diverifikasi guru/admin') }}"
                                         >
@@ -962,7 +962,7 @@
                             @if(auth()->user()->role === 'siswa' && $detailKarya->user_id === auth()->id())
                                 <button
                                     type="button"
-                                    wire:click="submitDraft({{ $detailKarya->id }})"
+                                    wire:click="confirmSubmitDraft({{ $detailKarya->id }})"
                                     class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white rounded-lg text-xs font-bold shrink-0 transition shadow-2xs cursor-pointer"
                                     title="{{ __('Kirim karya ini sekarang untuk diverifikasi') }}"
                                 >
@@ -1164,6 +1164,62 @@
                         class="px-5 py-2 bg-rose-600 text-white rounded-lg text-xs font-bold hover:bg-rose-700 transition shadow-xs cursor-pointer"
                     >
                         {{ __('Ya, Hapus Karya') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- MODAL KONFIRMASI AJUKAN VERIFIKASI --}}
+    @if($confirmingSubmitId)
+        @php
+            $karyaToSubmit = \App\Models\KaryaSiswa::find($confirmingSubmitId);
+        @endphp
+        <div class="fixed inset-0 z-[60] flex items-center justify-center p-4">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-2xs transition-opacity" wire:click="cancelSubmitDraft"></div>
+
+            <div class="relative bg-white dark:bg-gray-900 rounded-xl shadow-xl max-w-md w-full p-6 border border-slate-200 dark:border-gray-800 z-10 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="h-10 w-10 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/20 flex items-center justify-center shrink-0 text-amber-600 dark:text-amber-400">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50">{{ __('Yakin mau kirim karya ini?') }}</h3>
+                        <p class="text-xs text-slate-500 dark:text-gray-400">{{ __('Konfirmasi pengajuan verifikasi karya') }}</p>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 text-xs text-slate-700 dark:text-gray-200 leading-relaxed space-y-1.5">
+                    <p>
+                        {!! __('Karya :judul akan dikirim untuk ditinjau oleh guru/admin.', [
+                            'judul' => '<strong class="text-slate-900 dark:text-gray-50">"' . e($karyaToSubmit?->judul) . '"</strong>',
+                        ]) !!}
+                    </p>
+                    <p class="font-semibold text-amber-800 dark:text-amber-300">
+                        {{ __('Setelah diajukan, karya akan dikunci dan tidak dapat diedit atau dihapus selama proses peninjauan.') }}
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-gray-800">
+                    <button
+                        type="button"
+                        wire:click="cancelSubmitDraft"
+                        class="px-4 py-2 border border-slate-300 dark:border-gray-700 rounded-lg text-xs font-bold text-slate-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-gray-800 transition cursor-pointer"
+                    >
+                        {{ __('Periksa Lagi') }}
+                    </button>
+                    <button
+                        type="button"
+                        wire:click="submitDraft"
+                        wire:loading.attr="disabled"
+                        class="px-5 py-2 bg-sky-600 text-white rounded-lg text-xs font-bold hover:bg-sky-700 transition shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>{{ __('Ya, Ajukan Verifikasi') }}</span>
                     </button>
                 </div>
             </div>
@@ -1772,20 +1828,12 @@
                             type="button" 
                             wire:click="save('draft')" 
                             wire:loading.attr="disabled"
-                            class="px-4 py-2 bg-slate-100 dark:bg-gray-700 text-slate-700 dark:text-gray-200 rounded-xl hover:bg-slate-200 dark:hover:bg-gray-600 text-xs font-bold transition cursor-pointer"
-                        >
-                            {{ $editingKaryaId ? __('Simpan Sebagai Draft') : __('Simpan Draft') }}
-                        </button>
-                        <button 
-                            type="button" 
-                            wire:click="save('review')" 
-                            wire:loading.attr="disabled"
                             class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer inline-flex items-center gap-1.5"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                             </svg>
-                            <span>{{ __('Simpan Perubahan') }}</span>
+                            <span>{{ __('Simpan Draft') }}</span>
                         </button>
                     </div>
                 </div>

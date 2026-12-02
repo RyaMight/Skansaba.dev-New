@@ -42,6 +42,9 @@ class KaryaSiswaManager extends Component
     // Delete Modal State
     public ?int $confirmingDeleteId = null;
 
+    // Submit Verification Confirmation Modal State
+    public ?int $confirmingSubmitId = null;
+
     // Create/Edit Modal State & Form Fields
     public bool $showCreateModal = false;
 
@@ -432,9 +435,9 @@ class KaryaSiswaManager extends Component
     }
 
     /**
-     * Langsung kirim / ajukan karya yang berstatus draft untuk diverifikasi
+     * Buka modal konfirmasi sebelum mengajukan draft karya untuk verifikasi
      */
-    public function submitDraft(int $id): void
+    public function confirmSubmitDraft(int $id): void
     {
         $karya = KaryaSiswa::findOrFail($id);
 
@@ -446,6 +449,41 @@ class KaryaSiswaManager extends Component
 
         if ($karya->status !== 'draft') {
             session()->flash('error', 'Hanya karya berstatus draft yang dapat diajukan untuk verifikasi.');
+
+            return;
+        }
+
+        $this->confirmingSubmitId = $id;
+    }
+
+    public function cancelSubmitDraft(): void
+    {
+        $this->confirmingSubmitId = null;
+    }
+
+    /**
+     * Langsung kirim / ajukan karya yang berstatus draft untuk diverifikasi
+     */
+    public function submitDraft(?int $id = null): void
+    {
+        $targetId = $id ?? $this->confirmingSubmitId;
+
+        if (! $targetId) {
+            return;
+        }
+
+        $karya = KaryaSiswa::findOrFail($targetId);
+
+        if (Auth::user()->role === 'siswa' && $karya->user_id !== Auth::id()) {
+            session()->flash('error', 'Anda tidak memiliki hak akses untuk mengajukan karya ini.');
+            $this->confirmingSubmitId = null;
+
+            return;
+        }
+
+        if ($karya->status !== 'draft') {
+            session()->flash('error', 'Hanya karya berstatus draft yang dapat diajukan untuk verifikasi.');
+            $this->confirmingSubmitId = null;
 
             return;
         }
@@ -470,11 +508,12 @@ class KaryaSiswaManager extends Component
             $this->detailKarya = $karya->fresh(['user']);
         }
 
+        $this->confirmingSubmitId = null;
         session()->flash('message', "Karya \"{$karya->judul}\" berhasil diajukan untuk verifikasi guru/admin.");
         $this->dispatch('karya-updated');
     }
 
-    public function save(string $targetStatus = 'review'): void
+    public function save(string $targetStatus = 'draft'): void
     {
         $isSiswa = Auth::user()->role === 'siswa';
 
