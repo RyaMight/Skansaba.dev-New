@@ -1577,62 +1577,171 @@
                                     @error('nama_tim') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                                 </div>
 
-                                {{-- Pembuat Utama (Terkunci) --}}
-                                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800">
-                                    <div class="flex items-center gap-2.5 flex-1 min-w-0">
-                                        @if($teamCreator?->photo_url)
-                                            <img src="{{ $teamCreator->photo_url }}" alt="{{ $teamCreator->name }}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-gray-700">
-                                        @else
-                                            <div class="w-8 h-8 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                                                {{ $teamCreator ? $teamCreator->initials() : 'U' }}
+                                {{-- Daftar Kontributor Tim (Pembuat Utama + Anggota Terpilih) --}}
+                                <div class="space-y-2">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] font-bold text-slate-600 dark:text-gray-300 uppercase tracking-wider">
+                                            {{ __('Daftar Kontributor & Peran') }}
+                                        </span>
+                                        <span class="text-[10px] text-slate-400 dark:text-gray-500">
+                                            {{ __('Isi atau ubah peran masing-masing anggota di kolom sebelah kanan') }}
+                                        </span>
+                                    </div>
+
+                                    {{-- Pembuat Utama (Terkunci sebagai Pemilik Karya) --}}
+                                    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                                        <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                                            @if($teamCreator?->photo_url)
+                                                <img src="{{ $teamCreator->photo_url }}" alt="{{ $teamCreator->name }}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-gray-700">
+                                            @else
+                                                <div class="w-8 h-8 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                                    {{ $teamCreator ? $teamCreator->initials() : 'U' }}
+                                                </div>
+                                            @endif
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-1.5">
+                                                    <span class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $teamCreator?->name }}</span>
+                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Pembuat Utama') }}</span>
+                                                </div>
+                                                <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">RPL • {{ __('Dapat edit & ajukan verifikasi') }}</p>
                                             </div>
-                                        @endif
-                                        <div class="min-w-0">
-                                            <div class="flex items-center gap-1.5">
-                                                <span class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $teamCreator?->name }}</span>
-                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Pembuat Utama') }}</span>
-                                            </div>
-                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">RPL • {{ __('Dapat edit & ajukan verifikasi') }}</p>
+                                        </div>
+                                        <div class="sm:w-52 shrink-0">
+                                            <input
+                                                type="text"
+                                                wire:model="peran_pembuat"
+                                                placeholder="{{ __('Tulis peran (mis. Project Lead)') }}"
+                                                aria-label="{{ __('Peran pembuat utama') }}"
+                                                class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-slate-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                            >
                                         </div>
                                     </div>
-                                    <div class="sm:w-48 shrink-0">
-                                        <input
-                                            type="text"
-                                            wire:model="peran_pembuat"
-                                            placeholder="{{ __('Peran Anda (mis. Project Lead)') }}"
-                                            class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-gray-700 bg-slate-50 dark:bg-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                    @error('peran_pembuat') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+
+                                    {{-- Anggota Kontributor Terpilih --}}
+                                    @foreach($team_members as $idx => $member)
+                                        @php
+                                            $isReplacingThis = $replacingMemberIndex === $idx;
+                                        @endphp
+                                        <div
+                                            wire:key="selected-member-{{ $member['user_id'] }}-idx-{{ $idx }}"
+                                            @class([
+                                                'flex flex-col sm:flex-row sm:items-center gap-2.5 p-2.5 rounded-lg border bg-white dark:bg-gray-800 transition',
+                                                'border-sky-500 ring-1 ring-sky-500/40 bg-sky-50/40 dark:bg-sky-500/10' => $isReplacingThis,
+                                                'border-slate-200 dark:border-gray-700' => ! $isReplacingThis,
+                                            ])
                                         >
-                                    </div>
+                                            <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                                                @if(!empty($member['photo_url']))
+                                                    <img src="{{ $member['photo_url'] }}" alt="{{ $member['name'] }}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-gray-700">
+                                                @else
+                                                    <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                                        {{ $member['initials'] ?? 'S' }}
+                                                    </div>
+                                                @endif
+                                                <div class="min-w-0">
+                                                    <div class="flex items-center gap-1.5">
+                                                        <p class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $member['name'] }}</p>
+                                                        @if($isReplacingThis)
+                                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-100 dark:bg-sky-500/25 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Pilih pengganti di bawah') }}</span>
+                                                        @endif
+                                                    </div>
+                                                    <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">
+                                                        {{ '@' . ($member['username'] ?: $member['user_id']) }} • RPL
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 sm:w-72 shrink-0">
+                                                <input
+                                                    type="text"
+                                                    wire:model="team_members.{{ $idx }}.peran"
+                                                    placeholder="{{ __('Tulis peran (mis. Frontend / UI-UX)') }}"
+                                                    aria-label="{{ __('Peran :nama', ['nama' => $member['name']]) }}"
+                                                    class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-slate-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                                >
+                                                @if($isReplacingThis)
+                                                    <button
+                                                        type="button"
+                                                        wire:click="cancelReplaceMember"
+                                                        class="px-2 py-1.5 text-[11px] font-bold text-slate-600 dark:text-gray-300 bg-slate-100 dark:bg-gray-700 hover:bg-slate-200 dark:hover:bg-gray-600 rounded-md transition cursor-pointer shrink-0"
+                                                    >
+                                                        {{ __('Batal') }}
+                                                    </button>
+                                                @else
+                                                    <button
+                                                        type="button"
+                                                        wire:click="startReplaceMember({{ $idx }})"
+                                                        class="px-2 py-1.5 text-[11px] font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 border border-sky-200/80 dark:border-sky-500/30 hover:bg-sky-100 dark:hover:bg-sky-500/25 rounded-md transition cursor-pointer shrink-0"
+                                                        title="{{ __('Ganti kontributor ini dengan siswa lain') }}"
+                                                    >
+                                                        {{ __('Ganti') }}
+                                                    </button>
+                                                @endif
+                                                <button
+                                                    type="button"
+                                                    wire:click="removeTeamMember({{ $idx }})"
+                                                    class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition cursor-pointer shrink-0"
+                                                    title="{{ __('Hapus anggota') }}"
+                                                >
+                                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    @endforeach
                                 </div>
-                                @error('peran_pembuat') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
 
-                                {{-- Pencarian & Pilih Anggota Siswa --}}
-                                <div class="space-y-2">
-                                    <div class="relative">
-                                        <input
-                                            type="text"
-                                            wire:model.live.debounce.250ms="memberSearch"
-                                            placeholder="{{ __('Cari nama atau @username siswa RPL untuk ditambahkan...') }}"
-                                            class="w-full pl-9 pr-9 py-2 text-xs border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
-                                        >
-                                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                        @if(trim($memberSearch) !== '')
-                                            <button
-                                                type="button"
-                                                wire:click="$set('memberSearch', '')"
-                                                title="{{ __('Bersihkan pencarian') }}"
-                                                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-gray-200 rounded transition cursor-pointer"
-                                            >
-                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                                </svg>
+                                @error('team_members') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+                                @error('team_members.*.user_id') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+                                @error('team_members.*.peran') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+
+                                {{-- Pencarian & Pilih / Ganti Anggota Siswa --}}
+                                <div class="pt-1 border-t border-slate-200/80 dark:border-gray-700/80 space-y-2">
+                                    @if($replacingMemberIndex !== null && isset($team_members[$replacingMemberIndex]))
+                                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-xs text-sky-800 dark:text-sky-200">
+                                            <span>
+                                                {!! __('Pilih siswa pengganti untuk :nama (peran akan dipertahankan).', ['nama' => '<strong>' . e($team_members[$replacingMemberIndex]['name']) . '</strong>']) !!}
+                                            </span>
+                                            <button type="button" wire:click="cancelReplaceMember" class="text-[11px] font-bold underline cursor-pointer shrink-0">
+                                                {{ __('Batal') }}
                                             </button>
-                                        @endif
+                                        </div>
+                                    @endif
+
+                                    <div class="flex items-center gap-2">
+                                        <div class="relative flex-1">
+                                            <input
+                                                type="text"
+                                                wire:model.live.debounce.250ms="memberSearch"
+                                                placeholder="{{ $replacingMemberIndex !== null ? __('Cari nama atau @username pengganti...') : __('Cari nama atau @username siswa RPL untuk ditambahkan...') }}"
+                                                class="w-full pl-9 pr-9 py-2 text-xs border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                            >
+                                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                            </svg>
+                                            @if(trim($memberSearch) !== '')
+                                                <button
+                                                    type="button"
+                                                    wire:click="$set('memberSearch', '')"
+                                                    title="{{ __('Bersihkan pencarian') }}"
+                                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-gray-200 rounded transition cursor-pointer"
+                                                >
+                                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                                    </svg>
+                                                </button>
+                                            @endif
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            wire:click="toggleBrowseTeamStudents"
+                                            class="px-3 py-2 text-xs font-bold border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-slate-700 dark:text-gray-200 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300 rounded-lg transition cursor-pointer shrink-0"
+                                        >
+                                            {{ $browseTeamStudents ? __('Tutup Daftar') : __('Lihat Daftar Siswa') }}
+                                        </button>
                                     </div>
 
-                                    @if(trim($memberSearch) === '' || ltrim(trim($memberSearch), '@') === '')
+                                    @if(!$browseTeamStudents && $replacingMemberIndex === null && (trim($memberSearch) === '' || ltrim(trim($memberSearch), '@') === ''))
                                         <p class="text-[11px] text-slate-500 dark:text-gray-400">
                                             {{ __('Ketik nama atau @username untuk mencari anggota tim.') }}
                                         </p>
@@ -1661,10 +1770,14 @@
                                                         </div>
                                                     </div>
                                                     <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-500/30 group-hover:bg-sky-600 group-hover:text-white group-hover:border-sky-600 transition shrink-0">
-                                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                                                        </svg>
-                                                        <span>{{ __('Tambah') }}</span>
+                                                        @if($replacingMemberIndex !== null)
+                                                            <span>{{ __('Pilih Pengganti') }}</span>
+                                                        @else
+                                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                                            </svg>
+                                                            <span>{{ __('Tambah') }}</span>
+                                                        @endif
                                                     </span>
                                                 </button>
                                             @endforeach
@@ -1673,51 +1786,6 @@
                                         <p class="text-[11px] text-slate-500 dark:text-gray-400 italic">{{ __('Tidak ada siswa yang cocok dengan pencarian.') }}</p>
                                     @endif
                                 </div>
-
-                                {{-- Daftar Anggota Terpilih --}}
-                                @if(count($team_members) > 0)
-                                    <div class="space-y-2">
-                                        @foreach($team_members as $idx => $member)
-                                            <div wire:key="selected-member-{{ $member['user_id'] }}-idx-{{ $idx }}" class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800">
-                                                <div class="flex items-center gap-2.5 flex-1 min-w-0">
-                                                    @if(!empty($member['photo_url']))
-                                                        <img src="{{ $member['photo_url'] }}" alt="{{ $member['name'] }}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-gray-700">
-                                                    @else
-                                                        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                                                            {{ $member['initials'] ?? 'S' }}
-                                                        </div>
-                                                    @endif
-                                                    <div class="min-w-0">
-                                                        <p class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $member['name'] }}</p>
-                                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">
-                                                            {{ '@' . ($member['username'] ?: $member['user_id']) }} • RPL
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                <div class="flex items-center gap-2 sm:w-56 shrink-0">
-                                                    <input
-                                                        type="text"
-                                                        wire:model="team_members.{{ $idx }}.peran"
-                                                        placeholder="{{ __('Peran (mis. Frontend / UI-UX)') }}"
-                                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-gray-700 bg-slate-50 dark:bg-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
-                                                    >
-                                                    <button
-                                                        type="button"
-                                                        wire:click="removeTeamMember({{ $idx }})"
-                                                        class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition cursor-pointer shrink-0"
-                                                        title="{{ __('Hapus anggota') }}"
-                                                    >
-                                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                @endif
-
-                                @error('team_members') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
-                                @error('team_members.*.user_id') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
-                                @error('team_members.*.peran') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
                             </div>
                         @endif
                     </div>

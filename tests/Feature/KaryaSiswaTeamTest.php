@@ -514,3 +514,56 @@ test('upload fields validate invalid files immediately and modal shows validatio
         ->assertHasErrors(['judul'])
         ->assertSee('Belum bisa disimpan:');
 });
+
+test('user can browse student list, replace contributor while keeping role, edit peran, and block empty team submit', function () {
+    $lead = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Ahmad Faiz']);
+    $member1 = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Kalis Lintang']);
+    $replacement = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Zidan Pratama']);
+
+    $draftTeam = createTeamKaryaFixture($lead, [
+        ['user' => $member1, 'peran' => 'Backend Laravel'],
+    ], [
+        'judul' => 'Proyek Ganti Kontributor',
+        'status' => 'draft',
+        'peran_pembuat' => 'Lead Awal',
+        'gambar' => 'karya-siswa/cover.webp',
+        'screenshots' => ['karya-screenshots/s1.webp'],
+        'bukti' => ['karya-bukti/doc.pdf'],
+        'published_at' => null,
+    ]);
+
+    Livewire::actingAs($lead)
+        ->test(KaryaSiswaManager::class)
+        ->call('openEditModal', $draftTeam->id)
+        ->assertSee('Daftar Kontributor & Peran')
+        ->assertSee('Lihat Daftar Siswa')
+        ->assertSee('Ganti')
+        ->call('toggleBrowseTeamStudents')
+        ->assertSee('Zidan Pratama')
+        ->call('startReplaceMember', 0)
+        ->assertSee('Pilih siswa pengganti untuk')
+        ->assertSee('Pilih Pengganti')
+        ->call('addTeamMember', $replacement->id)
+        ->assertSet('replacingMemberIndex', null)
+        ->assertSet('team_members.0.user_id', $replacement->id)
+        ->assertSet('team_members.0.peran', 'Backend Laravel')
+        ->set('peran_pembuat', 'Project Manager')
+        ->set('team_members.0.peran', 'Backend & DevOps')
+        ->call('save', 'draft')
+        ->assertHasNoErrors();
+
+    $draftTeam->refresh()->load('members');
+    expect($draftTeam->peran_pembuat)->toBe('Project Manager')
+        ->and($draftTeam->members)->toHaveCount(1)
+        ->and($draftTeam->members[0]->id)->toBe($replacement->id)
+        ->and($draftTeam->members[0]->pivot->peran)->toBe('Backend & DevOps');
+
+    // Empty team draft cannot be submitted for verification
+    $emptyTeam = createTeamKaryaFixture($lead, [], ['status' => 'draft', 'published_at' => null]);
+
+    Livewire::actingAs($lead)
+        ->test(KaryaSiswaManager::class)
+        ->call('confirmSubmitDraft', $emptyTeam->id)
+        ->assertSet('confirmingSubmitId', null)
+        ->assertSee('Karya Team wajib memiliki minimal 1 anggota tim.');
+});

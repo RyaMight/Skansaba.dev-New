@@ -79,6 +79,10 @@ class KaryaSiswaManager extends Component
 
     public string $memberSearch = '';
 
+    public ?int $replacingMemberIndex = null;
+
+    public bool $browseTeamStudents = false;
+
     public string $teknologi = '';
 
     public string $url_demo = '';
@@ -153,7 +157,35 @@ class KaryaSiswaManager extends Component
 
     public function updatedTipeKarya(string $value): void
     {
+        $this->replacingMemberIndex = null;
+        $this->browseTeamStudents = false;
         $this->resetErrorBag(['tipe_karya', 'nama_tim', 'peran_pembuat', 'team_members', 'team_members.*']);
+    }
+
+    public function toggleBrowseTeamStudents(): void
+    {
+        $this->browseTeamStudents = ! $this->browseTeamStudents;
+        if (! $this->browseTeamStudents && trim($this->memberSearch) === '') {
+            $this->replacingMemberIndex = null;
+        }
+    }
+
+    public function startReplaceMember(int $index): void
+    {
+        if (! isset($this->team_members[$index])) {
+            return;
+        }
+
+        $this->replacingMemberIndex = $index;
+        $this->browseTeamStudents = true;
+        $this->memberSearch = '';
+        $this->resetErrorBag(['team_members', 'team_members.*']);
+    }
+
+    public function cancelReplaceMember(): void
+    {
+        $this->replacingMemberIndex = null;
+        $this->browseTeamStudents = false;
     }
 
     public function addTeamMember(int $userId): void
@@ -168,7 +200,9 @@ class KaryaSiswaManager extends Component
             return;
         }
 
-        if (count($this->team_members) >= 10) {
+        $isReplacing = $this->replacingMemberIndex !== null && isset($this->team_members[$this->replacingMemberIndex]);
+
+        if (! $isReplacing && count($this->team_members) >= 10) {
             $this->addError('team_members', 'Maksimal 10 anggota tim tambahan per karya.');
 
             return;
@@ -184,17 +218,25 @@ class KaryaSiswaManager extends Component
             return;
         }
 
-        $this->team_members[] = [
+        $memberData = [
             'user_id' => $member->id,
             'name' => $member->name,
             'kelas' => $member->kelas,
             'username' => $member->username,
             'photo_url' => $member->photo_url,
             'initials' => $member->initials(),
-            'peran' => '',
+            'peran' => $isReplacing ? (string) ($this->team_members[$this->replacingMemberIndex]['peran'] ?? '') : '',
         ];
 
+        if ($isReplacing) {
+            $this->team_members[$this->replacingMemberIndex] = $memberData;
+            $this->replacingMemberIndex = null;
+        } else {
+            $this->team_members[] = $memberData;
+        }
+
         $this->memberSearch = '';
+        $this->browseTeamStudents = false;
         $this->resetErrorBag(['team_members', 'team_members.*']);
     }
 
@@ -203,6 +245,12 @@ class KaryaSiswaManager extends Component
         if (isset($this->team_members[$index])) {
             unset($this->team_members[$index]);
             $this->team_members = array_values($this->team_members);
+        }
+
+        if ($this->replacingMemberIndex === $index) {
+            $this->replacingMemberIndex = null;
+        } elseif ($this->replacingMemberIndex !== null && $this->replacingMemberIndex > $index) {
+            $this->replacingMemberIndex--;
         }
     }
 
@@ -349,6 +397,8 @@ class KaryaSiswaManager extends Component
             'peran_pembuat',
             'team_members',
             'memberSearch',
+            'replacingMemberIndex',
+            'browseTeamStudents',
             'teknologi',
             'cover_image',
             'existing_cover',
@@ -639,6 +689,12 @@ class KaryaSiswaManager extends Component
             return;
         }
 
+        if ($karya->isTeam() && $karya->members()->count() < 1) {
+            session()->flash('error', 'Karya Team wajib memiliki minimal 1 anggota tim. Silakan Edit draft terlebih dahulu.');
+
+            return;
+        }
+
         $this->confirmingSubmitId = $id;
     }
 
@@ -669,6 +725,13 @@ class KaryaSiswaManager extends Component
 
         if ($karya->status !== 'draft') {
             session()->flash('error', 'Hanya karya berstatus draft yang dapat diajukan untuk verifikasi.');
+            $this->confirmingSubmitId = null;
+
+            return;
+        }
+
+        if ($karya->isTeam() && $karya->members()->count() < 1) {
+            session()->flash('error', 'Karya Team wajib memiliki minimal 1 anggota tim. Silakan Edit draft terlebih dahulu.');
             $this->confirmingSubmitId = null;
 
             return;
@@ -1180,26 +1243,32 @@ class KaryaSiswaManager extends Component
         $availableTeamStudents = collect();
         $memberTerm = trim($this->memberSearch);
         $cleanMemberTerm = ltrim($memberTerm, '@');
-        if ($this->showCreateModal && $this->tipe_karya === KaryaSiswa::TIPE_TEAM && $cleanMemberTerm !== '') {
+        $shouldQueryStudents = $this->showCreateModal
+            && $this->tipe_karya === KaryaSiswa::TIPE_TEAM
+            && ($cleanMemberTerm !== '' || $this->browseTeamStudents || $this->replacingMemberIndex !== null);
+
+        if ($shouldQueryStudents) {
             $creatorId = $this->resolveCreatorId();
             $selectedIds = collect($this->team_members)->pluck('user_id')->push($creatorId)->unique()->values()->all();
             $isUsernameSearch = str_starts_with($memberTerm, '@');
-            $like = '%'.$cleanMemberTerm.'%';
 
             $availableTeamStudents = User::query()
                 ->where('role', 'siswa')
                 ->where('status', 'active')
                 ->whereNotIn('id', $selectedIds)
-                ->where(function ($sub) use ($like, $isUsernameSearch): void {
-                    if ($isUsernameSearch) {
-                        $sub->where('username', 'like', $like);
-                    } else {
-                        $sub->where('name', 'like', $like)
-                            ->orWhere('username', 'like', $like);
-                    }
+                ->when($cleanMemberTerm !== '', function ($q) use ($cleanMemberTerm, $isUsernameSearch): void {
+                    $like = '%'.$cleanMemberTerm.'%';
+                    $q->where(function ($sub) use ($like, $isUsernameSearch): void {
+                        if ($isUsernameSearch) {
+                            $sub->where('username', 'like', $like);
+                        } else {
+                            $sub->where('name', 'like', $like)
+                                ->orWhere('username', 'like', $like);
+                        }
+                    });
                 })
                 ->orderBy('name')
-                ->take(8)
+                ->take($cleanMemberTerm !== '' ? 12 : 10)
                 ->get(['id', 'name', 'username', 'kelas', 'photo']);
         }
 
