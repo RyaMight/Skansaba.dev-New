@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-slate-100 dark:bg-gray-950">
     {{-- Header --}}
-    <section class="bg-slate-100 dark:bg-gray-950 py-12 lg:py-16">
-        <div class="site-container text-center">
+    <section class="bg-slate-100 dark:bg-gray-950">
+        <div class="site-container text-center py-8 lg:py-11">
             
             <h1 class="type-page-title text-gray-900 dark:text-gray-50 leading-tight mb-3">
                 <span style="color: {{ $globalSettings->primary_color_style }}">{{ __('Galeri') }}</span> {{ __('Kegiatan') }}
@@ -11,7 +11,7 @@
     </section>
 
     {{-- Gallery Grid (Masonry) --}}
-    <section class="py-14 lg:py-20">
+    <section class="pb-12 lg:pb-16">
         <div class="site-container">
             {{-- ============================================ --}}
             {{-- Prestasi Siswa — panggung 3D time-machine (di paling atas) --}}
@@ -39,11 +39,11 @@
                             }
                         }"
                     >
-                        <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 pt-6 sm:p-6 sm:pt-8 lg:p-8 lg:pt-10 dark:border-white/10 dark:bg-[#09090b]">
+                        <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 lg:p-8 dark:border-white/10 dark:bg-[#09090b]">
                             <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(2,132,199,0.07),transparent_70%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.06),transparent_70%)]"></div>
 
                             {{-- Panggung foto 3D --}}
-                            <div class="relative mx-auto flex w-full max-w-3xl items-center justify-center pt-2 sm:pt-4" style="perspective: 900px;">
+                            <div class="relative mx-auto flex w-full max-w-3xl items-center justify-center pt-14 sm:pt-16" style="perspective: 900px;">
                                 <div class="relative h-[270px] w-[380px] sm:h-[310px] sm:w-[450px] md:h-[370px] md:w-[560px] lg:h-[410px] lg:w-[650px]">
                                     @foreach($prestasis as $i => $prestasi)
                                         <div
@@ -189,21 +189,6 @@
                     @endforeach
                 </div>
             @else
-                <div class="text-center py-8">
-                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style="background-color: {{ $globalSettings->primary_color_style }}22">
-                        <svg class="w-8 h-8" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                    </div>
-                    <h3 class="type-subsection-title text-gray-900 dark:text-gray-50 mb-2">{{ __('Belum Ada Galeri') }}</h3>
-                    <p class="text-gray-600 dark:text-gray-300">
-                        @if($filterKategori)
-                            {{ __('Tidak ada galeri dalam kategori yang dipilih') }}
-                        @else
-                            {{ __('Galeri belum tersedia saat ini') }}
-                        @endif
-                    </p>
-                </div>
             @endif
         </div>
     </section>
