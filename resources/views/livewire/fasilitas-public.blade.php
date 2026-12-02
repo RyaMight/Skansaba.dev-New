@@ -51,15 +51,53 @@
         </div>
     </section>
 
-    {{-- Section Sarana: Z-pattern 3 kolom (Text | Text | Image, bergantian) --}}
+    {{-- Section Fasilitas: heading centered + grid 4 kolom ikon (fasilitas fisik) --}}
     <section class="pb-12 lg:pb-16">
+        <div class="site-container">
+            <h2 class="text-center uppercase tracking-[0.14em] text-xl sm:text-2xl font-semibold text-gray-700 dark:text-gray-200">
+                {{ __('Fasilitas') }}
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 mt-10 lg:mt-12">
+                @foreach($fasilitas as $item)
+                    <div class="text-center px-2">
+                        <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-slate-300 dark:border-gray-700 text-slate-500 dark:text-gray-300">
+                            <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                                @switch($item['icon'])
+                                    @case('home')
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5M5 9.75V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.75"/>
+                                        @break
+                                    @case('server')
+                                        <rect x="3.75" y="4.5" width="16.5" height="6" rx="1.5"/>
+                                        <rect x="3.75" y="13.5" width="16.5" height="6" rx="1.5"/>
+                                        <path stroke-linecap="round" d="M7.5 7.5h.01M7.5 16.5h.01"/>
+                                        @break
+                                    @case('book')
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.5c-1.7-1.3-4-1.7-6.5-1.5v13c2.5-.2 4.8.2 6.5 1.5 1.7-1.3 4-1.7 6.5-1.5v-13C16 4.8 13.7 5.2 12 6.5Zm0 0v13"/>
+                                        @break
+                                    @case('users')
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 8.25a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM2.25 19.5a6 6 0 0 1 12 0M14.25 5.25a3 3 0 0 1 0 6M21.75 19.5a6 6 0 0 0-4.5-5.8"/>
+                                        @break
+                                @endswitch
+                            </svg>
+                        </div>
+                        <h3 class="type-card-title text-gray-800 dark:text-gray-100 mb-2">{{ $item['judul'] }}</h3>
+                        <p class="type-body-sm text-gray-500 dark:text-gray-400">{{ $item['deskripsi'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- Section Sarana: Z-pattern 3 kolom (Text | Text | Image, bergantian), selebar header --}}
+    <section class="pb-16 lg:pb-24">
         <div class="site-container">
             <h2 class="type-section-title text-gray-900 dark:text-gray-50 mb-5 lg:mb-6">{{ __('Sarana') }}</h2>
         </div>
 
         <div class="border-y border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-900">
             <div class="site-container">
-                <div class="max-w-4xl mx-auto">
+                <div class="w-full">
                     @foreach($sarana as $item)
                         @php $imageLeft = $loop->even; @endphp
                         <div class="grid grid-cols-1 md:grid-cols-3 items-stretch border-b border-slate-200 dark:border-gray-800 last:border-b-0">
@@ -103,44 +141,6 @@
                         </div>
                     @endforeach
                 </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- Section Fasilitas: heading centered + grid 4 kolom ikon (fasilitas fisik) --}}
-    <section class="pb-16 lg:pb-24">
-        <div class="site-container">
-            <h2 class="text-center uppercase tracking-[0.14em] text-xl sm:text-2xl font-semibold text-gray-700 dark:text-gray-200">
-                {{ __('Fasilitas') }}
-            </h2>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 mt-10 lg:mt-12">
-                @foreach($fasilitas as $item)
-                    <div class="text-center px-2">
-                        <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border border-slate-300 dark:border-gray-700 text-slate-500 dark:text-gray-300">
-                            <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
-                                @switch($item['icon'])
-                                    @case('home')
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5M5 9.75V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.75"/>
-                                        @break
-                                    @case('server')
-                                        <rect x="3.75" y="4.5" width="16.5" height="6" rx="1.5"/>
-                                        <rect x="3.75" y="13.5" width="16.5" height="6" rx="1.5"/>
-                                        <path stroke-linecap="round" d="M7.5 7.5h.01M7.5 16.5h.01"/>
-                                        @break
-                                    @case('book')
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.5c-1.7-1.3-4-1.7-6.5-1.5v13c2.5-.2 4.8.2 6.5 1.5 1.7-1.3 4-1.7 6.5-1.5v-13C16 4.8 13.7 5.2 12 6.5Zm0 0v13"/>
-                                        @break
-                                    @case('users')
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 8.25a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM2.25 19.5a6 6 0 0 1 12 0M14.25 5.25a3 3 0 0 1 0 6M21.75 19.5a6 6 0 0 0-4.5-5.8"/>
-                                        @break
-                                @endswitch
-                            </svg>
-                        </div>
-                        <h3 class="type-card-title text-gray-800 dark:text-gray-100 mb-2">{{ $item['judul'] }}</h3>
-                        <p class="type-body-sm text-gray-500 dark:text-gray-400">{{ $item['deskripsi'] }}</p>
-                    </div>
-                @endforeach
             </div>
         </div>
     </section>
