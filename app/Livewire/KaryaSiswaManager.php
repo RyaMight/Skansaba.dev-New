@@ -943,7 +943,7 @@ class KaryaSiswaManager extends Component
                 'kategori' => $kat,
                 'tipe_karya' => $this->tipe_karya,
                 'nama_tim' => $isTeam && trim($this->nama_tim) !== '' ? trim($this->nama_tim) : null,
-                'peran_pembuat' => $isTeam && trim($this->peran_pembuat) !== '' ? trim($this->peran_pembuat) : null,
+                'peran_pembuat' => $isTeam ? (trim($this->peran_pembuat) !== '' ? trim($this->peran_pembuat) : 'Uploader') : null,
                 'teknologi' => $teknologiArray,
                 'gambar' => $gambarPath,
                 'screenshots' => $screenshotsPaths,

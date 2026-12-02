@@ -271,7 +271,7 @@
                                 $allContributors->push([
                                     'user' => $karya->user,
                                     'is_lead' => true,
-                                    'peran' => $karya->peran_pembuat ?: __('Pembuat Utama'),
+                                    'peran' => $karya->peran_pembuat ?: __('Uploader'),
                                 ]);
                             }
                             foreach ($karya->members as $member) {
@@ -316,7 +316,7 @@
                                                         <h4 class="font-bold text-sm text-gray-900 dark:text-gray-50 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition truncate">{{ $cUser->name }}</h4>
                                                         @if($entry['is_lead'])
                                                             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30">
-                                                                {{ __('Pembuat Utama') }}
+                                                                {{ __('Uploader') }}
                                                             </span>
                                                         @endif
                                                         @if($cUser->isModerator())

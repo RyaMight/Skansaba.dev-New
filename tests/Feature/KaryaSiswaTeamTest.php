@@ -566,4 +566,16 @@ test('user can browse student list, replace contributor while keeping role, edit
         ->call('confirmSubmitDraft', $emptyTeam->id)
         ->assertSet('confirmingSubmitId', null)
         ->assertSee('Karya Team wajib memiliki minimal 1 anggota tim.');
+
+    // Blank peran_pembuat defaults to Uploader and modal shows Uploader tag instead of Pembuat Utama
+    Livewire::actingAs($lead)
+        ->test(KaryaSiswaManager::class)
+        ->call('openEditModal', $draftTeam->id)
+        ->assertSee('Uploader')
+        ->assertDontSeeHtml('>Pembuat Utama<')
+        ->set('peran_pembuat', '')
+        ->call('save', 'draft')
+        ->assertHasNoErrors();
+
+    expect($draftTeam->fresh()->peran_pembuat)->toBe('Uploader');
 });

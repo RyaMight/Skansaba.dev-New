@@ -208,7 +208,7 @@
                                         @if($item->isTeam())
                                             @php
                                                 $roleInTeam = $item->user_id === $profileUser->id
-                                                    ? ($item->peran_pembuat ?: __('Pembuat Utama'))
+                                                    ? ($item->peran_pembuat ?: __('Uploader'))
                                                     : ($item->members->firstWhere('id', $profileUser->id)?->pivot?->peran ?: __('Anggota Tim'));
                                             @endphp
                                             <p class="text-[11px] text-sky-700 dark:text-sky-300 font-medium mt-0.5 truncate">

@@ -788,7 +788,7 @@
                                             <span class="text-[10px]">&nearr;</span>
                                         </a>
                                     @else
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-gray-300 bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg truncate" title="{{ __('Hanya pembuat utama yang dapat mengubah atau mengajukan karya tim ini.') }}">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-gray-300 bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg truncate" title="{{ __('Hanya uploader karya yang dapat mengubah atau mengajukan karya tim ini.') }}">
                                             {{ __('Anggota Tim • Dikelola :nama', ['nama' => \Illuminate\Support\Str::words($karya->nama_siswa, 2, '')]) }}
                                         </span>
                                     @endif
@@ -1112,7 +1112,7 @@
                     {{-- Info Siswa & Proyek --}}
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 dark:bg-gray-800/80 rounded-xl border border-slate-200/80 dark:border-gray-700">
                         <div>
-                            <span class="text-slate-400 block mb-0.5">{{ $detailKarya->isTeam() ? __('Pembuat Utama') : __('Siswa Pembuat') }}</span>
+                            <span class="text-slate-400 block mb-0.5">{{ $detailKarya->isTeam() ? __('Uploader') : __('Siswa Pembuat') }}</span>
                             <span class="font-bold text-slate-900 dark:text-gray-50">{{ $detailKarya->nama_siswa }}</span>
                         </div>
                         <div>
@@ -1147,9 +1147,9 @@
                                 <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
                                     <div class="min-w-0">
                                         <p class="font-bold text-slate-900 dark:text-gray-50 truncate">{{ $detailKarya->user?->name ?? $detailKarya->nama_siswa }}</p>
-                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $detailKarya->peran_pembuat ?: __('Pembuat Utama') }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $detailKarya->peran_pembuat ?: __('Uploader') }}</p>
                                     </div>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Lead') }}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Uploader') }}</span>
                                 </div>
                                 @foreach($detailKarya->members as $member)
                                     <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
@@ -1252,7 +1252,7 @@
                         </div>
                     @else
                         <div class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-gray-400 font-medium">
-                            <span>{{ __('Dikelola oleh pembuat utama tim') }}</span>
+                            <span>{{ __('Dikelola oleh uploader karya') }}</span>
                         </div>
                     @endif
 
@@ -1492,7 +1492,7 @@
                             <x-info-popover
                                 title="Panduan Karya Personal & Team"
                                 example="Personal: dikerjakan 1 siswa | Team: misalnya 3 siswa (Frontend, Backend, UI/UX)"
-                                tips="Jika memilih Team, hanya kamu (pembuat utama) yang dapat mengedit data, tetapi karya akan otomatis muncul di profil publik seluruh anggota setelah disetujui."
+                                tips="Jika memilih Team, hanya kamu (uploader) yang dapat mengedit data, tetapi karya akan otomatis muncul di profil publik seluruh anggota setelah disetujui."
                             >
                                 Pilih <strong>Personal</strong> untuk karya individu, atau <strong>Team</strong> jika dikerjakan bersama rekan satu sekolah agar kontribusi setiap anggota tercatat rapi.
                             </x-info-popover>
@@ -1588,7 +1588,7 @@
                                         </span>
                                     </div>
 
-                                    {{-- Pembuat Utama (Terkunci sebagai Pemilik Karya) --}}
+                                    {{-- Uploader (Pemilik Karya) --}}
                                     <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800">
                                         <div class="flex items-center gap-2.5 flex-1 min-w-0">
                                             @if($teamCreator?->photo_url)
@@ -1601,7 +1601,7 @@
                                             <div class="min-w-0">
                                                 <div class="flex items-center gap-1.5">
                                                     <span class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $teamCreator?->name }}</span>
-                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Pembuat Utama') }}</span>
+                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Uploader') }}</span>
                                                 </div>
                                                 <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">RPL • {{ __('Dapat edit & ajukan verifikasi') }}</p>
                                             </div>
@@ -1610,8 +1610,8 @@
                                             <input
                                                 type="text"
                                                 wire:model="peran_pembuat"
-                                                placeholder="{{ __('Tulis peran (mis. Project Lead)') }}"
-                                                aria-label="{{ __('Peran pembuat utama') }}"
+                                                placeholder="{{ __('Uploader (atau tulis peranmu)') }}"
+                                                aria-label="{{ __('Peran uploader') }}"
                                                 class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-slate-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
                                             >
                                         </div>

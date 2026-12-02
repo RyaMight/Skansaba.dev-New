@@ -438,7 +438,7 @@
                     {{-- Meta Info --}}
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 dark:bg-gray-800 rounded-xl border border-slate-200/80 dark:border-gray-700 text-xs">
                         <div>
-                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ $previewItem?->isTeam() ? __('Pembuat Utama') : __('Pembuat') }}</span>
+                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ $previewItem?->isTeam() ? __('Uploader') : __('Pembuat') }}</span>
                             <span class="font-semibold text-slate-800 dark:text-gray-100">{{ $previewItem?->nama_siswa }}</span>
                         </div>
                         <div>
@@ -473,9 +473,9 @@
                                 <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
                                     <div class="min-w-0">
                                         <p class="font-bold text-slate-900 dark:text-gray-50 truncate">{{ $previewItem->user?->name ?? $previewItem->nama_siswa }}</p>
-                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $previewItem->peran_pembuat ?: __('Pembuat Utama') }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $previewItem->peran_pembuat ?: __('Uploader') }}</p>
                                     </div>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Lead') }}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Uploader') }}</span>
                                 </div>
                                 @foreach($previewItem->members as $member)
                                     <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
