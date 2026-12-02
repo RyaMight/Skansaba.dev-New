@@ -59,7 +59,7 @@
 
         <div class="border-y border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-900">
             <div class="site-container">
-                <div class="max-w-4xl mx-auto">
+                <div class="w-full">
                     @foreach($sarana as $item)
                         @php $imageLeft = $loop->even; @endphp
                         <div class="grid grid-cols-1 md:grid-cols-3 items-stretch border-b border-slate-200 dark:border-gray-800 last:border-b-0">
