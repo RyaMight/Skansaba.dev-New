@@ -24,8 +24,10 @@
                     :username="$profileUser->username ?: $profileUser->id"
                     :initials="$profileUser->initials()"
                     :avatar-url="$profileUser->photo_url"
+                    :photo-frame="$profileUser->photo_frame"
                     :bio="$profileUser->bio"
                     :verified="$profileUser->isModerator() || count($profileUser->verified_tags_list) > 0"
+                    :verified-label="$profileUser->isModerator() ? __('Moderator') : __('Terverifikasi')"
                     :karya-count="$karyaTotal"
                     :prestasi-count="$prestasiTotal"
                     :action-url="auth()->check() && auth()->id() === $profileUser->id ? route('siswa.profil-publik') : null"
@@ -51,6 +53,18 @@
                             <span>{{ __('SMK — Jurusan RPL') }}</span>
                         </p>
                     </div>
+
+                    {{-- Role Terverifikasi (tag dari Admin/Guru) --}}
+                    @if(count($profileUser->verified_tags_list) > 0)
+                        <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
+                            <p class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-2">{{ __('Role Terverifikasi') }}</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach($profileUser->verified_tags_list as $vTag)
+                                    <x-verified-tag-badge :tag="$vTag" size="sm" />
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
                     {{-- Keahlian & Tech Stack (dikelola Admin/Guru, tag biru) --}}
                     <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">

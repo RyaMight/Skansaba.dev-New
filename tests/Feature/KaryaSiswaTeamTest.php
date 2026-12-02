@@ -301,11 +301,11 @@ test('team karya appears on teammate public profile, profil tab, and dashboard s
         'judul' => 'Aplikasi Kantin Tim',
     ]);
 
-    // Profil publik anggota tim menampilkan karya tim dan perannya
+    // Profil publik anggota tim menampilkan karya tim + badge Team dan jumlah kontributor
     Livewire::test(ProfilPublik::class, ['slug' => 'kalislintang'])
         ->assertSee('Aplikasi Kantin Tim')
         ->assertSee('Team')
-        ->assertSee('Frontend & UI/UX');
+        ->assertSee('2 kontributor');
 
     // Tab Profil Siswa di /karya?tab=profil menghitung karya tim anggota
     Livewire::test(KaryaSiswaPublic::class, ['activeTab' => 'profil'])

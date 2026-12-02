@@ -11,6 +11,7 @@
     'name' => 'Nama Pengguna',
     'username' => 'username',
     'initials' => null,
+    'photoFrame' => 'circle',
     'verified' => false,
     'verifiedLabel' => 'Terverifikasi',
     'bio' => null,
@@ -53,7 +54,7 @@
 
     {{-- Avatar menumpuk ke cover + aksi kanan (Edit Profil / Ikuti). --}}
     <div class="relative z-10 flex items-end justify-between gap-3 px-5">
-        <div class="-mt-12 h-24 w-24 shrink-0 overflow-hidden rounded-full bg-slate-200 ring-4 ring-white dark:bg-gray-800 dark:ring-gray-900">
+        <div class="-mt-12 h-24 w-24 shrink-0 overflow-hidden {{ $photoFrame === 'squircle' ? 'rounded-2xl' : 'rounded-full' }} bg-slate-200 ring-4 ring-white dark:bg-gray-800 dark:ring-gray-900">
             @if ($avatarUrl)
                 <img src="{{ $avatarUrl }}" alt="{{ $name }}" class="h-full w-full object-cover">
             @else
