@@ -751,3 +751,50 @@ test('verifiers including moderator can view authentic preview for karya in revi
     $this->get($previewUrl)->assertNotFound();
     $this->actingAs($outsider)->get($previewUrl)->assertNotFound();
 });
+
+test('siswa can open karya template picker and apply template without clearing files or team', function () {
+    Storage::fake('public');
+
+    $owner = User::factory()->create([
+        'role' => 'siswa',
+        'name' => 'Pemilik Karya',
+    ]);
+
+    $teammate = User::factory()->create([
+        'role' => 'siswa',
+        'name' => 'Rekan Satu Tim',
+    ]);
+
+    $cover = UploadedFile::fake()->image('cover-template-test.png', 1200, 800);
+
+    $component = Livewire::actingAs($owner)
+        ->test(KaryaSiswaManager::class)
+        ->call('openCreateModal')
+        ->assertSee('Gunakan Template')
+        ->set('tipe_karya', 'team')
+        ->call('addTeamMember', $teammate->id)
+        ->set('cover_image', $cover)
+        ->set('kategori_lainnya', 'Kategori Lama')
+        ->call('toggleTemplatePicker')
+        ->assertSet('showTemplatePicker', true)
+        ->assertSee('Website Portofolio Pribadi')
+        ->assertSee('Aplikasi Web & Sistem Informasi')
+        ->assertSee('Aplikasi Mobile (Android / Flutter)')
+        ->assertSee('Desain UI/UX & Studi Kasus')
+        ->assertSee('Proyek IoT & Otomasi Hardware')
+        ->assertSee('Game & Media Interaktif')
+        ->call('applyTemplate', 'portofolio')
+        ->assertSet('showTemplatePicker', false)
+        ->assertSet('judul', 'Portofolio Web — [Nama Kamu]')
+        ->assertSet('kategori', 'web')
+        ->assertSet('kategori_lainnya', '')
+        ->assertSet('teknologi', 'Laravel, Tailwind CSS, Alpine.js')
+        ->assertSet('tipe_karya', 'team')
+        ->assertSee('Template "Website Portofolio Pribadi" berhasil diterapkan.');
+
+    expect($component->get('deskripsi_singkat'))->not->toBeEmpty();
+    expect($component->get('deskripsi'))->not->toBeEmpty();
+    expect($component->get('cover_image'))->not->toBeNull();
+    expect(collect($component->get('team_members'))->pluck('user_id')->all())
+        ->toContain($teammate->id);
+});

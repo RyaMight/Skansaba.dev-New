@@ -1426,28 +1426,108 @@
                 class="relative bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-w-3xl w-full h-[90vh] max-h-[90vh] flex flex-col border border-slate-200 dark:border-gray-800 z-10 overflow-hidden"
             >
                 {{-- Modal Header --}}
-                <div wire:key="modal-buat-karya-header" class="shrink-0 flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-800/80">
-                    <div>
-                        <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50">
+                <div wire:key="modal-buat-karya-header" class="shrink-0 flex items-center justify-between gap-3 px-6 py-4 border-b border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-800/80">
+                    <div class="min-w-0">
+                        <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50 truncate">
                             {{ $editingKaryaId ? __('Edit Karya Siswa') : __('Buat Karya Baru') }}
                         </h3>
-                        <p class="text-xs text-slate-500 dark:text-gray-400">
+                        <p class="text-xs text-slate-500 dark:text-gray-400 truncate">
                             {{ $editingKaryaId ? __('Perbarui informasi portofolio dan berkas karya Anda') : __('Unggah portofolio proyek perangkat lunak atau desain Anda') }}
                         </p>
                     </div>
-                    <button 
-                        type="button" 
-                        wire:click="closeCreateModal" 
-                        class="text-slate-400 hover:text-slate-600 dark:hover:text-gray-300 p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 transition cursor-pointer"
-                    >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            wire:click="toggleTemplatePicker"
+                            @class([
+                                'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer',
+                                'bg-sky-50 dark:bg-sky-500/15 border-sky-400 text-sky-700 dark:text-sky-300' => $showTemplatePicker,
+                                'bg-white dark:bg-gray-800 border-slate-300 dark:border-gray-600 text-slate-700 dark:text-gray-200 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300' => ! $showTemplatePicker,
+                            ])
+                            title="{{ __('Gunakan template pengisian karya siap pakai') }}"
+                        >
+                            <svg class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+                            </svg>
+                            <span>{{ __('Gunakan Template') }}</span>
+                            <svg class="w-3 h-3 text-slate-400 transition-transform {{ $showTemplatePicker ? 'rotate-180' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        <button 
+                            type="button" 
+                            wire:click="closeCreateModal" 
+                            class="text-slate-400 hover:text-slate-600 dark:hover:text-gray-300 p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 transition cursor-pointer"
+                            aria-label="{{ __('Tutup modal') }}"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
+
+                {{-- Panel Pemilih Template Karya --}}
+                @if($showTemplatePicker)
+                    @php
+                        $hasExistingTemplateText = trim($judul . $deskripsi_singkat . $deskripsi) !== '';
+                    @endphp
+                    <div wire:key="karya-template-picker" class="shrink-0 border-b border-slate-200 dark:border-gray-800 bg-slate-50/90 dark:bg-gray-800/60 px-6 py-4 max-h-80 overflow-y-auto space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-bold text-slate-900 dark:text-gray-50">{{ __('Pilih Template Karya Siap Pakai') }}</p>
+                                <p class="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">
+                                    {{ __('Mengisi kerangka judul, kategori, teknologi, dan deskripsi otomatis tanpa menghapus berkas atau anggota tim.') }}
+                                </p>
+                            </div>
+                            <button type="button" wire:click="toggleTemplatePicker" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer shrink-0">
+                                {{ __('Tutup') }}
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            @foreach($karyaTemplates as $tplKey => $tpl)
+                                <button
+                                    type="button"
+                                    wire:key="tpl-{{ $tplKey }}"
+                                    wire:click="applyTemplate('{{ $tplKey }}')"
+                                    @if($hasExistingTemplateText)
+                                        wire:confirm="{{ __('Terapkan template ini? Judul, kategori, teknologi, dan deskripsi yang sudah tertulis akan diganti dengan kerangka template.') }}"
+                                    @endif
+                                    class="p-3 rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:border-sky-400 dark:hover:border-sky-500 hover:bg-sky-50/40 dark:hover:bg-sky-500/10 text-left transition cursor-pointer group flex flex-col justify-between gap-1.5"
+                                >
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-slate-900 dark:text-gray-50 group-hover:text-sky-700 dark:group-hover:text-sky-300 transition">
+                                            {{ __($tpl['label']) }}
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 shrink-0">
+                                            {{ $tpl['badge'] }}
+                                        </span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 dark:text-gray-400 leading-snug">
+                                        {{ __($tpl['subtitle']) }}
+                                    </p>
+                                    <p class="text-[10px] font-medium text-slate-400 dark:text-gray-500 truncate">
+                                        {{ $tpl['teknologi'] }}
+                                    </p>
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 {{-- Modal Body Form --}}
                 <div wire:key="modal-buat-karya-body" class="flex-1 min-h-0 p-6 overflow-y-auto space-y-5">
+                    @if(session()->has('karya_template_message'))
+                        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>{{ session('karya_template_message') }}</span>
+                        </div>
+                    @endif
+
                     @if($editingKaryaId && $editingCatatanAdmin)
                         <div class="p-3.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-xs">
                             <div class="flex items-center gap-1.5 font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider text-[11px] mb-1">

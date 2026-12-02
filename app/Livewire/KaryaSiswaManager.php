@@ -58,6 +58,8 @@ class KaryaSiswaManager extends Component
 
     public ?string $editingCatatanAdmin = null;
 
+    public bool $showTemplatePicker = false;
+
     public string $judul = '';
 
     public string $deskripsi_singkat = '';
@@ -382,11 +384,110 @@ class KaryaSiswaManager extends Component
         $this->resetForm();
     }
 
+    public function toggleTemplatePicker(): void
+    {
+        $this->showTemplatePicker = ! $this->showTemplatePicker;
+    }
+
+    /**
+     * Daftar template kerangka pengisian karya yang ramah siswa.
+     *
+     * @return array<string, array{label: string, badge: string, subtitle: string, judul: string, kategori: string, teknologi: string, deskripsi_singkat: string, deskripsi: string}>
+     */
+    public static function karyaTemplates(): array
+    {
+        return [
+            'portofolio' => [
+                'label' => 'Website Portofolio Pribadi',
+                'badge' => 'Web',
+                'subtitle' => 'Profil diri, daftar proyek pilihan, keahlian, dan kontak untuk PKL/industri.',
+                'judul' => 'Portofolio Web — [Nama Kamu]',
+                'kategori' => 'web',
+                'teknologi' => 'Laravel, Tailwind CSS, Alpine.js',
+                'deskripsi_singkat' => 'Website portofolio pribadi untuk menampilkan profil, pengalaman, keahlian, dan daftar karya terbaik secara responsif.',
+                'deskripsi' => "## Latar Belakang\nPortofolio online memudahkan perekrut, guru pembimbing, dan pihak industri melihat profil serta hasil karya saya di satu tempat.\n\n## Fitur Utama\n- Halaman profil ringkas beserta daftar keahlian\n- Katalog karya lengkap dengan tautan demo dan repositori\n- Bagian kontak dan tautan media sosial aktif\n- Tampilan responsif untuk desktop dan ponsel\n\n## Peran & Proses Pembuatan\nMerancang tata letak antarmuka, menyusun struktur konten portofolio, serta mengoptimalkan kecepatan muat halaman.",
+            ],
+            'web-app' => [
+                'label' => 'Aplikasi Web & Sistem Informasi',
+                'badge' => 'Web App',
+                'subtitle' => 'Sistem manajemen, kasir, antrean, atau portal layanan berbasis web.',
+                'judul' => '[Nama Aplikasi] — Sistem [Fungsi Utama]',
+                'kategori' => 'web',
+                'teknologi' => 'Laravel, Livewire, Tailwind CSS, MySQL',
+                'deskripsi_singkat' => 'Aplikasi web untuk mempermudah [proses utama, misal: pencatatan transaksi dan rekap laporan harian] secara cepat dan terstruktur.',
+                'deskripsi' => "## Latar Belakang Masalah\nSebelumnya proses [jelaskan masalah sebelumnya, misal: pencatatan masih dilakukan manual] sehingga rawan selisih data dan memakan waktu.\n\n## Fitur Utama\n- Autentikasi pengguna dan pembagian hak akses\n- Pengelolaan data [sebutkan data utama] secara real-time\n- Pencarian, filter data, dan ekspor laporan otomatis\n\n## Alur Kerja Singkat\nPengguna masuk ke dashboard, menginput data transaksi/kegiatan, lalu sistem menyimpan ke database dan menyajikan ringkasan laporan.",
+            ],
+            'mobile-app' => [
+                'label' => 'Aplikasi Mobile (Android / Flutter)',
+                'badge' => 'Mobile',
+                'subtitle' => 'Aplikasi smartphone dengan navigasi layar dan integrasi API.',
+                'judul' => '[Nama Aplikasi] — Aplikasi Mobile [Fungsi Utama]',
+                'kategori' => 'mobile',
+                'teknologi' => 'Flutter, Dart, REST API, Firebase',
+                'deskripsi_singkat' => 'Aplikasi mobile Android untuk membantu pengguna [tujuan utama aplikasi] langsung dari smartphone dengan antarmuka ringan.',
+                'deskripsi' => "## Latar Belakang\nPengguna membutuhkan akses cepat dari ponsel untuk [jelaskan kebutuhan pengguna] kapan saja.\n\n## Fitur Utama\n- Halaman beranda interaktif dan navigasi multi-layar\n- Sinkronisasi data real-time melalui API/Firebase\n- Notifikasi pengingat dan mode offline/cache lokal\n\n## Teknologi & Pengembangan\nDibangun menggunakan Flutter/Kotlin dengan state management yang rapi serta uji coba langsung pada perangkat Android.",
+            ],
+            'ui-ux' => [
+                'label' => 'Desain UI/UX & Studi Kasus',
+                'badge' => 'UI/UX',
+                'subtitle' => 'Riset pengguna, wireframe, design system, dan prototype interaktif.',
+                'judul' => 'Redesign UI/UX [Nama Produk / Aplikasi]',
+                'kategori' => 'ui-ux',
+                'teknologi' => 'Figma, Wireframing, Design System, Prototyping',
+                'deskripsi_singkat' => 'Studi kasus perancangan antarmuka dan pengalaman pengguna untuk meningkatkan kenyamanan navigasi pada aplikasi [nama objek].',
+                'deskripsi' => "## Latar Belakang & Masalah UX\nPengguna kerap kesulitan pada alur [sebutkan alur yang diperbaiki] karena hierarki informasi kurang jelas.\n\n## Proses Perancangan\n- Observasi masalah dan pemetaan alur pengguna (user flow)\n- Pembuatan wireframe low-fidelity hingga high-fidelity\n- Penyusunan komponen UI, tipografi, dan palet warna yang konsisten\n\n## Hasil Prototype\nMenghasilkan purwarupa interaktif di Figma yang siap diuji coba dan diimplementasikan ke tahap pengembangan kode.",
+            ],
+            'iot' => [
+                'label' => 'Proyek IoT & Otomasi Hardware',
+                'badge' => 'IoT',
+                'subtitle' => 'Sistem mikrokontroler, sensor, aktuator, dan dashboard monitoring.',
+                'judul' => '[Nama Alat] — Sistem Monitoring & Kontrol IoT',
+                'kategori' => 'iot',
+                'teknologi' => 'ESP32, C++, MQTT, Laravel',
+                'deskripsi_singkat' => 'Purwarupa perangkat IoT berbasis sensor [jenis sensor] yang terhubung ke dashboard web untuk pemantauan otomatis.',
+                'deskripsi' => "## Latar Belakang\nPemantauan kondisi [suhu / kelembaban / keamanan] secara manual kurang efisien ketika lokasi tidak selalu diawasi.\n\n## Komponen & Cara Kerja\n- Mikrokontroler membaca data dari sensor secara berkala\n- Data dikirim ke server/dashboard melalui koneksi Wi-Fi (HTTP/MQTT)\n- Aktuator bekerja otomatis saat melewati ambang batas tertentu\n\n## Fitur Dashboard\nMenampilkan grafik pembacaan sensor terkini, riwayat log perangkat, dan tombol kendali jarak jauh.",
+            ],
+            'game' => [
+                'label' => 'Game & Media Interaktif',
+                'badge' => 'Game',
+                'subtitle' => 'Game 2D/3D, game edukasi, atau simulasi interaktif.',
+                'judul' => '[Judul Game] — Game [Genre / Edukasi]',
+                'kategori' => 'game',
+                'teknologi' => 'Unity, C#, Aseprite',
+                'deskripsi_singkat' => 'Game [2D/3D] bertema [tema game] yang mengajak pemain menyelesaikan tantangan dengan kontrol responsif.',
+                'deskripsi' => "## Konsep Permainan\n[Judul Game] merupakan game bertipe [platformer / puzzle / edukasi] di mana pemain berperan sebagai [karakter utama].\n\n## Mekanik & Fitur Utama\n- Sistem level bertahap dengan tingkat kesulitan meningkat\n- Kontrol karakter responsif dan efek suara latar\n- Sistem skor, nyawa, dan penyimpanan progres pemain\n\n## Proses Pembuatan\nMerancang level, membuat aset visual serta animasi karakter, hingga menulis skrip mekanik permainan dan pengujian playtest.",
+            ],
+        ];
+    }
+
+    public function applyTemplate(string $templateKey): void
+    {
+        $templates = self::karyaTemplates();
+
+        if (! isset($templates[$templateKey])) {
+            return;
+        }
+
+        $tpl = $templates[$templateKey];
+
+        $this->judul = $tpl['judul'];
+        $this->kategori = $tpl['kategori'];
+        $this->kategori_lainnya = '';
+        $this->teknologi = $tpl['teknologi'];
+        $this->deskripsi_singkat = $tpl['deskripsi_singkat'];
+        $this->deskripsi = $tpl['deskripsi'];
+        $this->showTemplatePicker = false;
+
+        $this->resetErrorBag(['judul', 'kategori', 'kategori_lainnya', 'teknologi', 'deskripsi_singkat', 'deskripsi']);
+        session()->flash('karya_template_message', "Template \"{$tpl['label']}\" berhasil diterapkan. Silakan ubah teks bertanda kurung siku [...] sesuai proyekmu.");
+    }
+
     public function resetForm(): void
     {
         $this->reset([
             'editingKaryaId',
             'editingCatatanAdmin',
+            'showTemplatePicker',
             'judul',
             'deskripsi_singkat',
             'deskripsi',
@@ -1279,6 +1380,7 @@ class KaryaSiswaManager extends Component
             'years' => $years,
             'availableTeamStudents' => $availableTeamStudents,
             'teamCreator' => $this->editingKaryaId ? KaryaSiswa::with('user')->find($this->editingKaryaId)?->user : $user,
+            'karyaTemplates' => self::karyaTemplates(),
         ]);
     }
 }
