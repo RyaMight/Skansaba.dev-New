@@ -1873,6 +1873,22 @@ html.dark {
 }
 
 /* =========================================================================
+   Halaman Prestasi: kartu bergaya kortu Beranda + tepi 3D ala kartu profil
+   siswa (border 2px + hard shadow 4px memakai warna primer). Animasi "deck"
+   (kartu menumpuk lalu menyebar) dijalankan playPrestasiDeck() di app.js.
+   ========================================================================= */
+.prestasi-deck-card {
+    --pc-accent: var(--primary-color, #12b4e0);
+    border: 2px solid var(--pc-accent);
+    box-shadow: 4px 4px 0 0 var(--pc-accent);
+}
+
+.dark .prestasi-deck-card {
+    border-color: color-mix(in srgb, var(--pc-accent) 78%, #ffffff);
+    box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--pc-accent) 62%, #000000);
+}
+
+/* =========================================================================
    Kartu profil publik: tombol "Ikuti" mengikuti warna primer tema.
    ========================================================================= */
 .profile-card__follow {

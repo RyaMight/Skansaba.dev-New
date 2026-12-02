@@ -106,3 +106,90 @@ function initStrukturScroll() {
 
 document.addEventListener("DOMContentLoaded", initStrukturScroll);
 document.addEventListener("livewire:navigated", initStrukturScroll);
+
+// ============================================
+// Halaman Prestasi: animasi "deck" saat membuka halaman
+// ============================================
+// Kartu menumpuk di tengah grid (pile) dengan rotasi/scatter deterministik,
+// lalu menyebar satu per satu ke posisi aslinya (FLIP) — mirip presets
+// "deck carousel". Hover kartu tetap zoom + kilau (bukan membalik).
+function initPrestasiDeck() {
+    document
+        .querySelectorAll("[data-prestasi-deck]:not([data-deck-played])")
+        .forEach((root) => {
+            root.setAttribute("data-deck-played", "1");
+            window.playPrestasiDeck(root);
+        });
+}
+
+window.playPrestasiDeck = function (root) {
+    if (!root) return;
+
+    const cards = Array.from(root.querySelectorAll("[data-prestasi-card]"));
+    if (cards.length < 2) return; // satu kartu → tidak perlu pile
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const rootRect = root.getBoundingClientRect();
+    const rects = cards.map((el) => el.getBoundingClientRect());
+    const centerX = rootRect.left + rootRect.width / 2;
+    const centerY = rootRect.top + Math.min(rootRect.height * 0.22, 200);
+
+    // 1) Sinkron: tumpuk semua kartu di tengah (pile) sebelum paint berikutnya.
+    cards.forEach((card, i) => {
+        const r = rects[i];
+        const dx = centerX - (r.left + r.width / 2);
+        const dy = centerY - (r.top + r.height / 2);
+        const tilt = Math.sin(i * 2.399) * 9; // deterministik, terlihat sama tiap load
+        card.style.transition = "none";
+        card.style.willChange = "transform, opacity";
+        card.style.zIndex = String(20 + i);
+        card.style.transform = `translate(${(dx + Math.sin(i * 1.7) * 12).toFixed(1)}px, ${(dy + Math.cos(i * 2.1) * 9).toFixed(1)}px) rotate(${tilt.toFixed(2)}deg) scale(1.05)`;
+    });
+
+    // 2) Setelah masuk viewport: lepas satu per satu (stagger) ke posisi asli.
+    const deal = () => {
+        void root.offsetWidth; // paksa reflow sebelum transisi
+
+        const dur = 760;
+        const step = Math.min(60, 520 / cards.length);
+        cards.forEach((card, i) => {
+            card.style.transition = `transform ${dur}ms cubic-bezier(0.34, 1.28, 0.5, 1), opacity 460ms ease`;
+            card.style.transitionDelay = `${Math.round(i * step)}ms`;
+            card.style.transform = "";
+            card.style.opacity = "1";
+        });
+
+        // Bersihkan inline style agar hover (scale) & tema jalan normal.
+        window.setTimeout(
+            () => {
+                cards.forEach((card) => {
+                    card.style.transition = "";
+                    card.style.transitionDelay = "";
+                    card.style.transform = "";
+                    card.style.opacity = "";
+                    card.style.willChange = "";
+                    card.style.zIndex = "";
+                });
+            },
+            dur + cards.length * step + 200
+        );
+    };
+
+    if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    io.disconnect();
+                    deal();
+                }
+            },
+            { threshold: 0.1, rootMargin: "0px 0px -8% 0px" }
+        );
+        io.observe(root);
+    } else {
+        deal();
+    }
+};
+
+initPrestasiDeck();
+document.addEventListener("livewire:navigated", initPrestasiDeck);
