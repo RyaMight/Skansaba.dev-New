@@ -40,7 +40,7 @@
         <div class="site-container">
             @if($prestasis->count() > 0)
                 <div
-                    class="prestasi-grid columns-1 sm:columns-2 lg:columns-3 gap-5"
+                    class="prestasi-grid prestasi-deck-loading columns-1 sm:columns-2 lg:columns-3 gap-5"
                     data-prestasi-deck
                     wire:key="prestasi-grid-{{ $prestasis->currentPage() }}"
                 >
@@ -115,12 +115,14 @@
                                     <span>{{ $prestasi->tanggal_prestasi->translatedFormat('d M Y') }}</span>
                                 </div>
 
-                                <div class="mt-3 flex items-center justify-end">
-                                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-[11px] font-semibold text-gray-900 transition-colors duration-200 group-hover:bg-slate-200 dark:bg-white/10 dark:text-gray-50 dark:group-hover:bg-white/15">
-                                        {{ __('Lihat Detail') }}
-                                        <svg class="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
-                                        </svg>
+                                <div class="mt-3 flex h-10 items-center justify-end">
+                                    <span class="inline-flex -translate-y-1 opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none">
+                                        <span class="btn-morph btn-morph--primary type-button inline-flex cursor-pointer">
+                                            {{ __('Lihat Detail') }}
+                                            <svg class="btn-morph__icon h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
+                                            </svg>
+                                        </span>
                                     </span>
                                 </div>
                             </div>

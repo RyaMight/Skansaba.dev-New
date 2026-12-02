@@ -1,6 +1,6 @@
 <div class="min-h-screen bg-slate-100 dark:bg-gray-950">
     {{-- Hero Section --}}
-    <section class="bg-slate-100 dark:bg-gray-950 py-12">
+    <section class="bg-slate-100 dark:bg-gray-950 pt-12 pb-6 lg:pb-8">
         <div class="max-w-4xl mx-auto px-6">
             <div class="flex justify-center mb-6">
                 <a href="/prestasi" class="btn-morph btn-morph--primary type-button inline-flex">
@@ -54,18 +54,20 @@
     </section>
 
     {{-- Content --}}
-    <section class="py-14 lg:py-20">
+    <section class="pb-14 lg:pb-20">
         <div class="max-w-4xl mx-auto px-6">
             <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm overflow-hidden">
                 {{-- Featured Image --}}
-                @if($prestasi->gambar)
-                    <img src="{{ asset('storage/' . $prestasi->gambar) }}" alt="{{ $prestasi->judul }}" class="w-full aspect-video object-cover">
-                @else
-                    <div class="w-full aspect-video bg-gradient-to-br" style="background-image: linear-gradient(to bottom right, {{ $globalSettings->primary_color_style }}, {{ $globalSettings->primary_color_style }}dd)"></div>
-                @endif
+                <div class="px-6 pt-6 lg:px-10 lg:pt-10">
+                    @if($prestasi->gambar)
+                        <img src="{{ asset('storage/' . $prestasi->gambar) }}" alt="{{ $prestasi->judul }}" class="mx-auto w-full max-w-2xl aspect-video object-cover rounded-2xl">
+                    @else
+                        <div class="mx-auto w-full max-w-2xl aspect-video rounded-2xl" style="background-image: linear-gradient(to bottom right, {{ $globalSettings->primary_color_style }}, {{ $globalSettings->primary_color_style }}dd)"></div>
+                    @endif
+                </div>
 
                 {{-- Description --}}
-                <div class="p-8">
+                <div class="p-8 lg:px-10">
                     <div class="prose max-w-none">
                         {!! $prestasi->deskripsi_html !!}
                     </div>

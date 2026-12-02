@@ -1883,9 +1883,22 @@ html.dark {
     box-shadow: 4px 4px 0 0 var(--pc-accent);
 }
 
+/* Sudut gelap: pakai aksen penuh supaya tepi 3D tetap jelas di atas gray-950. */
 .dark .prestasi-deck-card {
-    border-color: color-mix(in srgb, var(--pc-accent) 78%, #ffffff);
-    box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--pc-accent) 62%, #000000);
+    border-color: var(--pc-accent);
+    box-shadow: 4px 4px 0 0 var(--pc-accent);
+}
+
+/* Sembunyikan kartu sesaat sebelum animasi "deck" menumpuknya, agar tidak
+   ada kedipan posisi akhir → pile. Diamankan JS (kelas dilepas) + reduced-motion. */
+.prestasi-deck-loading [data-prestasi-card] {
+    visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prestasi-deck-loading [data-prestasi-card] {
+        visibility: visible;
+    }
 }
 
 /* =========================================================================

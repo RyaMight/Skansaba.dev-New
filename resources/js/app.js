@@ -126,69 +126,70 @@ window.playPrestasiDeck = function (root) {
     if (!root) return;
 
     const cards = Array.from(root.querySelectorAll("[data-prestasi-card]"));
-    if (cards.length < 2) return; // satu kartu → tidak perlu pile
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const rootRect = root.getBoundingClientRect();
-    const rects = cards.map((el) => el.getBoundingClientRect());
-    const centerX = rootRect.left + rootRect.width / 2;
-    const centerY = rootRect.top + Math.min(rootRect.height * 0.22, 200);
+    // Tanpa animasi (1 kartu / reduced-motion): langsung tampilkan.
+    if (cards.length < 2 || reduced) {
+        root.classList.remove("prestasi-deck-loading");
+        return;
+    }
 
-    // 1) Sinkron: tumpuk semua kartu di tengah (pile) sebelum paint berikutnya.
-    cards.forEach((card, i) => {
-        const r = rects[i];
-        const dx = centerX - (r.left + r.width / 2);
-        const dy = centerY - (r.top + r.height / 2);
-        const tilt = Math.sin(i * 2.399) * 9; // deterministik, terlihat sama tiap load
-        card.style.transition = "none";
-        card.style.willChange = "transform, opacity";
-        card.style.zIndex = String(20 + i);
-        card.style.transform = `translate(${(dx + Math.sin(i * 1.7) * 12).toFixed(1)}px, ${(dy + Math.cos(i * 2.1) * 9).toFixed(1)}px) rotate(${tilt.toFixed(2)}deg) scale(1.05)`;
-    });
+    // Tunggu satu frame supaya layout & CSS final, baru ukur posisi slot.
+    window.requestAnimationFrame(() => {
+        const rects = cards.map((el) => el.getBoundingClientRect());
+        const rootRect = root.getBoundingClientRect();
+        const centerX = rootRect.left + rootRect.width / 2;
+        const centerY = rootRect.top + Math.min(rootRect.height * 0.16, 140);
+        const half = (cards.length - 1) / 2;
 
-    // 2) Setelah masuk viewport: lepas satu per satu (stagger) ke posisi asli.
-    const deal = () => {
-        void root.offsetWidth; // paksa reflow sebelum transisi
-
-        const dur = 760;
-        const step = Math.min(60, 520 / cards.length);
+        // 1) Tumpuk rapi (fan halus) di tengah-atas, sambil disembunyikan.
         cards.forEach((card, i) => {
-            card.style.transition = `transform ${dur}ms cubic-bezier(0.34, 1.28, 0.5, 1), opacity 460ms ease`;
-            card.style.transitionDelay = `${Math.round(i * step)}ms`;
-            card.style.transform = "";
-            card.style.opacity = "1";
+            const r = rects[i];
+            const dx = centerX - (r.left + r.width / 2);
+            const dy = centerY - (r.top + r.height / 2);
+            const tilt = (i - half) * 1.6; // fan deterministik & rapi
+            card.style.transition = "none";
+            card.style.willChange = "transform, opacity";
+            card.style.zIndex = String(20 + i);
+            card.style.opacity = "0";
+            card.style.transform =
+                `translate(${dx.toFixed(1)}px, ${(dy - 10).toFixed(1)}px) ` +
+                `rotate(${tilt.toFixed(2)}deg) scale(0.9)`;
         });
 
-        // Bersihkan inline style agar hover (scale) & tema jalan normal.
-        window.setTimeout(
-            () => {
-                cards.forEach((card) => {
-                    card.style.transition = "";
-                    card.style.transitionDelay = "";
-                    card.style.transform = "";
-                    card.style.opacity = "";
-                    card.style.willChange = "";
-                    card.style.zIndex = "";
-                });
-            },
-            dur + cards.length * step + 200
-        );
-    };
+        // Tampilkan tumpukan, lalu deal berurutan ke slot aslinya.
+        root.classList.remove("prestasi-deck-loading");
 
-    if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver(
-            (entries) => {
-                if (entries.some((e) => e.isIntersecting)) {
-                    io.disconnect();
-                    deal();
-                }
-            },
-            { threshold: 0.1, rootMargin: "0px 0px -8% 0px" }
-        );
-        io.observe(root);
-    } else {
-        deal();
-    }
+        const deal = () => {
+            void root.offsetWidth; // paksa reflow sebelum transisi
+
+            const dur = 650;
+            const step = Math.min(50, 420 / cards.length);
+            cards.forEach((card, i) => {
+                card.style.transition = `transform ${dur}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 450ms ease`;
+                card.style.transitionDelay = `${Math.round(i * step)}ms`;
+                card.style.transform = "";
+                card.style.opacity = "1";
+            });
+
+            // Bersihkan inline style agar hover (scale) & tema jalan normal.
+            window.setTimeout(
+                () => {
+                    cards.forEach((card) => {
+                        card.style.transition = "";
+                        card.style.transitionDelay = "";
+                        card.style.transform = "";
+                        card.style.opacity = "";
+                        card.style.willChange = "";
+                        card.style.zIndex = "";
+                    });
+                },
+                dur + cards.length * step + 250
+            );
+        };
+
+        window.requestAnimationFrame(deal);
+    });
 };
 
 initPrestasiDeck();
