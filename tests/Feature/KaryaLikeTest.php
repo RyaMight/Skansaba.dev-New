@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\BeritaDetail;
+use App\Livewire\Beranda;
 use App\Livewire\KaryaLikeButton;
 use App\Livewire\KaryaSiswaDetail;
 use App\Livewire\KaryaSiswaPublic;
@@ -68,6 +69,26 @@ test('karya terpopuler diurutkan berdasarkan jumlah like', function () {
 
     Livewire::test(KaryaSiswaPublic::class)
         ->assertSeeInOrder(['Karya Paling Populer', 'Karya Biasa Saja']);
+});
+
+test('karya paling banyak like tampil paling kiri di beranda', function () {
+    $populer = makePublishedKaryaForLike('Karya Paling Populer Beranda');
+    $biasa = makePublishedKaryaForLike('Karya Biasa Beranda');
+
+    KaryaLike::create([
+        'karya_siswa_id' => $populer->id,
+        'user_id' => User::factory()->create()->id,
+    ]);
+    KaryaLike::create([
+        'karya_siswa_id' => $populer->id,
+        'user_id' => User::factory()->create()->id,
+    ]);
+
+    // Karya biasa sengaja dibuat lebih baru agar urutan likes yang menang, bukan tanggal publish.
+    $biasa->update(['published_at' => now()->addDay()]);
+
+    Livewire::test(Beranda::class)
+        ->assertSeeInOrder(['Karya Paling Populer Beranda', 'Karya Biasa Beranda']);
 });
 
 test('like pada halaman detail karya memperbarui jumlah like', function () {

@@ -27,9 +27,12 @@ class Beranda extends Component
 
         $mitras = Mitra::published()->get();
 
-        $karyaSiswa = KaryaSiswa::withCount('members')
+        // Karya paling kiri = paling banyak likes (populer), sama seperti sort default di /karya.
+        $karyaSiswa = KaryaSiswa::withCount(['likes', 'members'])
             ->where('status', 'published')
-            ->latest('published_at')
+            ->orderByDesc('likes_count')
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
             ->take(8)
             ->get();
 
