@@ -20,7 +20,7 @@ class KaryaSiswaSeeder extends Seeder
 
         $admin = User::where('role', 'admin')->first();
 
-        if (!$admin) {
+        if (! $admin) {
             $admin = User::firstOrCreate(
                 ['email' => 'admin@rpl.sch.id'],
                 [
@@ -39,7 +39,7 @@ class KaryaSiswaSeeder extends Seeder
                 'kategori' => 'Web Development',
                 'teknologi' => ['Laravel', 'Tailwind CSS', 'MySQL'],
                 'nama_siswa' => 'Arya Saputra Nugraha',
-                'kelas' => 'XI RPL 1',
+                'kelas' => 'RPL',
                 'tahun' => 2026,
                 'gambar' => null,
                 'url_demo' => null,
@@ -51,7 +51,7 @@ class KaryaSiswaSeeder extends Seeder
                 'kategori' => 'Web Development',
                 'teknologi' => ['Laravel', 'Livewire', 'MySQL'],
                 'nama_siswa' => 'Faiz Ibnu Majid',
-                'kelas' => 'XI RPL 1',
+                'kelas' => 'RPL',
                 'tahun' => 2026,
                 'gambar' => null,
                 'url_demo' => null,
@@ -63,7 +63,7 @@ class KaryaSiswaSeeder extends Seeder
                 'kategori' => 'Mobile Development',
                 'teknologi' => ['Flutter', 'Firebase'],
                 'nama_siswa' => 'Hilal Nabiil Mukhtar Prasetya',
-                'kelas' => 'XI RPL 1',
+                'kelas' => 'RPL',
                 'tahun' => 2026,
                 'gambar' => null,
                 'url_demo' => null,
@@ -75,7 +75,7 @@ class KaryaSiswaSeeder extends Seeder
                 'kategori' => 'Web Development',
                 'teknologi' => ['Laravel', 'Alpine.js', 'PostgreSQL'],
                 'nama_siswa' => 'Syandana Reska Josawa',
-                'kelas' => 'XI RPL 1',
+                'kelas' => 'RPL',
                 'tahun' => 2026,
                 'gambar' => null,
                 'url_demo' => null,
@@ -87,7 +87,7 @@ class KaryaSiswaSeeder extends Seeder
                 'kategori' => 'Web Development',
                 'teknologi' => ['Three.js', 'JavaScript', 'PHP'],
                 'nama_siswa' => 'Rifky Dhafa Putra Triwardhana',
-                'kelas' => 'XI RPL 1',
+                'kelas' => 'RPL',
                 'tahun' => 2026,
                 'gambar' => null,
                 'url_demo' => null,
@@ -99,7 +99,7 @@ class KaryaSiswaSeeder extends Seeder
                 'kategori' => 'Game & Simulasi',
                 'teknologi' => ['Laravel', 'Vue.js', 'MySQL'],
                 'nama_siswa' => 'Fairuz Adam Rizqulah',
-                'kelas' => 'XI RPL 1',
+                'kelas' => 'RPL',
                 'tahun' => 2026,
                 'gambar' => null,
                 'url_demo' => null,
@@ -111,7 +111,7 @@ class KaryaSiswaSeeder extends Seeder
                 'kategori' => 'Mobile Development',
                 'teknologi' => ['React Native', 'Laravel API'],
                 'nama_siswa' => 'Hasan Nur Adhi Wibowo',
-                'kelas' => 'XI RPL 1',
+                'kelas' => 'RPL',
                 'tahun' => 2026,
                 'gambar' => null,
                 'url_demo' => null,
@@ -123,7 +123,7 @@ class KaryaSiswaSeeder extends Seeder
                 'kategori' => 'Web Development',
                 'teknologi' => ['CodeIgniter', 'Bootstrap', 'MySQL'],
                 'nama_siswa' => 'Kalis Lintang Pradipta',
-                'kelas' => 'XI RPL 1',
+                'kelas' => 'RPL',
                 'tahun' => 2026,
                 'gambar' => null,
                 'url_demo' => null,
@@ -132,15 +132,16 @@ class KaryaSiswaSeeder extends Seeder
         ];
 
         foreach ($karya as $data) {
-            if ($data['gambar'] && !\Storage::disk('public')->exists($data['gambar'])) {
+            if ($data['gambar'] && ! \Storage::disk('public')->exists($data['gambar'])) {
                 $this->command->warn("Gambar tidak ditemukan, lewati: {$data['gambar']}");
+
                 continue;
             }
 
             $ownerUser = User::where('role', 'siswa')
                 ->where(function ($q) use ($data) {
                     $q->whereRaw('LOWER(name) = ?', [strtolower($data['nama_siswa'])])
-                      ->orWhere('name', 'like', '%' . $data['nama_siswa'] . '%');
+                        ->orWhere('name', 'like', '%'.$data['nama_siswa'].'%');
                 })
                 ->first() ?? $admin;
 
@@ -160,11 +161,11 @@ class KaryaSiswaSeeder extends Seeder
                 'published_at' => now()->subDays(count($karya)),
             ]);
 
-            if ($ownerUser->isSiswa() && !empty($data['kategori'])) {
+            if ($ownerUser->isSiswa() && ! empty($data['kategori'])) {
                 $ownerUser->giveTag($data['kategori']);
             }
         }
 
-        $this->command->info('✓ Karya Siswa seeded successfully (' . count($karya) . ' dummy records)');
+        $this->command->info('✓ Karya Siswa seeded successfully ('.count($karya).' dummy records)');
     }
 }

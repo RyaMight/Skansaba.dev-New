@@ -76,7 +76,7 @@ class SiswaRplSeeder extends Seeder
             $nisn = $item['nisn'];
             $name = $item['name'];
             $defaultUsername = Str::slug($name);
-            $defaultEmail = $nisn . '@siswa.rpl.sch.id';
+            $defaultEmail = $nisn.'@siswa.rpl.sch.id';
 
             $existing = User::withTrashed()->where('nisn', $nisn)->first();
 
@@ -89,7 +89,7 @@ class SiswaRplSeeder extends Seeder
                     'name' => $name,
                     'role' => 'siswa',
                     'status' => 'active',
-                    'kelas' => $existing->kelas ?: 'XI RPL 1',
+                    'kelas' => 'RPL',
                     'username' => $existing->username ?: $defaultUsername,
                     'email' => $existing->email ?: $defaultEmail,
                 ]);
@@ -98,13 +98,13 @@ class SiswaRplSeeder extends Seeder
                 $username = $defaultUsername;
                 $counter = 1;
                 while (User::withTrashed()->where('username', $username)->exists()) {
-                    $username = $defaultUsername . '-' . $counter++;
+                    $username = $defaultUsername.'-'.$counter++;
                 }
 
                 User::create([
                     'name' => $name,
                     'nisn' => $nisn,
-                    'kelas' => 'XI RPL 1',
+                    'kelas' => 'RPL',
                     'username' => $username,
                     'email' => $defaultEmail,
                     'password' => $defaultPasswordHash,
@@ -116,7 +116,7 @@ class SiswaRplSeeder extends Seeder
         }
 
         if ($this->command) {
-            $this->command->info('✓ Siswa RPL seeded (' . count(self::SISWA_LIST) . ' akun siswa, default password: ' . User::DEFAULT_SISWA_PASSWORD . ')');
+            $this->command->info('✓ Siswa RPL seeded ('.count(self::SISWA_LIST).' akun siswa, default password: '.User::DEFAULT_SISWA_PASSWORD.')');
         }
     }
 }
