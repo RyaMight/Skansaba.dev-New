@@ -15,8 +15,7 @@
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
                     {{ __(ucfirst($prestasi->jenis)) }}
                 </span>
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
-                    <span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
                     {{ __(ucfirst($prestasi->tingkat)) }}
                 </span>
             </div>

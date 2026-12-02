@@ -26,7 +26,7 @@
                             spellcheck="false"
                             wire:model.live.debounce.300ms="search"
                             placeholder="{{ __('Cari judul, siswa, atau penyelenggara...') }}"
-                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:ring-2 focus:border-transparent transition-colors"
+                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-white dark:bg-gray-800 rounded-xl text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:ring-2 transition-colors"
                             style="--tw-ring-color: {{ $globalSettings->primary_color_style }}33"
                         >
                     </div>
@@ -92,8 +92,7 @@
                                     <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
                                         {{ __(ucfirst($prestasi->jenis)) }}
                                     </span>
-                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
                                         {{ __(ucfirst($prestasi->tingkat)) }}
                                     </span>
                                 </div>

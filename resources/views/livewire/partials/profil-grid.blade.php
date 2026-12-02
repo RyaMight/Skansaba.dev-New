@@ -16,7 +16,6 @@
                 wire:click="$set('filterProfil', 'with_karya')"
                 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer {{ $filterProfil === 'with_karya' ? 'bg-sky-600 text-white border-sky-600 shadow-xs dark:bg-sky-600 dark:border-sky-600 dark:text-white' : 'morph-sweep morph-chip bg-white dark:bg-gray-900 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-gray-800' }}"
             >
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span>{{ __('Memiliki Karya') }} ({{ $siswaWithKaryaCount }})</span>
             </button>
         @endif
@@ -107,22 +106,21 @@
 
                 <a
                     href="{{ $siswa->profil_url }}"
-                    style="--card-accent: {{ $globalSettings->primary_color_style }};"
-                    class="card-profile group relative flex h-[300px] w-full max-w-[250px] flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] border-2 border-[color:var(--card-accent)] bg-[#0f172a] px-4 text-center shadow-[4px_4px_0_0_var(--card-accent)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--card-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:bg-[#0b1220] dark:focus-visible:ring-offset-gray-950"
+                    class="card-profile group relative flex h-[300px] w-full max-w-[250px] flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] px-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:focus-visible:ring-offset-gray-950"
                     aria-label="{{ __('Lihat profil') }} {{ $siswa->name }}"
                 >
                     @if($siswa->isModerator())
                         <x-moderator-badge size="xs" class="absolute right-2 top-2 z-20" />
                     @endif
 
-                    {{-- Foto Profil --}}
-                    <div class="card-photo mb-2.5 flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[color:var(--card-accent)] bg-slate-800 text-xl font-bold text-white transition-transform duration-300 ease-out hover:scale-110 hover:-translate-y-1">
+                    {{-- Foto Profil: lingkaran di atas nama, membesar saat foto di-hover (animasi terpisah dari reveal kartu) --}}
+                    <div class="card-photo">
                         @if($siswa->photo_url)
                             <img
                                 src="{{ $siswa->photo_url }}"
                                 alt="{{ $siswa->name }}"
-                                width="80"
-                                height="80"
+                                width="250"
+                                height="250"
                                 class="h-full w-full object-cover"
                                 loading="lazy"
                             >
@@ -132,34 +130,34 @@
                     </div>
 
                     {{-- Nama akun (bukan username) --}}
-                    <h3 class="card-title line-clamp-1 text-[19px] font-normal leading-tight text-[#fefefe]" title="{{ $siswa->name }}">
+                    <h3 class="card-title relative z-[2] line-clamp-1 w-full" title="{{ $siswa->name }}">
                         {{ $siswa->name }}
                     </h3>
 
                     {{-- Kreator proyek (maks 6 baris); fallback: Siswa RPL --}}
-                    <div class="card-projects mt-1 w-full space-y-px">
+                    <div class="card-projects relative z-[2] mt-1 w-full space-y-px">
                         @forelse($projects as $judul)
-                            <p class="line-clamp-1 text-[12px] leading-snug text-[#9aa4b2]" title="{{ $judul }}">{{ $judul }}</p>
+                            <p class="line-clamp-1" title="{{ $judul }}">{{ $judul }}</p>
                         @empty
-                            <p class="text-[12px] leading-snug text-[#9aa4b2]">{{ __('Siswa RPL') }}</p>
+                            <p>{{ __('Siswa RPL') }}</p>
                         @endforelse
                     </div>
 
-                    {{-- Reveal saat hover: Skill (tech stack) + Lihat Profil --}}
-                    <div class="pointer-events-none mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-500 group-hover:mt-3 group-hover:max-h-40 group-hover:opacity-100">
+                    {{-- Reveal saat hover: skill (tech stack) + Lihat Profil --}}
+                    <div class="relative z-[2] mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-40 group-hover:opacity-100">
                         @if(count($skills) > 0)
-                            <div class="flex flex-wrap justify-center gap-1">
+                            <div class="flex flex-wrap justify-center gap-1.5">
                                 @foreach($skills as $skill)
-                                    <span class="rounded border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-medium text-[#cbd5e1]">
+                                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-gray-800 dark:text-gray-300">
                                         {{ $skill }}
                                     </span>
                                 @endforeach
                             </div>
                         @endif
-                        <span class="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-[color:var(--card-accent)]">
+                        <span class="btn-morph btn-morph--primary mt-2 inline-flex items-center gap-1.5 text-xs font-bold">
                             {{ __('Lihat Profil') }}
-                            <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            <svg class="btn-morph__icon h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
                             </svg>
                         </span>
                     </div>
@@ -180,11 +178,10 @@
                             type="button"
                             @click="frame = Math.max(0, frame - 1)"
                             :disabled="frame === 0"
-                            :class="frame === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300'"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-gray-900 text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-gray-800 transition cursor-pointer"
+                            class="btn-morph inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer disabled:pointer-events-none disabled:opacity-40"
                             aria-label="{{ __('Geser ke kiri') }}"
                         >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="btn-morph__icon--back h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                             </svg>
                             <span>{{ __('Sebelumnya') }}</span>
@@ -196,12 +193,11 @@
                             type="button"
                             @click="frame = Math.min(totalFrames - 1, frame + 1)"
                             :disabled="frame === totalFrames - 1"
-                            :class="frame === totalFrames - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300'"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-gray-900 text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-gray-800 transition cursor-pointer"
+                            class="btn-morph inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer disabled:pointer-events-none disabled:opacity-40"
                             aria-label="{{ __('Geser ke kanan') }}"
                         >
                             <span>{{ __('Berikutnya') }}</span>
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="btn-morph__icon h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                             </svg>
                         </button>

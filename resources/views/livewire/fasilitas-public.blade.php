@@ -92,10 +92,12 @@
     {{-- Section Sarana: Z-pattern 3 kolom (Text | Text | Image, bergantian), selebar header --}}
     <section class="pb-16 lg:pb-24">
         <div class="site-container">
-            <h2 class="type-section-title text-gray-900 dark:text-gray-50 mb-5 lg:mb-6">{{ __('Sarana') }}</h2>
+            <h2 class="text-center uppercase tracking-[0.14em] text-xl sm:text-2xl font-semibold text-gray-700 dark:text-gray-200">
+                {{ __('Sarana') }}
+            </h2>
         </div>
 
-        <div class="border-y border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-900">
+        <div class="bg-slate-50 dark:bg-gray-900">
             <div class="site-container">
                 <div class="w-full">
                     @foreach($sarana as $item)

@@ -28,7 +28,7 @@
                             spellcheck="false"
                             wire:model.live.debounce.300ms="search"
                             placeholder="{{ $activeTab === 'profil' ? __('Cari nama siswa, keahlian, atau username...') : __('Cari judul karya, teknologi, atau pembuat...') }}"
-                            class="w-full pl-10 pr-10 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:ring-2 focus:border-transparent transition-colors"
+                            class="w-full pl-10 pr-10 py-2.5 text-sm bg-white dark:bg-gray-800 rounded-xl text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:ring-2 transition-colors"
                             style="--tw-ring-color: {{ $globalSettings->primary_color_style }}33"
                         >
                         @if($search !== '')
@@ -55,14 +55,14 @@
                     <button
                         type="button"
                         wire:click="$set('sort', 'terpopuler')"
-                        class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer {{ $sort === 'terpopuler' ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-white dark:bg-gray-900 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-gray-800 hover:border-sky-300' }}"
+                        class="morph-sweep morph-chip px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer {{ $sort === 'terpopuler' ? 'bg-sky-600 text-white' : 'bg-white dark:bg-gray-800 text-slate-600 dark:text-gray-300' }}"
                     >
                         {{ __('Terpopuler') }}
                     </button>
                     <button
                         type="button"
                         wire:click="$set('sort', 'terbaru')"
-                        class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer {{ $sort === 'terbaru' ? 'bg-sky-600 text-white border-sky-600 shadow-xs' : 'bg-white dark:bg-gray-900 text-slate-600 dark:text-gray-300 border-slate-200 dark:border-gray-800 hover:border-sky-300' }}"
+                        class="morph-sweep morph-chip px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer {{ $sort === 'terbaru' ? 'bg-sky-600 text-white' : 'bg-white dark:bg-gray-800 text-slate-600 dark:text-gray-300' }}"
                     >
                         {{ __('Terbaru') }}
                     </button>
