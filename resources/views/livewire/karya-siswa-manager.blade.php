@@ -1532,30 +1532,60 @@
                                             type="text"
                                             wire:model.live.debounce.250ms="memberSearch"
                                             placeholder="{{ __('Cari nama, kelas, atau @username siswa RPL untuk ditambahkan...') }}"
-                                            class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                            class="w-full pl-9 pr-9 py-2 text-xs border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
                                         >
                                         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                         </svg>
+                                        @if(trim($memberSearch) !== '')
+                                            <button
+                                                type="button"
+                                                wire:click="$set('memberSearch', '')"
+                                                title="{{ __('Bersihkan pencarian') }}"
+                                                class="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-gray-200 rounded transition cursor-pointer"
+                                            >
+                                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                            </button>
+                                        @endif
                                     </div>
 
-                                    @if($availableTeamStudents->isNotEmpty())
-                                        <div class="flex flex-wrap gap-1.5">
+                                    @if(trim($memberSearch) === '' || ltrim(trim($memberSearch), '@') === '')
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400">
+                                            {{ __('Ketik nama, kelas, atau @username untuk mencari anggota tim.') }}
+                                        </p>
+                                    @elseif($availableTeamStudents->isNotEmpty())
+                                        <div class="max-h-60 overflow-y-auto space-y-2 pr-0.5">
                                             @foreach($availableTeamStudents as $candidate)
                                                 <button
                                                     type="button"
                                                     wire:key="candidate-{{ $candidate->id }}"
                                                     wire:click="addTeamMember({{ $candidate->id }})"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white dark:bg-gray-800 text-slate-700 dark:text-gray-200 border border-slate-200 dark:border-gray-700 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300 transition cursor-pointer"
+                                                    class="w-full flex items-center justify-between gap-3 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-sky-400 dark:hover:border-sky-500 hover:bg-sky-50/40 dark:hover:bg-sky-500/10 text-left transition cursor-pointer group"
                                                 >
-                                                    <span>+ {{ $candidate->name }}</span>
-                                                    @if($candidate->kelas)
-                                                        <span class="text-slate-400 dark:text-gray-500">({{ $candidate->kelas }})</span>
-                                                    @endif
+                                                    <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                                                        <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-gray-700 text-slate-700 dark:text-gray-200 group-hover:bg-sky-600 group-hover:text-white text-xs font-bold flex items-center justify-center transition-colors shrink-0">
+                                                            {{ $candidate->initials() }}
+                                                        </div>
+                                                        <div class="min-w-0">
+                                                            <p class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $candidate->name }}</p>
+                                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">
+                                                                {{ '@' . ($candidate->username ?: $candidate->id) }}
+                                                                @if($candidate->kelas) • {{ $candidate->kelas }} @endif
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/80 dark:border-sky-500/30 group-hover:bg-sky-600 group-hover:text-white group-hover:border-sky-600 transition shrink-0">
+                                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                                        </svg>
+                                                        <span>{{ __('Tambah') }}</span>
+                                                    </span>
                                                 </button>
                                             @endforeach
                                         </div>
-                                    @elseif(trim($memberSearch) !== '')
+                                    @else
                                         <p class="text-[11px] text-slate-500 dark:text-gray-400 italic">{{ __('Tidak ada siswa yang cocok dengan pencarian.') }}</p>
                                     @endif
                                 </div>

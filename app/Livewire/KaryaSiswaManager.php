@@ -1073,22 +1073,26 @@ class KaryaSiswaManager extends Component
             ->pluck('tahun');
 
         $availableTeamStudents = collect();
-        if ($this->showCreateModal && $this->tipe_karya === KaryaSiswa::TIPE_TEAM) {
+        $memberTerm = trim($this->memberSearch);
+        $cleanMemberTerm = ltrim($memberTerm, '@');
+        if ($this->showCreateModal && $this->tipe_karya === KaryaSiswa::TIPE_TEAM && $cleanMemberTerm !== '') {
             $creatorId = $this->resolveCreatorId();
             $selectedIds = collect($this->team_members)->pluck('user_id')->push($creatorId)->unique()->values()->all();
-            $memberTerm = trim($this->memberSearch);
+            $isUsernameSearch = str_starts_with($memberTerm, '@');
+            $like = '%'.$cleanMemberTerm.'%';
 
             $availableTeamStudents = User::query()
                 ->where('role', 'siswa')
                 ->where('status', 'active')
                 ->whereNotIn('id', $selectedIds)
-                ->when($memberTerm !== '', function ($q) use ($memberTerm): void {
-                    $like = '%'.$memberTerm.'%';
-                    $q->where(function ($sub) use ($like): void {
+                ->where(function ($sub) use ($like, $isUsernameSearch): void {
+                    if ($isUsernameSearch) {
+                        $sub->where('username', 'like', $like);
+                    } else {
                         $sub->where('name', 'like', $like)
                             ->orWhere('username', 'like', $like)
                             ->orWhere('kelas', 'like', $like);
-                    });
+                    }
                 })
                 ->orderBy('name')
                 ->take(8)

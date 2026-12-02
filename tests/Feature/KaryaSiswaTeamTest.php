@@ -359,3 +359,45 @@ test('moderator who is a team member cannot see or moderate own team karya', fun
 
     expect($reviewTeam->fresh()->status)->toBe('published');
 });
+
+test('team member search displays matching student cards only when searching including @username', function () {
+    $lead = User::factory()->create([
+        'role' => 'siswa',
+        'status' => 'active',
+        'name' => 'Ahmad Faiz',
+        'kelas' => 'XII RPL 2',
+    ]);
+
+    $candidate = User::factory()->create([
+        'role' => 'siswa',
+        'status' => 'active',
+        'name' => 'Alief Saktiawan Prananda',
+        'username' => 'alief-saktiawan-prananda',
+        'kelas' => 'XI RPL 1',
+    ]);
+
+    User::factory()->create([
+        'role' => 'siswa',
+        'status' => 'active',
+        'name' => 'Arya Saputra Nugraha',
+        'username' => 'arya-saputra',
+        'kelas' => 'XI RPL 1',
+    ]);
+
+    Livewire::actingAs($lead)
+        ->test(KaryaSiswaManager::class)
+        ->call('openCreateModal')
+        ->set('tipe_karya', KaryaSiswa::TIPE_TEAM)
+        ->assertSee('Ketik nama, kelas, atau @username untuk mencari anggota tim.')
+        ->assertDontSee('Arya Saputra Nugraha')
+        ->assertDontSee('Alief Saktiawan Prananda')
+        ->set('memberSearch', '@alief-saktiawan')
+        ->assertSee('Alief Saktiawan Prananda')
+        ->assertSee('@alief-saktiawan-prananda')
+        ->assertSee('XI RPL 1')
+        ->assertSee('Tambah')
+        ->assertDontSee('Arya Saputra Nugraha')
+        ->call('addTeamMember', $candidate->id)
+        ->assertSet('memberSearch', '')
+        ->assertCount('team_members', 1);
+});
