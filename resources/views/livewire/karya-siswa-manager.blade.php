@@ -1164,15 +1164,23 @@
                     </div>
                     <div>
                         <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50">{{ __('Konfirmasi Hapus Karya') }}</h3>
-                        <p class="text-xs text-slate-500 dark:text-gray-400">{{ __('Tindakan ini akan menghapus data karya siswa') }}</p>
+                        <p class="text-xs text-slate-500 dark:text-gray-400">
+                            {{ auth()->user()->role === 'siswa' ? __('Karya yang sudah dihapus tidak dapat dikembalikan') : __('Tindakan ini akan menghapus data karya siswa') }}
+                        </p>
                     </div>
                 </div>
 
                 <p class="text-xs text-slate-600 dark:text-gray-300 mb-4 leading-relaxed">
-                    {!! __('Apakah Anda yakin ingin menghapus karya :judul milik siswa :siswa?', [
-                        'judul' => '<strong class="text-slate-900 dark:text-gray-100">"' . e($karyaToDelete?->judul) . '"</strong>',
-                        'siswa' => '<strong class="text-slate-900 dark:text-gray-100">' . e($karyaToDelete?->nama_siswa) . '</strong>'
-                    ]) !!}
+                    @if(auth()->user()->role === 'siswa')
+                        {!! __('Apakah kamu yakin ingin menghapus karya :judul? Karya beserta gambar dan berkasnya akan dihapus permanen.', [
+                            'judul' => '<strong class="text-slate-900 dark:text-gray-100">"' . e($karyaToDelete?->judul) . '"</strong>',
+                        ]) !!}
+                    @else
+                        {!! __('Apakah Anda yakin ingin menghapus karya :judul milik siswa :siswa?', [
+                            'judul' => '<strong class="text-slate-900 dark:text-gray-100">"' . e($karyaToDelete?->judul) . '"</strong>',
+                            'siswa' => '<strong class="text-slate-900 dark:text-gray-100">' . e($karyaToDelete?->nama_siswa) . '</strong>'
+                        ]) !!}
+                    @endif
                 </p>
 
                 <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-gray-800">
