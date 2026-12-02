@@ -47,8 +47,8 @@
                         ],
                     },
                     {
-                        duration: 320,
-                        easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+                        duration: 420,
+                        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
                         pseudoElement: "::view-transition-new(root)",
                     }
                 );
@@ -60,9 +60,10 @@
             return;
         }
 
-        // Fallback: crossfade lembut (Firefox/Safari)
+        // Fallback: crossfade lembut (Firefox/Safari) — durasi mengikuti
+        // transisi CSS .theme-transition (450ms) + jeda kecil.
         html.classList.add("theme-transition");
         applyCallback();
-        setTimeout(() => html.classList.remove("theme-transition"), 250);
+        setTimeout(() => html.classList.remove("theme-transition"), 500);
     };
 })();

@@ -263,14 +263,21 @@ body {
    agar bisa dikendalikan tombol toggle + tersimpan di localStorage. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Transisi tema halus (fallback jika View Transitions API tidak didukung) */
+/* Transisi tema halus — kelas .theme-transition dipasang sementara oleh
+   theme-melt.js saat toggle; mencakup SEMUA elemen (+ pseudo), supaya kartu,
+   section, teks, ikon SVG ikut berubah mulus sekaligus, bukan cuma
+   html/body/header/nav/main/footer (yang dulu terasa "patah-patah"). */
 html.theme-transition,
-html.theme-transition body,
-html.theme-transition header,
-html.theme-transition nav,
-html.theme-transition main,
-html.theme-transition footer {
-    transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease !important;
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+    transition:
+        background-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+        fill 450ms cubic-bezier(0.22, 1, 0.36, 1),
+        stroke 450ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* View Transitions API: reveal lingkaran dari tombol toggle */
