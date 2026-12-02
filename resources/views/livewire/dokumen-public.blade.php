@@ -38,49 +38,50 @@
             @if($dokumens->count() > 0)
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
                     @foreach($dokumens as $dokumen)
-                        <div class="card-live group flex flex-col bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200/80 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-700 transition-colors">
-                            {{-- Document Icon/Header --}}
-                            <div class="relative aspect-video flex items-center justify-center overflow-hidden" style="background-color: {{ $globalSettings->primary_color_style }}">
-                                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/20"></div>
-                                <svg class="relative w-16 h-16 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        <div class="card doc-card">
+                            <div class="relative aspect-[16/9] overflow-hidden rounded-lg bg-slate-100 dark:bg-[#0f1626]">
+                                {{-- Cover default: pola titik + ikon dokumen + nama file, sama seperti karya siswa. --}}
+                                <svg class="absolute inset-0 h-full w-full text-slate-300 dark:text-gray-700/60" aria-hidden="true">
+                                    <defs>
+                                        <pattern id="dokumen-dots-{{ $dokumen->id }}" width="18" height="18" patternUnits="userSpaceOnUse">
+                                            <circle cx="1" cy="1" r="1" fill="currentColor"/>
+                                        </pattern>
+                                    </defs>
+                                    <rect width="100%" height="100%" fill="url(#dokumen-dots-{{ $dokumen->id }})"/>
                                 </svg>
-
-                                {{-- Badge Jenis --}}
-                                <span class="absolute left-3 top-3 inline-flex items-center rounded-md bg-slate-900/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm dark:bg-black/60">
-                                    {{ $dokumen->jenis }}
-                                </span>
-                            </div>
-
-                            {{-- Document Info --}}
-                            <div class="flex flex-1 flex-col p-5">
-                                <h3 class="type-card-title text-gray-900 dark:text-gray-50 mb-2 line-clamp-2">
-                                    {{ $dokumen->judul }}
-                                </h3>
-
-                                <div class="type-meta space-y-1.5 text-gray-500 dark:text-gray-400">
-                                    <div class="flex items-center gap-2">
-                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                <div class="relative flex h-full flex-col items-center justify-center gap-2.5 px-4 text-center">
+                                    <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/70 text-sky-600 dark:bg-white/5 dark:text-sky-400">
+                                        <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                                         </svg>
-                                        <span>{{ $dokumen->tahun_berlaku }}</span>
-                                    </div>
-
-                                    <div class="flex items-center gap-2">
-                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                        </svg>
-                                        <span>{{ $dokumen->formatted_file_size }}</span>
-                                    </div>
+                                    </span>
+                                    <span class="max-w-full truncate font-mono text-[11px] text-slate-400 dark:text-gray-500">
+                                        {{ \Illuminate\Support\Str::slug($dokumen->judul) }}.{{ strtolower($dokumen->file_extension ?: 'pdf') }}
+                                    </span>
                                 </div>
-
-                                {{-- Download Button --}}
+                            </div>
+                            <div class="title">
+                                <span>{{ $dokumen->judul }}</span>
+                            </div>
+                            <div class="size">
+                                <span>{{ __('Tahun') }} {{ $dokumen->tahun_berlaku }}</span>
+                                <ul class="list-size">
+                                    <li class="item-list"><span class="item-list-button">{{ $dokumen->file_extension ?: 'FILE' }}</span></li>
+                                    <li class="item-list"><span class="item-list-button">{{ $dokumen->formatted_file_size }}</span></li>
+                                    <li class="item-list"><span class="item-list-button">{{ __(ucfirst($dokumen->jenis)) }}</span></li>
+                                </ul>
+                            </div>
+                            <div class="action">
                                 @if($dokumen->file_url)
-                                    <a href="{{ $dokumen->file_url }}" download class="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white rounded-lg transition hover:opacity-90" style="background-color: {{ $globalSettings->primary_color_style }}">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                                        </svg>
-                                        {{ __('Unduh Dokumen') }}
+                                    <a href="{{ $dokumen->file_url }}" download class="button" aria-label="{{ __('Download') }} {{ $dokumen->judul }}">
+                                        <span class="button__text">{{ __('Download') }}</span>
+                                        <span class="button__icon">
+                                            <svg class="svg" viewBox="0 0 35 35" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                                <path d="M17.5,22.131a1.249,1.249,0,0,1-1.25-1.25V2.187a1.25,1.25,0,0,1,2.5,0V20.881A1.25,1.25,0,0,1,17.5,22.131Z"/>
+                                                <path d="M17.5,22.693a3.189,3.189,0,0,1-2.262-.936L8.487,15.006a1.249,1.249,0,0,1,1.767-1.767l6.751,6.751a.7.7,0,0,0,.99,0l6.751-6.751a1.25,1.25,0,0,1,1.768,1.767l-6.752,6.751A3.191,3.191,0,0,1,17.5,22.693Z"/>
+                                                <path d="M31.436,34.063H3.564A3.318,3.318,0,0,1,.25,30.749V22.011a1.25,1.25,0,0,1,2.5,0v8.738a.815.815,0,0,0,.814.814H31.436a.815.815,0,0,0,.814-.814V22.011a1.25,1.25,0,1,1,2.5,0v8.738A3.318,3.318,0,0,1,31.436,34.063Z"/>
+                                            </svg>
+                                        </span>
                                     </a>
                                 @endif
                             </div>
