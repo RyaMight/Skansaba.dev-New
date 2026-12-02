@@ -266,85 +266,26 @@
                     @error('bio') <span class="text-rose-500 text-[11px]">{{ $message }}</span> @enderror
                 </div>
 
-                {{-- Keahlian (Skills) Field with Live Badge Preview (Maks 5) --}}
-                <div x-data="{
-                    maxTags: {{ \App\Models\User::MAX_TECH_STACK }},
-                    get tags() {
-                        const val = $wire.keahlian || '';
-                        return [...new Set(val.split(',').map(t => t.trim()).filter(t => t.length > 0))];
-                    },
-                    addTag(tag) {
-                        let current = ($wire.keahlian || '').split(',').map(s => s.trim()).filter(Boolean);
-                        if (current.length >= this.maxTags) return;
-                        if (!current.some(t => t.toLowerCase() === tag.toLowerCase())) {
-                            current.push(tag);
-                            $wire.keahlian = current.join(', ');
-                        }
-                    }
-                }">
-                    <div class="flex items-center justify-between mb-1">
-                        <div class="flex items-center gap-1.5">
-                            <label class="block text-xs font-semibold text-gray-700 dark:text-gray-200">{{ __('Keahlian / Tech Stack') }}</label>
-                            <x-info-popover
-                                title="Panduan Menulis Tech Stack (Maks. 5)"
-                                example="Laravel, Tailwind CSS, Vue.js, Figma, Git"
-                                tips="Tuliskan maksimal 5 bahasa pemrograman, framework, atau tools teknis yang kamu kuasai. Jangan isi nama role/prospek karir (seperti Web Development atau UI/UX Design) karena role tersebut diberikan khusus oleh Admin."
-                            >
-                                Setiap teknologi yang dipisahkan koma (,) akan tampil sebagai badge biru di profilmu (maksimal 5 item). Role terverifikasi seperti <strong>Web Development</strong> hanya diberikan oleh Admin setelah karya disetujui.
-                            </x-info-popover>
+                {{-- Tech Stack dikelola Admin/Guru --}}
+                <div class="p-3.5 bg-sky-50/60 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/20 rounded-xl">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-semibold text-sky-800 dark:text-sky-300">{{ __('Keahlian / Tech Stack') }}</span>
+                        <span class="text-[10px] text-sky-700/70 dark:text-sky-300/70">{{ __('Dikelola Admin/Guru') }}</span>
+                    </div>
+                    @if(count($user->keahlian_list) > 0)
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach($user->keahlian_list as $skill)
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-white dark:bg-gray-900 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30">
+                                    <svg class="w-3 h-3 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    <span>{{ $skill }}</span>
+                                </span>
+                            @endforeach
                         </div>
-                        <span class="text-[10px] text-gray-400">{{ __('Maks. 5 item, pisahkan koma (,)') }}</span>
-                    </div>
-                    <input
-                        type="text"
-                        wire:model.live.debounce.250ms="keahlian"
-                        maxlength="255"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
-                        placeholder="Contoh: Laravel, Tailwind CSS, Vue.js, Figma, Git"
-                    >
-                    @error('keahlian') <span class="text-rose-500 text-[11px] block mt-1">{{ $message }}</span> @enderror
-
-                    {{-- Quick Presets --}}
-                    <div class="mt-2 flex flex-wrap items-center gap-1">
-                        <span class="text-[10px] text-gray-400">{{ __('Pilihan cepat:') }}</span>
-                        @foreach(['PHP', 'Laravel', 'Tailwind CSS', 'JavaScript', 'Vue.js', 'MySQL', 'Flutter', 'Figma', 'Python'] as $preset)
-                            <button 
-                                type="button" 
-                                @click="addTag('{{ $preset }}')"
-                                :disabled="tags.length >= maxTags || tags.some(t => t.toLowerCase() === @js(strtolower($preset)))"
-                                class="px-2 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-gray-800 hover:bg-sky-50 dark:hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-400 text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-gray-700 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                            >
-                                + {{ $preset }}
-                            </button>
-                        @endforeach
-                    </div>
-
-                    {{-- Live Tags Preview --}}
-                    <div class="mt-2.5 p-3 bg-gray-50/80 dark:bg-gray-800/60 rounded-xl border border-gray-200/70 dark:border-gray-700">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ __('Preview Badge di Profil Publik:') }}</span>
-                            <span
-                                class="text-[10px] font-semibold"
-                                :class="tags.length > maxTags ? 'text-rose-500' : 'text-gray-400'"
-                                x-text="tags.length + ' / ' + maxTags + ' ' + @js(__('keahlian'))"
-                            ></span>
-                        </div>
-                        <template x-if="tags.length > 0">
-                            <div class="flex flex-wrap gap-1.5">
-                                <template x-for="(tag, idx) in tags" :key="idx">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-500/20">
-                                        <svg class="w-3 h-3 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
-                                        <span x-text="tag"></span>
-                                    </span>
-                                </template>
-                            </div>
-                        </template>
-                        <template x-if="tags.length === 0">
-                            <p class="text-xs text-gray-400 italic">{{ __('Ketik keahlian di atas (pisahkan koma) untuk melihat lencana preview di sini.') }}</p>
-                        </template>
-                    </div>
+                    @else
+                        <p class="text-xs text-sky-700/80 dark:text-sky-300/80 italic">{{ __('Belum ada tech stack. Hubungi Admin, Guru, atau Moderator untuk menambahkannya.') }}</p>
+                    @endif
                 </div>
 
                 {{-- Username Kustom Field --}}
@@ -433,7 +374,7 @@
                         >
                             README adalah lembar portofolio utama tempat kamu bebas menceritakan riwayat belajar, pengalaman proyek, dan keterampilan diri dengan format Markdown (seperti profil GitHub developer).
                             <br><br>
-                            Kamu juga bisa memasukkan gambar SVG, tabel tech stack, tautan media sosial, hingga kartu statistik profil.
+                            Kamu juga bisa memasukkan tabel tech stack, tautan media sosial, hingga kartu statistik profil.
                         </x-info-popover>
                     </div>
                     <span class="text-[10px] font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-200 dark:border-sky-500/20 shrink-0">
@@ -476,164 +417,6 @@
                     </svg>
                     <span>{{ $user->profil_readme ? __('Edit & Perbarui README') : __('Tulis README dengan Template') }}</span>
                 </button>
-            </div>
-        </div>
-    </div>
-
-    {{-- Aset SVG README Section --}}
-    <div class="bg-white dark:bg-gray-900 rounded-2xl p-6 shadow-xs border border-gray-100 dark:border-gray-800">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800 mb-5 gap-2">
-            <div class="flex items-center gap-1.5">
-                <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50">{{ __('Aset Gambar SVG README') }}</h3>
-                <x-info-popover
-                    title="Panduan Aset SVG & Cara Memakainya"
-                    example='<img src="URL-SVG-KAMU" alt="Badge Tech" />'
-                    tips="Gunakan gambar SVG untuk kartu profil ASCII, contribution graph, atau logo teknologi. File SVG tajam dan ukurannya sangat hemat kuota."
-                >
-                    SVG (Scalable Vector Graphics) adalah format gambar vektor yang tidak akan pecah saat diperbesar.
-                    <br><br>
-                    <strong>Cara Pakai:</strong>
-                    <ol class="list-decimal list-inside space-y-1 mt-1 text-[10px]">
-                        <li>Tarik file .svg ke area upload di sebelah kiri.</li>
-                        <li>Klik tombol <strong>Salin</strong> pada daftar aset yang muncul.</li>
-                        <li>Buka editor README profil kamu, lalu tempel (Paste) snippet tersebut.</li>
-                    </ol>
-                </x-info-popover>
-            </div>
-            <span class="text-[10px] font-bold text-violet-700 dark:text-violet-400 bg-violet-50 dark:bg-violet-500/10 px-2.5 py-1 rounded-full border border-violet-200/70 dark:border-violet-500/20 shrink-0">
-                {{ __('Maksimal :max File · 1 MB per file', ['max' => \App\Services\SvgService::MAX_FILES_PER_USER]) }}
-            </span>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {{-- Dropzone Upload Interaktif --}}
-            <div
-                x-data="{ isDropping: false }"
-                class="space-y-3"
-            >
-                <label class="block text-xs font-semibold text-gray-700 dark:text-gray-200">{{ __('Tarik & Lepas File SVG ke Sini') }}</label>
-
-                <div
-                    @dragover.prevent="isDropping = true"
-                    @dragleave.prevent="isDropping = false"
-                    @drop.prevent="
-                        isDropping = false;
-                        const files = $event.dataTransfer.files;
-                        if (files.length > 0) {
-                            const file = files[0];
-                            if (file.name.toLowerCase().endsWith('.svg') || file.type.includes('svg')) {
-                                $wire.upload('fileSvg', file);
-                            } else {
-                                alert('Hanya file berekstensi .svg yang didukung.');
-                            }
-                        }
-                    "
-                    @click="$refs.svgInput.click()"
-                    :class="isDropping ? 'border-sky-500 bg-sky-50/80 dark:bg-sky-500/10 ring-2 ring-sky-400/30' : 'border-gray-200 dark:border-gray-700 hover:border-sky-400 bg-slate-50/60 dark:bg-gray-800/50 hover:bg-sky-50/20 dark:hover:bg-sky-500/5'"
-                    class="border-2 border-dashed rounded-2xl p-6 text-center transition cursor-pointer flex flex-col items-center justify-center min-h-[170px]"
-                >
-                    <input
-                        type="file"
-                        x-ref="svgInput"
-                        accept=".svg,image/svg+xml"
-                        wire:model="fileSvg"
-                        class="hidden"
-                    >
-
-                    <div class="w-12 h-12 rounded-full bg-white dark:bg-gray-800 shadow-xs border border-gray-100 dark:border-gray-700 flex items-center justify-center text-sky-600 dark:text-sky-400 mb-2">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
-                        </svg>
-                    </div>
-
-                    <p class="text-xs font-semibold text-gray-800 dark:text-gray-200">
-                        <span class="text-sky-600 dark:text-sky-400 underline underline-offset-2">{{ __('Klik untuk memilih file') }}</span> {{ __('atau seret file SVG ke sini') }}
-                    </p>
-                    <p class="text-[11px] text-gray-400 mt-1">
-                        {{ __('Hanya file format .svg (Maksimal 1 MB)') }}
-                    </p>
-                </div>
-
-                {{-- Status Uploading & Tombol Konfirmasi --}}
-                <div wire:loading wire:target="fileSvg" class="flex items-center gap-2 p-2.5 bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/20 rounded-lg text-sky-700 dark:text-sky-400 text-xs">
-                    <span class="inline-block animate-spin w-3.5 h-3.5 border-2 border-sky-600 border-t-transparent rounded-full"></span>
-                    <span>{{ __('Memproses & memvalidasi file SVG...') }}</span>
-                </div>
-
-                @if($fileSvg)
-                    <div class="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-xl flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                            <span class="text-xs font-semibold text-emerald-900 dark:text-emerald-300 truncate">{{ $fileSvg->getClientOriginalName() }}</span>
-                        </div>
-                        <button
-                            type="button"
-                            wire:click="uploadSvg"
-                            wire:loading.attr="disabled"
-                            class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition cursor-pointer shrink-0"
-                        >
-                            <span wire:loading wire:target="uploadSvg">{{ __('Mengunggah...') }}</span>
-                            <span wire:loading.remove wire:target="uploadSvg">{{ __('Simpan SVG') }}</span>
-                        </button>
-                    </div>
-                @endif
-                @error('fileSvg') <span class="text-rose-500 text-[11px] block">{{ $message }}</span> @enderror
-            </div>
-
-            {{-- Daftar Aset Siswa --}}
-            <div>
-                <div class="flex items-center justify-between mb-2">
-                    <p class="text-xs font-semibold text-gray-700 dark:text-gray-200">{{ __('Daftar Aset SVG Saya') }} ({{ $asetSvgList->count() }}/{{ \App\Services\SvgService::MAX_FILES_PER_USER }})</p>
-                    <span class="text-[10px] text-gray-400">{{ __('Klik "Salin" untuk ambil kodenya') }}</span>
-                </div>
-
-                @if($asetSvgList->isEmpty())
-                    <div class="flex flex-col items-center justify-center text-center py-10 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-xl bg-slate-50/50 dark:bg-gray-800/40">
-                        <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-400 flex items-center justify-center mb-2">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                            </svg>
-                        </div>
-                        <p class="text-xs font-semibold text-gray-600 dark:text-gray-300">{{ __('Belum ada aset SVG yang diunggah') }}</p>
-                        <p class="text-[11px] text-gray-400 mt-0.5">{{ __('Tarik file SVG ke kotak sebelah kiri untuk menambahkan aset pertamamu.') }}</p>
-                    </div>
-                @else
-                    <ul class="space-y-2 max-h-64 overflow-y-auto pr-1">
-                        @foreach($asetSvgList as $aset)
-                            <li class="flex items-center gap-3 border border-gray-100 dark:border-gray-800 rounded-xl p-2.5 bg-white dark:bg-gray-900 hover:bg-gray-50/70 dark:hover:bg-gray-800 transition">
-                                <div class="w-12 h-12 shrink-0 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden p-1 shadow-2xs">
-                                    <img src="{{ $aset->url }}" alt="{{ $aset->nama_file }}" class="max-w-full max-h-full object-contain">
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="text-xs font-semibold text-gray-800 dark:text-gray-100 truncate" title="{{ $aset->nama_file }}">{{ $aset->nama_file }}</p>
-                                    <p class="text-[10px] text-gray-400 mt-0.5">{{ $aset->size_human }}</p>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button
-                                        type="button"
-                                        x-data
-                                        @click="
-                                            navigator.clipboard.writeText($el.dataset.snippet);
-                                            $el.textContent = @js(__('Tersalin!'));
-                                            setTimeout(() => $el.textContent = @js(__('Salin')), 2000);
-                                        "
-                                        data-snippet="{{ $aset->snippet }}"
-                                        class="px-3 py-1.5 text-xs font-bold bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/20 text-sky-700 dark:text-sky-400 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/20 transition cursor-pointer"
-                                        title="{{ __('Salin snippet HTML untuk README') }}"
-                                    >{{ __('Salin') }}</button>
-                                    <button
-                                        type="button"
-                                        wire:click="deleteSvg({{ $aset->id }})"
-                                        wire:confirm="{{ __('Hapus aset ini? Snippet di README yang memakainya akan rusak.') }}"
-                                        wire:loading.attr="disabled"
-                                        class="px-2.5 py-1.5 text-xs font-bold border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer"
-                                        title="{{ __('Hapus aset') }}"
-                                    >{{ __('Hapus') }}</button>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
             </div>
         </div>
     </div>
@@ -704,38 +487,6 @@
                     />
                     @error('profil_readme') <span class="text-rose-500 text-[11px]">{{ $message }}</span> @enderror
 
-                    {{-- Sisipkan Aset SVG ke README --}}
-                    @if($asetSvgList->isNotEmpty())
-                        <div class="border border-gray-100 dark:border-gray-800 rounded-xl p-3 bg-gray-50/60 dark:bg-gray-800/60">
-                            <p class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">{{ __('Sisipkan Aset SVG Kamu ke Kursor Editor') }}</p>
-                            <div class="flex flex-wrap gap-2">
-                                @foreach($asetSvgList as $aset)
-                                    <button
-                                        type="button"
-                                        x-data
-                                        @click="
-                                            const snippet = {{ Js::from($aset->snippet) }};
-                                            const modal = $el.closest('.max-w-3xl');
-                                            const ta = modal ? modal.querySelector('textarea') : null;
-                                            if (ta) {
-                                                const nl = String.fromCharCode(10);
-                                                const pos = ta.selectionStart ?? ta.value.length;
-                                                ta.setRangeText(nl + snippet + nl, pos, pos, 'end');
-                                                ta.dispatchEvent(new Event('input', { bubbles: true }));
-                                                ta.focus();
-                                            }
-                                        "
-                                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-sky-50 dark:hover:bg-sky-500/10 hover:border-sky-200 transition cursor-pointer"
-                                        title="{{ __('Klik untuk menyisipkan ke README') }}"
-                                    >
-                                        <img src="{{ $aset->url }}" alt="" class="w-4 h-4 object-contain">
-                                        <span class="text-[11px] font-medium text-gray-700 dark:text-gray-200 max-w-[140px] truncate">{{ $aset->nama_file }}</span>
-                                    </button>
-                                @endforeach
-                            </div>
-                            <p class="text-[10px] text-gray-400 mt-2">{{ __('Klik tombol di atas untuk menyisipkan kode gambar ke dalam posisi kursor.') }}</p>
-                        </div>
-                    @endif
                 </div>
 
                 <div class="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-100 dark:border-gray-800">

@@ -33,6 +33,24 @@ class SiswaProfilPublikUiTest extends TestCase
             });
     }
 
+    public function test_upload_svg_dihapus_dan_tech_stack_dikelola_admin_guru(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'siswa',
+            'keahlian' => 'Laravel, Tailwind CSS',
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(ProfilPublikEdit::class)
+            ->assertDontSee('Aset Gambar SVG')
+            ->assertDontSee('Tarik & Lepas File SVG')
+            ->assertDontSee('Simpan SVG')
+            ->assertSee('Dikelola Admin/Guru')
+            ->assertSee('Laravel')
+            ->assertSee('Tailwind CSS');
+    }
+
     public function test_kalkulasi_kelengkapan_profil_bekerja_dengan_benar(): void
     {
         $user = User::factory()->create([
@@ -50,16 +68,15 @@ class SiswaProfilPublikUiTest extends TestCase
         $completion = $test->get('profileCompletion');
         $this->assertEquals(0, $completion['percentage']);
 
-        // Lengkapi bio dan keahlian
+        // Lengkapi bio
         $user->update([
             'bio' => 'Saya siswa RPL yang antusias.',
-            'keahlian' => 'Laravel, Tailwind CSS',
         ]);
         $user->refresh();
 
         $test = Livewire::test(ProfilPublikEdit::class);
         $completion = $test->get('profileCompletion');
-        $this->assertEquals(40, $completion['percentage']); // 2 dari 5 item
+        $this->assertEquals(25, $completion['percentage']); // 1 dari 4 item
         $test->assertSee('Tingkat Kelengkapan Profil');
 
         // Lengkapi semua sisa bagian hingga 100%

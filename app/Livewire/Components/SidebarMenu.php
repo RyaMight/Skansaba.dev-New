@@ -149,7 +149,7 @@ class SidebarMenu extends Component
                 'label' => 'Akun Siswa RPL',
                 'route' => 'siswa-rpl.index',
                 'icon' => 'academic-cap',
-                'access' => ['admin', 'guru'],
+                'access' => ['admin', 'guru', 'moderator'],
             ],
             [
                 'key' => 'karya_verifikasi',

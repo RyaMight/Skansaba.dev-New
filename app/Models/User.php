@@ -252,7 +252,7 @@ class User extends Authenticatable
                 }
 
                 if (static::isForbiddenRoleTag($item)) {
-                    $fail("Tag \"{$item}\" adalah role/prospek karir terverifikasi yang hanya dapat diberikan oleh Admin melalui verifikasi karya.");
+                    $fail("Tag \"{$item}\" adalah role/prospek karir terverifikasi yang hanya dapat diberikan melalui fitur verifikasi karya.");
 
                     return;
                 }
@@ -261,7 +261,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Tech Stack siswa sebagai array (diisi siswa, maks 5).
+     * Tech Stack siswa sebagai array (dikelola Admin/Guru/Moderator, maks 5).
      */
     public function getKeahlianListAttribute(): array
     {
@@ -503,6 +503,23 @@ class User extends Authenticatable
     public function canVerifyKarya(): bool
     {
         return $this->isAdmin() || $this->isGuru() || $this->isModerator();
+    }
+
+    /**
+     * Boleh memberi / mengubah Tech Stack siswa (admin, guru, atau moderator).
+     */
+    public function canManageTechStack(): bool
+    {
+        return $this->isAdmin() || $this->isGuru() || $this->isModerator();
+    }
+
+    /**
+     * Boleh mengelola akun siswa (tambah akun, status, tag role verified).
+     * Moderator hanya boleh mengelola Tech Stack.
+     */
+    public function canManageStudentAccounts(): bool
+    {
+        return $this->isAdmin() || $this->isGuru();
     }
 
     /**

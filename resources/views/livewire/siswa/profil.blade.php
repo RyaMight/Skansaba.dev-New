@@ -118,9 +118,7 @@
                             <span>{{ $skill }}</span>
                         </span>
                     @empty
-                        <button type="button" wire:click="openEditModal" class="inline-flex items-center gap-1 text-xs text-sky-600 dark:text-sky-400 hover:text-sky-700 italic hover:underline cursor-pointer">
-                            + {{ __('Tambah Keahlian / Tech Stack') }}
-                        </button>
+                        <span class="text-xs text-gray-400 dark:text-gray-500 italic">{{ __('Belum ada tech stack — dikelola Admin/Guru.') }}</span>
                     @endforelse
                 </div>
             </div>
@@ -331,7 +329,7 @@
                         <div>
                             <div class="flex items-center justify-between mb-1">
                                 <span class="text-[10px] font-semibold text-gray-400 dark:text-gray-400 uppercase tracking-wider block">{{ __('Keahlian & Tech Stack') }}</span>
-                                <button type="button" wire:click="openEditModal" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline cursor-pointer">Edit</button>
+                                <span class="text-[10px] text-gray-400 dark:text-gray-500">{{ __('Dikelola Admin/Guru') }}</span>
                             </div>
                             <div class="flex flex-wrap gap-1.5">
                                 @forelse($user->keahlian_list as $skill)
@@ -342,7 +340,7 @@
                                         <span>{{ $skill }}</span>
                                     </span>
                                 @empty
-                                    <span class="text-[11px] text-gray-400 italic">{{ __('Belum diisi — tambahkan maksimal 5 tech stack melalui edit profil') }}</span>
+                                    <span class="text-[11px] text-gray-400 italic">{{ __('Belum ada tech stack — hubungi Admin/Guru.') }}</span>
                                 @endforelse
                             </div>
                         </div>
@@ -637,71 +635,6 @@
                         <label class="block font-medium text-gray-700 dark:text-gray-200 mb-1">{{ __('Bio') }}</label>
                         <textarea wire:model="bio" rows="3" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none" placeholder="{{ __('Tuliskan bio atau minat Anda...') }}"></textarea>
                         @error('bio') <span class="text-rose-500 text-[11px]">{{ $message }}</span> @enderror
-                    </div>
-
-                    {{-- Keahlian / Tech Stack (Maks. 5) --}}
-                    <div x-data="{
-                        maxTags: {{ \App\Models\User::MAX_TECH_STACK }},
-                        get tags() {
-                            const val = $wire.keahlian || '';
-                            return [...new Set(val.split(',').map(s => s.trim()).filter(Boolean))];
-                        },
-                        addTag(tag) {
-                            let current = ($wire.keahlian || '').split(',').map(s => s.trim()).filter(Boolean);
-                            if (current.length >= this.maxTags) return;
-                            if (!current.some(t => t.toLowerCase() === tag.toLowerCase())) {
-                                current.push(tag);
-                                $wire.keahlian = current.join(', ');
-                            }
-                        }
-                    }">
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block font-medium text-gray-700 dark:text-gray-200">{{ __('Keahlian / Tech Stack') }}</label>
-                            <span
-                                class="text-[10px] font-semibold"
-                                :class="tags.length > maxTags ? 'text-rose-500' : 'text-gray-400'"
-                                x-text="tags.length + ' / ' + maxTags + ' ' + @js(__('keahlian'))"
-                            ></span>
-                        </div>
-                        <input 
-                            type="text" 
-                            wire:model.live.debounce.250ms="keahlian" 
-                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none" 
-                            placeholder="Contoh: Laravel, Tailwind CSS, Vue.js, MySQL, Figma"
-                        >
-                        <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">{{ __('Maksimal 5 teknologi/tools yang dikuasai (pisahkan koma). Role/prospek karir diberikan oleh Admin melalui verifikasi karya.') }}</p>
-                        @error('keahlian') <span class="text-rose-500 text-[11px] block mt-1">{{ $message }}</span> @enderror
-
-                        {{-- Quick Presets --}}
-                        <div class="mt-2 flex flex-wrap items-center gap-1">
-                            <span class="text-[10px] text-gray-400">{{ __('Pilihan cepat:') }}</span>
-                            @foreach(['PHP', 'Laravel', 'Tailwind CSS', 'JavaScript', 'Vue.js', 'MySQL', 'Flutter', 'Figma', 'Python'] as $preset)
-                                <button 
-                                    type="button" 
-                                    @click="addTag('{{ $preset }}')"
-                                    :disabled="tags.length >= maxTags || tags.some(t => t.toLowerCase() === @js(strtolower($preset)))"
-                                    class="px-2 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-gray-800 hover:bg-sky-50 dark:hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-400 text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-gray-700 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                                >
-                                    + {{ $preset }}
-                                </button>
-                            @endforeach
-                        </div>
-
-                        {{-- Live Badges Preview --}}
-                        <div class="mt-2.5 p-2.5 bg-slate-50 dark:bg-gray-800/60 border border-slate-100 dark:border-gray-700 rounded-lg">
-                            <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">{{ __('Preview Lencana:') }}</span>
-                            <div class="flex flex-wrap gap-1.5" x-show="tags.length > 0">
-                                <template x-for="(tag, idx) in tags" :key="idx">
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-500/20 rounded text-xs font-bold">
-                                        <svg class="w-3 h-3 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                        </svg>
-                                        <span x-text="tag"></span>
-                                    </span>
-                                </template>
-                            </div>
-                            <p x-show="tags.length === 0" class="text-xs text-gray-400 italic">{{ __('Ketik keahlian di atas untuk melihat lencana preview di sini.') }}</p>
-                        </div>
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100 dark:border-gray-800">
