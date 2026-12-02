@@ -750,9 +750,9 @@
                             href="{{ route('prestasi.detail', $prestasi->id) }}"
                             data-tilt
                             aria-label="Lihat detail prestasi {{ $prestasi->judul }}"
-                            class="shine-sweep tilt-card group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.10)] transition-[border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-gray-200 hover:shadow-[0_20px_44px_rgba(15,23,42,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-950 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700 dark:focus-visible:outline-white"
+                            class="shine-sweep tilt-card group flex h-full w-full flex-col overflow-hidden rounded-3xl bg-white p-3 shadow-[0_8px_24px_rgba(15,23,42,0.10)] transition-shadow duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_20px_44px_rgba(15,23,42,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-950 dark:bg-gray-900 dark:focus-visible:outline-white"
                             >
-                            <div class="relative aspect-video overflow-hidden bg-slate-100 dark:bg-gray-800">
+                            <div class="relative aspect-video overflow-hidden rounded-2xl bg-slate-100 dark:bg-gray-800">
                                 @if ($prestasi->gambar_url)
                                     <img
                                         src="{{ $prestasi->gambar_url }}"
@@ -779,7 +779,7 @@
                                 @endif
                             </div>
 
-                            <div class="flex flex-1 flex-col p-5 lg:p-6">
+                            <div class="flex flex-1 flex-col px-2 pb-1 pt-4 lg:px-3 lg:pb-2 lg:pt-5">
                                 <h3 class="type-card-title-sm line-clamp-2 text-gray-900 transition-colors duration-200 group-hover:text-gray-600 dark:text-gray-50 dark:group-hover:text-gray-300">
                                     {{ $prestasi->judul }}
                                 </h3>
@@ -790,10 +790,10 @@
                                     </p>
                                 @endif
 
-                                <div class="mt-auto flex items-center justify-end gap-3 pt-5">
-                                    <span class="type-link-xs inline-flex shrink-0 items-center gap-1.5 text-gray-950 dark:text-gray-50">
+                                <div class="mt-auto flex items-center justify-end pt-5">
+                                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-[11px] font-semibold text-gray-900 transition-colors duration-200 group-hover:bg-slate-200 dark:bg-white/10 dark:text-gray-50 dark:group-hover:bg-white/15">
                                         {{ __('Lihat Detail') }}
-                                        <svg class="h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <svg class="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
                                         </svg>
                                     </span>
