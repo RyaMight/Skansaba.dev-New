@@ -1,17 +1,64 @@
 <div class="min-h-screen bg-slate-100 dark:bg-gray-950">
     {{-- Header --}}
     <section class="bg-slate-100 dark:bg-gray-950 pt-6 pb-2 lg:pt-8 lg:pb-3">
-        <div class="site-container">
-            
+        <div class="site-container space-y-4">
+            @php
+                $viewer = auth()->user();
+                $isVerifierViewer = $viewer && $viewer->canVerifyKarya() && ! $karya->hasContributor($viewer->id);
+                $backHref = '/karya';
+                $backLabel = __('Kembali ke Karya Siswa');
+
+                if ($karya->status !== 'published') {
+                    if ($isVerifierViewer) {
+                        $backHref = $viewer->isModerator() ? route('moderator.verifikasi') : route('karya-siswa.verifikasi');
+                        $backLabel = __('Kembali ke Verifikasi Karya');
+                    } elseif ($viewer && $karya->hasContributor($viewer->id)) {
+                        $backHref = route('karya-siswa.index');
+                        $backLabel = __('Kembali ke Karya Saya');
+                    }
+                }
+            @endphp
+
             {{-- Back Button --}}
             <div class="flex justify-center">
-                <a href="/karya" class="btn-morph btn-morph--primary type-button inline-flex">
+                <a href="{{ $backHref }}" class="btn-morph btn-morph--primary type-button inline-flex">
                     <svg class="btn-morph__icon btn-morph__icon--back w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
-                    {{ __('Kembali ke Karya Siswa') }}
+                    {{ $backLabel }}
                 </a>
             </div>
+
+            {{-- Private Preview Notice Banner --}}
+            @if($karya->status !== 'published')
+                <div class="rounded-xl border px-4 py-3 flex items-start gap-3 {{ $karya->status === 'review' ? 'bg-amber-50/90 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200' : 'bg-sky-50/90 dark:bg-sky-500/10 border-sky-200 dark:border-sky-500/30 text-sky-900 dark:text-sky-200' }}">
+                    <svg class="w-5 h-5 shrink-0 mt-0.5 {{ $karya->status === 'review' ? 'text-amber-600 dark:text-amber-400' : 'text-sky-600 dark:text-sky-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    <div class="text-xs leading-relaxed">
+                        <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                            <span class="font-bold uppercase tracking-wider text-[11px]">
+                                @if($karya->status === 'review')
+                                    {{ __('Mode Preview • Dalam Verifikasi') }}
+                                @else
+                                    {{ __('Mode Preview • Draft Privat') }}
+                                @endif
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $karya->status === 'review' ? 'bg-amber-200/80 dark:bg-amber-500/30 text-amber-950 dark:text-amber-100' : 'bg-sky-200/80 dark:bg-sky-500/30 text-sky-950 dark:text-sky-100' }}">
+                                {{ __('Belum Terpublikasi') }}
+                            </span>
+                        </div>
+                        <p class="opacity-90">
+                            @if($karya->status === 'review')
+                                {{ __('Ini adalah pratinjau tampilan asli ketika karya dipublikasikan. Halaman ini bersifat privat dan hanya dapat diakses oleh pembuat') }}{{ $karya->isTeam() ? __(' beserta anggota tim') : '' }} {{ __('serta peninjau verifikasi.') }}
+                            @else
+                                {{ __('Ini adalah pratinjau tampilan asli ketika karya dipublikasikan nanti. Halaman ini bersifat privat dan hanya dapat dilihat oleh kamu') }}{{ $karya->isTeam() ? __(' dan anggota tim') : '' }}{{ __(', tidak dapat dibuka oleh orang lain.') }}
+                            @endif
+                        </p>
+                    </div>
+                </div>
+            @endif
         </div>
     </section>
 

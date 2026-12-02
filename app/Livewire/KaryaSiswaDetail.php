@@ -14,20 +14,22 @@ class KaryaSiswaDetail extends Component
     public function mount($id)
     {
         $query = KaryaSiswa::with(['user', 'members']);
-
-        // Pemilik karya, anggota tim, & admin/guru dapat melihat preview karya meskipun masih draft/review
         $user = auth()->user();
-        $canViewUnpublished = $user && in_array($user->role, ['admin', 'guru'], true);
 
-        if (! $canViewUnpublished) {
-            $query->where(function ($q) use ($user) {
-                $q->where('status', 'published');
-                if ($user) {
-                    $q->orWhere('user_id', $user->id)
-                        ->orWhereHas('members', fn ($m) => $m->where('users.id', $user->id));
+        $query->where(function ($q) use ($user): void {
+            $q->where('status', 'published');
+
+            if ($user) {
+                // Pembuat utama dan anggota tim selalu dapat mempratinjau karya miliknya
+                $q->orWhere('user_id', $user->id)
+                    ->orWhereHas('members', fn ($m) => $m->where('users.id', $user->id));
+
+                // Verifikator (admin, guru, dan moderator siswa) dapat melihat preview karya yang sedang diajukan
+                if ($user->canVerifyKarya()) {
+                    $q->orWhere('status', 'review');
                 }
-            });
-        }
+            }
+        });
 
         $this->karya = $query->findOrFail($id);
 
