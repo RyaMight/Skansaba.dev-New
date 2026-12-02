@@ -113,7 +113,7 @@
                         <x-moderator-badge size="xs" class="absolute right-2 top-2 z-20" />
                     @endif
 
-                    {{-- Foto Profil: mini di sudut, membesar saat foto di-hover (animasi terpisah dari reveal kartu) --}}
+                    {{-- Foto Profil: lingkaran di atas nama, membesar saat foto di-hover (animasi terpisah dari reveal kartu) --}}
                     <div class="card-photo">
                         @if($siswa->photo_url)
                             <img
