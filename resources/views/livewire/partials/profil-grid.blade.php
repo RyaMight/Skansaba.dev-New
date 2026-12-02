@@ -106,21 +106,21 @@
 
                 <a
                     href="{{ $siswa->profil_url }}"
-                    class="card-profile group relative flex h-[300px] w-full max-w-[250px] flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] border border-slate-200/90 bg-white px-4 text-center transition-colors duration-200 hover:border-sky-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-sky-500/50 dark:focus-visible:ring-offset-gray-950"
+                    class="card-profile group relative flex h-[300px] w-full max-w-[250px] flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] px-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:focus-visible:ring-offset-gray-950"
                     aria-label="{{ __('Lihat profil') }} {{ $siswa->name }}"
                 >
                     @if($siswa->isModerator())
                         <x-moderator-badge size="xs" class="absolute right-2 top-2 z-20" />
                     @endif
 
-                    {{-- Foto Profil --}}
-                    <div class="card-photo mb-2.5 flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-xl font-semibold text-slate-600 ring-1 ring-slate-200/80 transition-transform duration-300 ease-out hover:scale-105 dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-700">
+                    {{-- Foto Profil: mini di sudut, membesar saat foto di-hover (animasi terpisah dari reveal kartu) --}}
+                    <div class="card-photo">
                         @if($siswa->photo_url)
                             <img
                                 src="{{ $siswa->photo_url }}"
                                 alt="{{ $siswa->name }}"
-                                width="80"
-                                height="80"
+                                width="250"
+                                height="250"
                                 class="h-full w-full object-cover"
                                 loading="lazy"
                             >
@@ -130,21 +130,21 @@
                     </div>
 
                     {{-- Nama akun (bukan username) --}}
-                    <h3 class="card-title line-clamp-1 text-base font-semibold tracking-tight text-slate-900 dark:text-gray-50" title="{{ $siswa->name }}">
+                    <h3 class="card-title relative z-[2] line-clamp-1 w-full" title="{{ $siswa->name }}">
                         {{ $siswa->name }}
                     </h3>
 
                     {{-- Kreator proyek (maks 6 baris); fallback: Siswa RPL --}}
-                    <div class="card-projects mt-1 w-full space-y-px">
+                    <div class="card-projects relative z-[2] mt-1 w-full space-y-px">
                         @forelse($projects as $judul)
-                            <p class="line-clamp-1 text-xs leading-snug text-slate-500 dark:text-gray-400" title="{{ $judul }}">{{ $judul }}</p>
+                            <p class="line-clamp-1" title="{{ $judul }}">{{ $judul }}</p>
                         @empty
-                            <p class="text-xs leading-snug text-slate-500 dark:text-gray-400">{{ __('Siswa RPL') }}</p>
+                            <p>{{ __('Siswa RPL') }}</p>
                         @endforelse
                     </div>
 
                     {{-- Reveal saat hover: skill (tech stack) + Lihat Profil --}}
-                    <div class="mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-40 group-hover:opacity-100">
+                    <div class="relative z-[2] mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-40 group-hover:opacity-100">
                         @if(count($skills) > 0)
                             <div class="flex flex-wrap justify-center gap-1.5">
                                 @foreach($skills as $skill)

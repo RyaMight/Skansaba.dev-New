@@ -18,8 +18,9 @@ Sistem ini menggunakan **Codebase Memory Bank** di direktori `memory-bank/` untu
 - Patuhi aturan role middleware (`admin`, `guru`, `siswa`) dan audit log.
 
 ### Gaya UI — DILARANG (ai-slop)
-- **Jangan** pakai glow / neon, border tebal/terang (mis. `border-2 border-[warna-neon]`), hard/offset shadow tebal (`shadow-[4px_4px_0_0_...]`), atau panel semi-transparan (`bg-white/5`, `border-white/15`, `bg-white/80`, dsb).
+- **Jangan** pakai glow / neon, border tebal/terang (mis. `border-2 border-[warna-neon]`), hard/offset shadow tebal (`shadow-[4px_4px_0_0_...]`), atau panel semi-transparan (`bg-white/5`, `border-white/15`, `bg-white/80`, dsb) **kecuali** operator secara eksplisit meminta desain referensi yang memang memakai gaya itu (mis. kartu profil siswa yang mengikuti referensi `.card` neobrutalis).
 - **Jangan** bikin ulang gaya tombol/kartu sendiri. Selalu tiru komponen yang sudah ada di repo.
+- Kartu Profil Siswa (`partials/profil-grid.blade.php`) sengaja memakai referensi neobrutalis `.card`: `border 2px` + `hard shadow 4px` + sudut 5px, dengan warna adaptif tema. Ini pengecualian yang diminta operator — jangan "dirapikan" jadi kartu situs biasa.
 
 ### Gaya UI — WAJIB (pakai yang sudah ada)
 - Kartu mengikuti pola `resources/views/livewire/partials/karya-grid.blade.php`: `rounded-2xl border border-slate-200/90 bg-white ... hover:border-sky-500/60 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-sky-500/50`. Tanpa shadow tebal.

@@ -1668,3 +1668,76 @@ html.dark {
         transition: none;
     }
 }
+
+/* =========================================================================
+   Kartu Profil Siswa — mengikuti referensi neobrutalis `.card`
+   (border 2px + hard shadow 4px, sudut 5px). Warna adaptif tema:
+   light = kartu putih dengan tinta gelap, dark = kartu gelap dengan tinta terang.
+   ========================================================================= */
+.card-profile {
+    --card-ink: #0f172a;
+    --card-bg: #ffffff;
+    --card-sub: #64748b;
+    border: 2px solid var(--card-ink);
+    box-shadow: 4px 4px 0 0 var(--card-ink);
+    background-color: var(--card-bg);
+}
+
+.dark .card-profile {
+    --card-ink: #fefefe;
+    --card-bg: #111111;
+    --card-sub: #9aa4b2;
+}
+
+.card-profile .card-title {
+    color: var(--card-ink);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.card-profile .card-projects p {
+    color: var(--card-sub);
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+
+/* Foto: mini di sudut kanan-bawah, membesar saat foto di-hover.
+   Animasi foto terpisah dari reveal kartu (pola referensi `.card-photo`). */
+.card-profile .card-photo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 250px;
+    height: 250px;
+    margin-left: -125px;
+    margin-top: -125px;
+    overflow: hidden;
+    border-radius: 50%;
+    background-color: #e2e8f0;
+    color: #334155;
+    font-size: 5rem;
+    font-weight: 600;
+    transform: scale(0.3) translate(240px, 250px);
+    transform-origin: center;
+    transition: transform 0.3s ease;
+}
+
+.dark .card-profile .card-photo {
+    background-color: #1f2937;
+    color: #e5e7eb;
+}
+
+.card-profile .card-photo:hover {
+    transform: scale(0.42) translate(150px, 160px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-profile .card-photo {
+        transition: none;
+    }
+}
