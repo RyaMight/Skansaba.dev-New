@@ -6,7 +6,9 @@ use App\Models\KaryaLog;
 use App\Models\KaryaSiswa;
 use App\Services\ImageService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -20,49 +22,73 @@ class KaryaSiswaManager extends Component
     use WithFileUploads, WithPagination;
 
     public string $search = '';
+
     public string $activeMenu = ''; // draft, review, published, keterangan
+
     public string $filterStatus = '';
+
     public string $filterKategori = '';
+
     public string $filterTahun = '';
+
     public string $sortField = 'created_at';
+
     public string $sortDirection = 'desc';
 
     // Detail Modal State
     public bool $showDetailModal = false;
+
     public ?KaryaSiswa $detailKarya = null;
 
     // Delete Modal State
     public ?int $confirmingDeleteId = null;
 
+    // Submit Verification Confirmation Modal State
+    public ?int $confirmingSubmitId = null;
+
     // Create/Edit Modal State & Form Fields
     public bool $showCreateModal = false;
+
     public ?int $editingKaryaId = null;
+
     public string $judul = '';
+
     public string $deskripsi_singkat = '';
+
     public string $deskripsi = '';
+
     public string $kategori = 'web';
+
     public string $kategori_lainnya = '';
+
     public string $teknologi = '';
+
     public string $url_demo = '';
+
     public string $url_repo = '';
-    public string $url_karya = '';
 
     // Upload Video Demo (opsional)
     public $video_file = null;
+
     public ?string $existing_video = null;
 
     // 1. Upload Cover / Thumbnail
     public $cover_image = null;
+
     public ?string $existing_cover = null;
 
     // 2. Upload Screenshots Aplikasi (Maksimal 7)
     public array $screenshots = [];
+
     public $new_screenshots = [];
+
     public array $existing_screenshots = [];
 
     // 3. Upload Bukti Karya / Orisinalitas (Buktikan karya milik siswa)
     public array $bukti_files = [];
+
     public $new_bukti_files = [];
+
     public array $existing_bukti = [];
 
     // Temporary storage for files to delete upon saving
@@ -155,11 +181,13 @@ class KaryaSiswaManager extends Component
 
         if (Auth::user()->role === 'siswa' && $karya->user_id !== Auth::id()) {
             session()->flash('error', 'Anda tidak memiliki hak akses untuk mengedit karya ini.');
+
             return;
         }
 
         if (Auth::user()->role === 'siswa' && $karya->status === 'review') {
             session()->flash('error', 'Karya yang sedang dalam peninjauan tidak dapat diedit karena sudah diajukan.');
+
             return;
         }
 
@@ -181,7 +209,6 @@ class KaryaSiswaManager extends Component
         $this->teknologi = is_array($karya->teknologi) ? implode(', ', $karya->teknologi) : '';
         $this->url_demo = $karya->url_demo ?? '';
         $this->url_repo = $karya->url_repo ?? '';
-        $this->url_karya = $karya->url_karya ?? '';
         $this->existing_video = $karya->video_path;
 
         $this->existing_cover = $karya->gambar;
@@ -221,7 +248,6 @@ class KaryaSiswaManager extends Component
             'existing_bukti',
             'url_demo',
             'url_repo',
-            'url_karya',
             'video_file',
             'existing_video',
             'filesToDelete',
@@ -300,12 +326,12 @@ class KaryaSiswaManager extends Component
 
     public function getPreviewUrl($file): ?string
     {
-        if (!$file) {
+        if (! $file) {
             return null;
         }
 
         if (is_string($file)) {
-            return \Illuminate\Support\Facades\Storage::url($file);
+            return Storage::url($file);
         }
 
         if (is_object($file) && method_exists($file, 'temporaryUrl')) {
@@ -315,10 +341,12 @@ class KaryaSiswaManager extends Component
                     $host = request()->header('host');
                     $parsed = parse_url($url);
                     if (isset($parsed['path'])) {
-                        $query = isset($parsed['query']) ? '?' . $parsed['query'] : '';
-                        return request()->getScheme() . '://' . $host . $parsed['path'] . $query;
+                        $query = isset($parsed['query']) ? '?'.$parsed['query'] : '';
+
+                        return request()->getScheme().'://'.$host.$parsed['path'].$query;
                     }
                 }
+
                 return $url;
             } catch (\Throwable $e) {
                 return null;
@@ -336,6 +364,7 @@ class KaryaSiswaManager extends Component
         if (is_string($file)) {
             return basename($file);
         }
+
         return 'Berkas Bukti';
     }
 
@@ -343,8 +372,10 @@ class KaryaSiswaManager extends Component
     {
         if (is_object($file) && method_exists($file, 'getSize')) {
             $bytes = $file->getSize();
-            return number_format($bytes / 1024, 0) . ' KB';
+
+            return number_format($bytes / 1024, 0).' KB';
         }
+
         return '';
     }
 
@@ -405,19 +436,56 @@ class KaryaSiswaManager extends Component
     }
 
     /**
-     * Langsung kirim / ajukan karya yang berstatus draft untuk diverifikasi
+     * Buka modal konfirmasi sebelum mengajukan draft karya untuk verifikasi
      */
-    public function submitDraft(int $id): void
+    public function confirmSubmitDraft(int $id): void
     {
         $karya = KaryaSiswa::findOrFail($id);
 
         if (Auth::user()->role === 'siswa' && $karya->user_id !== Auth::id()) {
             session()->flash('error', 'Anda tidak memiliki hak akses untuk mengajukan karya ini.');
+
             return;
         }
 
         if ($karya->status !== 'draft') {
             session()->flash('error', 'Hanya karya berstatus draft yang dapat diajukan untuk verifikasi.');
+
+            return;
+        }
+
+        $this->confirmingSubmitId = $id;
+    }
+
+    public function cancelSubmitDraft(): void
+    {
+        $this->confirmingSubmitId = null;
+    }
+
+    /**
+     * Langsung kirim / ajukan karya yang berstatus draft untuk diverifikasi
+     */
+    public function submitDraft(?int $id = null): void
+    {
+        $targetId = $id ?? $this->confirmingSubmitId;
+
+        if (! $targetId) {
+            return;
+        }
+
+        $karya = KaryaSiswa::findOrFail($targetId);
+
+        if (Auth::user()->role === 'siswa' && $karya->user_id !== Auth::id()) {
+            session()->flash('error', 'Anda tidak memiliki hak akses untuk mengajukan karya ini.');
+            $this->confirmingSubmitId = null;
+
+            return;
+        }
+
+        if ($karya->status !== 'draft') {
+            session()->flash('error', 'Hanya karya berstatus draft yang dapat diajukan untuk verifikasi.');
+            $this->confirmingSubmitId = null;
+
             return;
         }
 
@@ -441,59 +509,98 @@ class KaryaSiswaManager extends Component
             $this->detailKarya = $karya->fresh(['user']);
         }
 
+        $this->confirmingSubmitId = null;
         session()->flash('message', "Karya \"{$karya->judul}\" berhasil diajukan untuk verifikasi guru/admin.");
         $this->dispatch('karya-updated');
     }
 
-    public function save(string $targetStatus = 'review'): void
+    public function save(string $targetStatus = 'draft'): void
     {
         $isSiswa = Auth::user()->role === 'siswa';
-
-        // Validasi batas maksimal 7 screenshot aplikasi
-        $totalScreenshots = count($this->existing_screenshots) + count($this->screenshots);
-        if ($totalScreenshots > 7) {
-            $this->addError('screenshots', 'Maksimal 7 tangkapan layar (screenshot) aplikasi yang diizinkan.');
-            return;
-        }
 
         $this->validate([
             'judul' => 'required|string|max:255',
             'kategori' => 'required|string|max:50',
             'kategori_lainnya' => 'required_if:kategori,lainnya|nullable|string|max:100',
+            'teknologi' => [
+                'required',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $items = array_values(array_filter(array_map('trim', explode(',', (string) $value))));
+                    if (empty($items)) {
+                        $fail('Teknologi / tech stack wajib diisi.');
+                    }
+                },
+            ],
+            'deskripsi_singkat' => 'required|string|max:255',
             'deskripsi' => 'required|string|min:15',
-            'deskripsi_singkat' => 'nullable|string|max:255',
-            'cover_image' => 'nullable|image|max:3072|mimes:jpg,jpeg,png,webp',
-            'screenshots' => 'array|max:7',
+            'cover_image' => [
+                Rule::requiredIf(fn (): bool => empty($this->existing_cover)),
+                'nullable',
+                'image',
+                'max:3072',
+                'mimes:jpg,jpeg,png,webp',
+            ],
+            'screenshots' => [
+                'array',
+                'max:7',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $totalScreenshots = count($this->existing_screenshots) + count($this->screenshots);
+                    if ($totalScreenshots < 1) {
+                        $fail('Minimal 1 tangkapan layar (screenshot) aplikasi wajib diunggah.');
+                    } elseif ($totalScreenshots > 7) {
+                        $fail('Maksimal 7 tangkapan layar (screenshot) aplikasi yang diizinkan.');
+                    }
+                },
+            ],
             'screenshots.*' => 'nullable|image|max:3072|mimes:jpg,jpeg,png,webp',
-            'bukti_files' => 'array|max:5',
+            'bukti_files' => [
+                'array',
+                'max:5',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $totalBukti = count($this->existing_bukti) + count($this->bukti_files);
+                    if ($totalBukti < 1) {
+                        $fail('Minimal 1 berkas bukti kepemilikan karya wajib diunggah.');
+                    } elseif ($totalBukti > 5) {
+                        $fail('Maksimal 5 berkas bukti karya yang diizinkan.');
+                    }
+                },
+            ],
             'bukti_files.*' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,webp,pdf,zip',
             'url_demo' => 'nullable|url|max:255',
             'url_repo' => 'nullable|url|max:255',
-            'url_karya' => 'nullable|url|max:255',
             'video_file' => 'nullable|file|max:20480|mimes:mp4,webm,ogg,mov',
         ], [
             'judul.required' => 'Judul karya wajib diisi.',
             'kategori.required' => 'Pilih kategori karya.',
             'kategori_lainnya.required_if' => 'Tuliskan kategori karya Anda.',
+            'teknologi.required' => 'Teknologi / tech stack wajib diisi.',
+            'teknologi.max' => 'Teknologi / tech stack maksimal 255 karakter.',
+            'deskripsi_singkat.required' => 'Deskripsi singkat karya wajib diisi.',
+            'deskripsi_singkat.max' => 'Deskripsi singkat maksimal 255 karakter.',
             'deskripsi.required' => 'Deskripsi karya wajib diisi.',
             'deskripsi.min' => 'Deskripsi minimal 15 karakter.',
+            'cover_image.required' => 'Cover / thumbnail utama proyek wajib diunggah.',
+            'cover_image.image' => 'Cover / thumbnail harus berupa berkas gambar.',
             'cover_image.max' => 'Ukuran gambar cover maksimal 3 MB.',
+            'cover_image.mimes' => 'Format gambar cover harus JPG, PNG, atau WebP.',
             'screenshots.max' => 'Maksimal 7 tangkapan layar (screenshot) aplikasi yang diizinkan.',
             'screenshots.*.image' => 'Tangkapan layar harus berupa berkas gambar.',
             'screenshots.*.max' => 'Ukuran setiap screenshot maksimal 3 MB.',
+            'bukti_files.max' => 'Maksimal 5 berkas bukti karya yang diizinkan.',
             'bukti_files.*.max' => 'Ukuran setiap berkas bukti maksimal 5 MB.',
             'bukti_files.*.mimes' => 'Format berkas bukti harus berupa gambar (JPG, PNG, WebP) atau dokumen (PDF, ZIP).',
             'url_demo.url' => 'Format URL Demo tidak valid (gunakan http:// atau https://).',
             'url_repo.url' => 'Format URL Repositori tidak valid (gunakan http:// atau https://).',
-            'url_karya.url' => 'Format URL Karya tidak valid (gunakan http:// atau https://).',
             'video_file.max' => 'Ukuran video demo maksimal 20 MB.',
             'video_file.mimes' => 'Format video harus MP4, WebM, OGG, atau MOV.',
         ]);
 
         try {
             $user = Auth::user();
-            $kat = ($this->kategori === 'lainnya' && $this->kategori_lainnya) 
-                ? strtolower(trim($this->kategori_lainnya)) 
+            $kat = ($this->kategori === 'lainnya' && $this->kategori_lainnya)
+                ? strtolower(trim($this->kategori_lainnya))
                 : $this->kategori;
 
             // 1. Simpan Cover Gambar Utama
@@ -510,7 +617,7 @@ class KaryaSiswaManager extends Component
 
             // 2. Simpan Screenshots Aplikasi (Maksimal 7)
             $screenshotsPaths = $this->existing_screenshots;
-            if (!empty($this->screenshots)) {
+            if (! empty($this->screenshots)) {
                 foreach ($this->screenshots as $shot) {
                     if ($shot) {
                         $processedShot = app(ImageService::class)->processAndStore(
@@ -527,7 +634,7 @@ class KaryaSiswaManager extends Component
 
             // 3. Simpan Berkas Bukti Kepemilikan Karya
             $buktiPaths = $this->existing_bukti;
-            if (!empty($this->bukti_files)) {
+            if (! empty($this->bukti_files)) {
                 foreach ($this->bukti_files as $file) {
                     if ($file) {
                         $storedPath = $file->store('karya-bukti', 'public');
@@ -543,7 +650,7 @@ class KaryaSiswaManager extends Component
             $videoPath = $this->existing_video;
             if ($this->video_file) {
                 if ($this->existing_video) {
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($this->existing_video);
+                    Storage::disk('public')->delete($this->existing_video);
                 }
                 $videoPath = $this->video_file->store('karya-video', 'public');
             }
@@ -568,7 +675,6 @@ class KaryaSiswaManager extends Component
                 'bukti' => $buktiPaths,
                 'url_demo' => $this->url_demo ?: null,
                 'url_repo' => $this->url_repo ?: null,
-                'url_karya' => $this->url_karya ?: null,
                 'video_path' => $videoPath,
                 'status' => $status,
                 'published_at' => ($status === 'published') ? now() : null,
@@ -580,11 +686,13 @@ class KaryaSiswaManager extends Component
                 // Authorization check
                 if ($isSiswa && $karya->user_id !== $user->id) {
                     session()->flash('error', 'Anda tidak memiliki hak akses untuk mengedit karya ini.');
+
                     return;
                 }
 
                 if ($isSiswa && $karya->status === 'review') {
                     session()->flash('error', 'Karya yang sedang dalam peninjauan tidak dapat diedit karena sudah diajukan.');
+
                     return;
                 }
 
@@ -601,7 +709,7 @@ class KaryaSiswaManager extends Component
             }
 
             // Clean up any files queued for deletion
-            if (!empty($this->filesToDelete)) {
+            if (! empty($this->filesToDelete)) {
                 foreach ($this->filesToDelete as $fileToDelete) {
                     if ($fileToDelete) {
                         app(ImageService::class)->delete($fileToDelete);
@@ -617,13 +725,13 @@ class KaryaSiswaManager extends Component
                     judulKarya: $karya->judul,
                     status: 'review',
                     action: 'submitted',
-                    catatan: $this->editingKaryaId 
+                    catatan: $this->editingKaryaId
                         ? 'Karya telah diperbarui dan diajukan kembali untuk ditinjau guru/admin.'
                         : 'Karya berhasil diajukan dan sedang menunggu verifikasi guru/admin.',
                     karyaId: $karya->id,
                     adminId: null
                 );
-            } elseif ($status === 'draft' && !$this->editingKaryaId) {
+            } elseif ($status === 'draft' && ! $this->editingKaryaId) {
                 KaryaLog::record(
                     userId: $user->id,
                     judulKarya: $karya->judul,
@@ -636,7 +744,7 @@ class KaryaSiswaManager extends Component
             }
 
             $message = ($status === 'review')
-                ? ($this->editingKaryaId 
+                ? ($this->editingKaryaId
                     ? "Karya \"{$karya->judul}\" berhasil diperbarui dan diajukan untuk verifikasi."
                     : "Karya \"{$karya->judul}\" berhasil diajukan dan sedang menunggu verifikasi guru/admin.")
                 : (($status === 'draft')
@@ -647,7 +755,7 @@ class KaryaSiswaManager extends Component
             $this->closeCreateModal();
             $this->dispatch('karya-updated');
         } catch (\Exception $e) {
-            session()->flash('error', 'Terjadi kesalahan saat menyimpan karya: ' . $e->getMessage());
+            session()->flash('error', 'Terjadi kesalahan saat menyimpan karya: '.$e->getMessage());
         }
     }
 
@@ -658,6 +766,7 @@ class KaryaSiswaManager extends Component
 
         if (Auth::user()->role === 'siswa' && $karya->user_id !== Auth::id()) {
             session()->flash('error', 'Anda tidak memiliki hak akses untuk melihat detail karya ini.');
+
             return;
         }
 
@@ -678,11 +787,13 @@ class KaryaSiswaManager extends Component
 
         if (Auth::user()->role === 'siswa' && $karya->user_id !== Auth::id()) {
             session()->flash('error', 'Anda tidak memiliki hak akses untuk menghapus karya ini.');
+
             return;
         }
 
         if (Auth::user()->role === 'siswa' && $karya->status === 'review') {
             session()->flash('error', 'Karya yang sedang dalam peninjauan tidak dapat dihapus karena sudah diajukan.');
+
             return;
         }
 
@@ -696,7 +807,7 @@ class KaryaSiswaManager extends Component
 
     public function delete(): void
     {
-        if (!$this->confirmingDeleteId) {
+        if (! $this->confirmingDeleteId) {
             return;
         }
 
@@ -707,12 +818,14 @@ class KaryaSiswaManager extends Component
             if (Auth::user()->role === 'siswa' && $karya->user_id !== Auth::id()) {
                 session()->flash('error', 'Anda tidak memiliki hak akses untuk menghapus karya ini.');
                 $this->cancelDelete();
+
                 return;
             }
 
             if (Auth::user()->role === 'siswa' && $karya->status === 'review') {
                 session()->flash('error', 'Karya yang sedang dalam peninjauan tidak dapat dihapus karena sudah diajukan.');
                 $this->cancelDelete();
+
                 return;
             }
 
@@ -739,7 +852,7 @@ class KaryaSiswaManager extends Component
 
             $this->dispatch('karya-updated');
         } catch (\Exception $e) {
-            session()->flash('error', 'Terjadi kesalahan saat menghapus: ' . $e->getMessage());
+            session()->flash('error', 'Terjadi kesalahan saat menghapus: '.$e->getMessage());
             $this->cancelDelete();
         }
     }
@@ -749,33 +862,33 @@ class KaryaSiswaManager extends Component
         $user = Auth::user();
 
         $baseQuery = KaryaSiswa::query()
-            ->when($user->role === 'siswa', fn($q) => $q->where('user_id', $user->id));
+            ->when($user->role === 'siswa', fn ($q) => $q->where('user_id', $user->id));
 
         $stats = [
             'total' => (clone $baseQuery)->count(),
             'published' => (clone $baseQuery)->where('status', 'published')->count(),
             'review' => (clone $baseQuery)->where('status', 'review')->count(),
             'draft' => (clone $baseQuery)->where('status', 'draft')->count(),
-            'keterangan' => KaryaLog::when($user->role === 'siswa', fn($q) => $q->where('user_id', $user->id))->count(),
+            'keterangan' => KaryaLog::when($user->role === 'siswa', fn ($q) => $q->where('user_id', $user->id))->count(),
         ];
 
         $karyaSiswas = (clone $baseQuery)
             ->with('user')
             ->when($this->search, function ($q) {
                 $q->where(function ($sub) {
-                    $sub->where('judul', 'like', '%' . $this->search . '%')
-                        ->orWhere('nama_siswa', 'like', '%' . $this->search . '%')
-                        ->orWhere('kelas', 'like', '%' . $this->search . '%');
+                    $sub->where('judul', 'like', '%'.$this->search.'%')
+                        ->orWhere('nama_siswa', 'like', '%'.$this->search.'%')
+                        ->orWhere('kelas', 'like', '%'.$this->search.'%');
                 });
             })
-            ->when($this->filterStatus, fn($q) => $q->where('status', $this->filterStatus))
-            ->when($this->filterKategori, fn($q) => $q->where('kategori', 'like', '%' . $this->filterKategori . '%'))
-            ->when($this->filterTahun, fn($q) => $q->where('tahun', $this->filterTahun))
+            ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
+            ->when($this->filterKategori, fn ($q) => $q->where('kategori', 'like', '%'.$this->filterKategori.'%'))
+            ->when($this->filterTahun, fn ($q) => $q->where('tahun', $this->filterTahun))
             ->orderBy($this->sortField, $this->sortDirection)
             ->paginate(12);
 
         $logs = KaryaLog::with(['admin', 'karyaSiswa'])
-            ->when($user->role === 'siswa', fn($q) => $q->where('user_id', $user->id))
+            ->when($user->role === 'siswa', fn ($q) => $q->where('user_id', $user->id))
             ->latest('id')
             ->take(5)
             ->get();

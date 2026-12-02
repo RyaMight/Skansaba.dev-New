@@ -27,7 +27,6 @@ class KaryaSiswa extends Model
         'gambar',
         'url_demo',
         'url_repo',
-        'url_karya',
         'video_path',
         'bukti',
         'screenshots',
@@ -72,12 +71,13 @@ class KaryaSiswa extends Model
      */
     public function getDeskripsiExcerptAttribute()
     {
-        if (!$this->deskripsi) {
+        if (! $this->deskripsi) {
             return '';
         }
         // Strip markdown syntax and get first 150 chars
         $text = strip_tags($this->deskripsi);
-        return strlen($text) > 150 ? substr($text, 0, 150) . '...' : $text;
+
+        return strlen($text) > 150 ? substr($text, 0, 150).'...' : $text;
     }
 
     /**
@@ -88,6 +88,7 @@ class KaryaSiswa extends Model
         if ($this->gambar) {
             return Storage::url($this->gambar);
         }
+
         return null;
     }
 
@@ -99,6 +100,7 @@ class KaryaSiswa extends Model
         if ($this->video_path) {
             return Storage::url($this->video_path);
         }
+
         return null;
     }
 }

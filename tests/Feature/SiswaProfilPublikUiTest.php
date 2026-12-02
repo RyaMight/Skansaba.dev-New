@@ -75,4 +75,21 @@ class SiswaProfilPublikUiTest extends TestCase
         $this->assertEquals(100, $completion['percentage']);
         $test->assertDontSee('Tingkat Kelengkapan Profil');
     }
+
+    public function test_ikon_panduan_profil_publik_menggunakan_tanda_tanya(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'siswa',
+        ]);
+
+        $this->actingAs($user);
+
+        $html = Livewire::test(ProfilPublikEdit::class)->html();
+
+        $this->assertStringContainsString('Panduan Menulis Bio Singkat', $html);
+        $this->assertStringContainsString('M6.1 6A1.9 1.8', $html);
+        $this->assertStringContainsString('w-4 h-4 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 hover:text-gray-700', $html);
+        $this->assertStringNotContainsString('bg-sky-500 text-white font-bold text-[9px]">!<', $html);
+        $this->assertDoesNotMatchRegularExpression('/aria-label="Panduan pengisian"\s*>\s*!\s*<\/button>/', $html);
+    }
 }

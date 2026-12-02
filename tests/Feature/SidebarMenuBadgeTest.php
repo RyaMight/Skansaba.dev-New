@@ -30,3 +30,21 @@ test('sidebar displays alert badge on verifikasi karya when review is pending', 
         ->assertSeeHtml('perlu verifikasi')
         ->assertSeeHtml('!');
 });
+
+test('sidebar renders logout confirmation modal before submitting logout', function () {
+    $siswa = User::factory()->create(['role' => 'siswa']);
+
+    Livewire::actingAs($siswa)
+        ->test(SidebarMenu::class)
+        ->assertSeeHtml('confirmLogout = true')
+        ->assertSee('Yakin mau logout?')
+        ->assertSee('Ya, Logout')
+        ->assertSee('Batal')
+        ->assertSeeHtml(route('logout'));
+
+    $this->actingAs($siswa)
+        ->post(route('logout'))
+        ->assertRedirect('/login');
+
+    $this->assertGuest();
+});

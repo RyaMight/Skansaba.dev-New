@@ -732,18 +732,7 @@
                         <div class="px-4 sm:px-5 py-3.5 bg-slate-50 dark:bg-gray-800/80 border-t border-slate-100 dark:border-gray-800 flex items-center justify-between gap-3 mt-auto">
                             @if(auth()->user()->role === 'siswa')
                                 @if($karya->status === 'draft')
-                                    <div class="flex items-center gap-2 shrink-0">
-                                        <button 
-                                            type="button" 
-                                            wire:click="submitDraft({{ $karya->id }})" 
-                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 active:bg-sky-800 rounded-lg transition shadow-2xs cursor-pointer shrink-0"
-                                            title="{{ __('Ajukan karya ini untuk diverifikasi guru/admin') }}"
-                                        >
-                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                            </svg>
-                                            <span>{{ __('Ajukan Verifikasi') }}</span>
-                                        </button>
+                                    <div class="flex items-center gap-1.5 shrink-0">
                                         <button 
                                             type="button" 
                                             wire:click="openEditModal({{ $karya->id }})" 
@@ -753,39 +742,17 @@
                                             <svg class="w-3 h-3 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                             <span>{{ __('Edit') }}</span>
                                         </button>
-                                    </div>
-                                @elseif($karya->status === 'review')
-                                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 rounded-lg shrink-0" title="{{ __('Karya sedang dalam proses verifikasi guru/admin dan terkunci dari perubahan atau penghapusan.') }}">
-                                        <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                        </svg>
-                                        <span>{{ __('Terkunci (Sedang Ditinjau)') }}</span>
-                                    </div>
-                                @else
-                                    <a 
-                                        href="{{ route('karya.detail', $karya->id) }}" 
-                                        target="_blank"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 border border-sky-200/80 dark:border-sky-500/20 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/20 transition cursor-pointer shrink-0"
-                                    >
-                                        <span>{{ __('Lihat Publik') }}</span>
-                                        <span class="text-[10px]">&nearr;</span>
-                                    </a>
-                                @endif
-
-                                <div class="flex items-center gap-1.5 ml-auto shrink-0">
-                                    <button 
-                                        type="button" 
-                                        wire:click="openDetailModal({{ $karya->id }})" 
-                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
-                                    >
-                                        <svg class="w-3.5 h-3.5 text-slate-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                        </svg>
-                                        <span>{{ __('Detail') }}</span>
-                                    </button>
-
-                                    @if($karya->status !== 'review')
+                                        <button 
+                                            type="button" 
+                                            wire:click="openDetailModal({{ $karya->id }})" 
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
+                                        >
+                                            <svg class="w-3.5 h-3.5 text-slate-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            <span>{{ __('Detail') }}</span>
+                                        </button>
                                         <button 
                                             type="button" 
                                             wire:click="confirmDelete({{ $karya->id }})" 
@@ -797,8 +764,66 @@
                                             </svg>
                                             <span>{{ __('Hapus') }}</span>
                                         </button>
+                                    </div>
+
+                                    <button 
+                                        type="button" 
+                                        wire:click="confirmSubmitDraft({{ $karya->id }})" 
+                                        class="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 active:bg-sky-800 rounded-lg transition shadow-2xs cursor-pointer shrink-0"
+                                        title="{{ __('Ajukan karya ini untuk diverifikasi guru/admin') }}"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        <span>{{ __('Ajukan Verifikasi') }}</span>
+                                    </button>
+                                @else
+                                    @if($karya->status === 'review')
+                                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 rounded-lg shrink-0" title="{{ __('Karya sedang dalam proses verifikasi guru/admin dan terkunci dari perubahan atau penghapusan.') }}">
+                                            <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                            </svg>
+                                            <span>{{ __('Terkunci (Sedang Ditinjau)') }}</span>
+                                        </div>
+                                    @else
+                                        <a 
+                                            href="{{ route('karya.detail', $karya->id) }}" 
+                                            target="_blank"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 border border-sky-200/80 dark:border-sky-500/20 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/20 transition cursor-pointer shrink-0"
+                                        >
+                                            <span>{{ __('Lihat Publik') }}</span>
+                                            <span class="text-[10px]">&nearr;</span>
+                                        </a>
                                     @endif
-                                </div>
+
+                                    <div class="flex items-center gap-1.5 ml-auto shrink-0">
+                                        <button 
+                                            type="button" 
+                                            wire:click="openDetailModal({{ $karya->id }})" 
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
+                                        >
+                                            <svg class="w-3.5 h-3.5 text-slate-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                            <span>{{ __('Detail') }}</span>
+                                        </button>
+
+                                        @if($karya->status !== 'review')
+                                            <button 
+                                                type="button" 
+                                                wire:click="confirmDelete({{ $karya->id }})" 
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200/80 dark:border-rose-500/20 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-500/20 hover:text-rose-800 transition cursor-pointer shrink-0"
+                                                title="{{ __('Hapus karya ini') }}"
+                                            >
+                                                <svg class="w-3.5 h-3.5 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                                <span>{{ __('Hapus') }}</span>
+                                            </button>
+                                        @endif
+                                    </div>
+                                @endif
                             @else
                                 <button 
                                     type="button" 
@@ -962,7 +987,7 @@
                             @if(auth()->user()->role === 'siswa' && $detailKarya->user_id === auth()->id())
                                 <button
                                     type="button"
-                                    wire:click="submitDraft({{ $detailKarya->id }})"
+                                    wire:click="confirmSubmitDraft({{ $detailKarya->id }})"
                                     class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white rounded-lg text-xs font-bold shrink-0 transition shadow-2xs cursor-pointer"
                                     title="{{ __('Kirim karya ini sekarang untuk diverifikasi') }}"
                                 >
@@ -1000,16 +1025,9 @@
                         </div>
                     </div>
 
-                    {{-- Karya, Demo & Repository Links --}}
-                    @if($detailKarya->url_karya || $detailKarya->url_demo || $detailKarya->url_repo)
+                    {{-- Demo & Repository Links --}}
+                    @if($detailKarya->url_demo || $detailKarya->url_repo)
                         <div class="flex flex-wrap gap-2.5">
-                            @if($detailKarya->url_karya)
-                                <a href="{{ $detailKarya->url_karya }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 rounded-lg font-bold hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-                                    <span>{{ __('Tautan Karya') }}</span>
-                                    <span class="text-xs">&nearr;</span>
-                                </a>
-                            @endif
                             @if($detailKarya->url_demo)
                                 <a href="{{ $detailKarya->url_demo }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-500/20 rounded-lg font-bold hover:bg-sky-100 dark:hover:bg-sky-500/20 transition">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
@@ -1146,15 +1164,23 @@
                     </div>
                     <div>
                         <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50">{{ __('Konfirmasi Hapus Karya') }}</h3>
-                        <p class="text-xs text-slate-500 dark:text-gray-400">{{ __('Tindakan ini akan menghapus data karya siswa') }}</p>
+                        <p class="text-xs text-slate-500 dark:text-gray-400">
+                            {{ auth()->user()->role === 'siswa' ? __('Karya yang sudah dihapus tidak dapat dikembalikan') : __('Tindakan ini akan menghapus data karya siswa') }}
+                        </p>
                     </div>
                 </div>
 
                 <p class="text-xs text-slate-600 dark:text-gray-300 mb-4 leading-relaxed">
-                    {!! __('Apakah Anda yakin ingin menghapus karya :judul milik siswa :siswa?', [
-                        'judul' => '<strong class="text-slate-900 dark:text-gray-100">"' . e($karyaToDelete?->judul) . '"</strong>',
-                        'siswa' => '<strong class="text-slate-900 dark:text-gray-100">' . e($karyaToDelete?->nama_siswa) . '</strong>'
-                    ]) !!}
+                    @if(auth()->user()->role === 'siswa')
+                        {!! __('Apakah kamu yakin ingin menghapus karya :judul? Karya beserta gambar dan berkasnya akan dihapus permanen.', [
+                            'judul' => '<strong class="text-slate-900 dark:text-gray-100">"' . e($karyaToDelete?->judul) . '"</strong>',
+                        ]) !!}
+                    @else
+                        {!! __('Apakah Anda yakin ingin menghapus karya :judul milik siswa :siswa?', [
+                            'judul' => '<strong class="text-slate-900 dark:text-gray-100">"' . e($karyaToDelete?->judul) . '"</strong>',
+                            'siswa' => '<strong class="text-slate-900 dark:text-gray-100">' . e($karyaToDelete?->nama_siswa) . '</strong>'
+                        ]) !!}
+                    @endif
                 </p>
 
                 <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-gray-800">
@@ -1171,6 +1197,62 @@
                         class="px-5 py-2 bg-rose-600 text-white rounded-lg text-xs font-bold hover:bg-rose-700 transition shadow-xs cursor-pointer"
                     >
                         {{ __('Ya, Hapus Karya') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- MODAL KONFIRMASI AJUKAN VERIFIKASI --}}
+    @if($confirmingSubmitId)
+        @php
+            $karyaToSubmit = \App\Models\KaryaSiswa::find($confirmingSubmitId);
+        @endphp
+        <div class="fixed inset-0 z-[60] flex items-center justify-center p-4">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-2xs transition-opacity" wire:click="cancelSubmitDraft"></div>
+
+            <div class="relative bg-white dark:bg-gray-900 rounded-xl shadow-xl max-w-md w-full p-6 border border-slate-200 dark:border-gray-800 z-10 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="h-10 w-10 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/20 flex items-center justify-center shrink-0 text-amber-600 dark:text-amber-400">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50">{{ __('Yakin mau kirim karya ini?') }}</h3>
+                        <p class="text-xs text-slate-500 dark:text-gray-400">{{ __('Konfirmasi pengajuan verifikasi karya') }}</p>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 text-xs text-slate-700 dark:text-gray-200 leading-relaxed space-y-1.5">
+                    <p>
+                        {!! __('Karya :judul akan dikirim untuk ditinjau oleh guru/admin.', [
+                            'judul' => '<strong class="text-slate-900 dark:text-gray-50">"' . e($karyaToSubmit?->judul) . '"</strong>',
+                        ]) !!}
+                    </p>
+                    <p class="font-semibold text-amber-800 dark:text-amber-300">
+                        {{ __('Setelah diajukan, karya akan dikunci dan tidak dapat diedit atau dihapus selama proses peninjauan.') }}
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-gray-800">
+                    <button
+                        type="button"
+                        wire:click="cancelSubmitDraft"
+                        class="px-4 py-2 border border-slate-300 dark:border-gray-700 rounded-lg text-xs font-bold text-slate-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-gray-800 transition cursor-pointer"
+                    >
+                        {{ __('Periksa Lagi') }}
+                    </button>
+                    <button
+                        type="button"
+                        wire:click="submitDraft"
+                        wire:loading.attr="disabled"
+                        class="px-5 py-2 bg-sky-600 text-white rounded-lg text-xs font-bold hover:bg-sky-700 transition shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>{{ __('Ya, Ajukan Verifikasi') }}</span>
                     </button>
                 </div>
             </div>
@@ -1267,7 +1349,7 @@
                         @else
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                    {{ __('Teknologi / Tech Stack') }}
+                                    {{ __('Teknologi / Tech Stack') }} <span class="text-rose-500">*</span>
                                 </label>
                                 <input 
                                     type="text" 
@@ -1275,14 +1357,30 @@
                                     placeholder="{{ __('Pisahkan koma: Laravel, Tailwind CSS, Vue') }}" 
                                     class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"
                                 >
+                                @error('teknologi') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                             </div>
                         @endif
                     </div>
 
+                    @if($kategori === 'lainnya')
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
+                                {{ __('Teknologi / Tech Stack') }} <span class="text-rose-500">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                wire:model="teknologi" 
+                                placeholder="{{ __('Pisahkan koma: Laravel, Tailwind CSS, Vue') }}" 
+                                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                            >
+                            @error('teknologi') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    @endif
+
                     {{-- Deskripsi Singkat --}}
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                            {{ __('Deskripsi Singkat (Ringkasan)') }}
+                            {{ __('Deskripsi Singkat (Ringkasan)') }} <span class="text-rose-500">*</span>
                         </label>
                         <input 
                             type="text" 
@@ -1305,6 +1403,35 @@
                             class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"
                         ></textarea>
                         @error('deskripsi') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    {{-- Tautan Demo dan Repositori --}}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
+                                {{ __('Tautan Demo / Live Website (Opsional)') }}
+                            </label>
+                            <input
+                                type="url"
+                                wire:model="url_demo"
+                                placeholder="https://proyek-kamu.vercel.app"
+                                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                            >
+                            @error('url_demo') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
+                                {{ __('Tautan Repositori GitHub / GitLab (Opsional)') }}
+                            </label>
+                            <input
+                                type="url"
+                                wire:model="url_repo"
+                                placeholder="https://github.com/username/repo"
+                                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                            >
+                            @error('url_repo') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                        </div>
                     </div>
 
                     {{-- SEKSI BERKAS & LAMPIRAN KARYA (3 LANGKAH UNGGAHAN RESMI) --}}
@@ -1413,14 +1540,14 @@
                                 <div>
                                     <div class="flex items-center gap-2">
                                         <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
-                                            {{ __('2. Tangkapan Layar (Screenshots) Aplikasi') }}
+                                            {{ __('2. Tangkapan Layar (Screenshots) Aplikasi') }} <span class="text-rose-500">*</span>
                                         </label>
                                         <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold {{ $totalScreenshots >= 7 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300' : 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300' }}">
                                             {{ $totalScreenshots }} / 7 {{ __('Foto Terisi') }}
                                         </span>
                                     </div>
                                     <p class="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">
-                                        {{ __('Unggah foto fitur dan antarmuka aplikasi Anda (maksimal 7 foto, JPG/PNG/WebP, maks. 3 MB per foto).') }}
+                                        {{ __('Unggah foto fitur dan antarmuka aplikasi Anda (minimal 1, maksimal 7 foto, JPG/PNG/WebP, maks. 3 MB per foto).') }}
                                     </p>
                                 </div>
                             </div>
@@ -1555,7 +1682,7 @@
                                 <div>
                                     <div class="flex items-center gap-2">
                                         <label class="block text-xs font-bold text-slate-800 dark:text-gray-200">
-                                            {{ __('3. Bukti Kepemilikan & Orisinalitas Karya') }}
+                                            {{ __('3. Bukti Kepemilikan & Orisinalitas Karya') }} <span class="text-rose-500">*</span>
                                         </label>
                                         @if($totalBukti > 0)
                                             <span class="text-[11px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
@@ -1564,7 +1691,7 @@
                                         @endif
                                     </div>
                                     <p class="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">
-                                        {{ __('Unggah bukti bahwa karya ini dibuat oleh Anda (misal: screenshot workspace IDE / source code dengan nama Anda, log git commit, surat pengantar/tugas, atau dokumen PDF dokumentasi). Maks. 5 MB per berkas (JPG, PNG, WebP, PDF, ZIP).') }}
+                                        {{ __('Wajib unggah minimal 1 bukti bahwa karya ini dibuat oleh Anda (misal: screenshot workspace IDE / source code dengan nama Anda, log git commit, surat pengantar/tugas, atau dokumen PDF dokumentasi). Maks. 5 MB per berkas (JPG, PNG, WebP, PDF, ZIP).') }}
                                     </p>
                                 </div>
                             </div>
@@ -1671,48 +1798,6 @@
                         </div>
                     </div>
 
-                    {{-- Tautan Karya, Demo, dan Repositori --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Tautan Karya / Website Proyek (Opsional)') }}
-                            </label>
-                            <input
-                                type="url"
-                                wire:model="url_karya"
-                                placeholder="https://karya-kamu.com"
-                                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"
-                            >
-                            @error('url_karya') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Tautan Demo / Live Website (Opsional)') }}
-                            </label>
-                            <input
-                                type="url"
-                                wire:model="url_demo"
-                                placeholder="https://proyek-kamu.vercel.app"
-                                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"
-                            >
-                            @error('url_demo') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
-                                {{ __('Tautan Repositori GitHub / GitLab (Opsional)') }}
-                            </label>
-                            <input
-                                type="url"
-                                wire:model="url_repo"
-                                placeholder="https://github.com/username/repo"
-                                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"
-                            >
-                            @error('url_repo') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-
                     {{-- Video Demo (Upload Opsional) --}}
                     <div class="pt-2">
                         <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider mb-1.5">
@@ -1792,20 +1877,12 @@
                             type="button" 
                             wire:click="save('draft')" 
                             wire:loading.attr="disabled"
-                            class="px-4 py-2 bg-slate-100 dark:bg-gray-700 text-slate-700 dark:text-gray-200 rounded-xl hover:bg-slate-200 dark:hover:bg-gray-600 text-xs font-bold transition cursor-pointer"
-                        >
-                            {{ $editingKaryaId ? __('Simpan Sebagai Draft') : __('Simpan Draft') }}
-                        </button>
-                        <button 
-                            type="button" 
-                            wire:click="save('review')" 
-                            wire:loading.attr="disabled"
                             class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer inline-flex items-center gap-1.5"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                             </svg>
-                            <span>{{ __('Simpan Perubahan') }}</span>
+                            <span>{{ __('Simpan Draft') }}</span>
                         </button>
                     </div>
                 </div>

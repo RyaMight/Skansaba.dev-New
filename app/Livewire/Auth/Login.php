@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Auth;
 
-use App\Http\Requests\LoginRequest;
 use App\Models\LoginAudit;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -12,12 +11,15 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.guest')]
-#[Title('Login - CMS Jurusan RPL')]
+#[Title('Login')]
 class Login extends Component
 {
     public string $email = '';
+
     public string $password = '';
+
     public bool $showPassword = false;
+
     public bool $isLoading = false;
 
     protected $rules = [
@@ -26,7 +28,7 @@ class Login extends Component
     ];
 
     protected $messages = [
-        'email.required' => 'Email atau NISN wajib diisi',
+        'email.required' => 'Email atau NIS wajib diisi',
         'password.required' => 'Password wajib diisi',
         'password.min' => 'Password minimal :min karakter',
     ];
@@ -44,7 +46,7 @@ class Login extends Component
      */
     public function togglePassword()
     {
-        $this->showPassword = !$this->showPassword;
+        $this->showPassword = ! $this->showPassword;
     }
 
     /**
@@ -53,12 +55,13 @@ class Login extends Component
     public function login()
     {
         // Check rate limiting
-        $rateLimitKey = 'login:' . request()->ip();
-        
+        $rateLimitKey = 'login:'.request()->ip();
+
         if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
             $seconds = RateLimiter::availableIn($rateLimitKey);
             $this->addError('email', "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik.");
             $this->auditFailedLogin('Rate limit exceeded');
+
             return;
         }
 
@@ -87,7 +90,7 @@ class Login extends Component
         foreach ($identifiers as $identifier) {
             $failedAttempts = max($failedAttempts, LoginAudit::countRecentFailedAttempts($identifier, 15));
         }
-        
+
         if ($failedAttempts >= 5) {
             $this->isLoading = false;
             $oldestFailed = LoginAudit::failed()
@@ -104,6 +107,7 @@ class Login extends Component
 
             $this->addError('email', "Akun Anda telah diblokir sementara karena terlalu banyak percobaan login yang gagal. Silakan coba lagi dalam {$remainingMinutes} menit.");
             $this->auditFailedLogin('Account temporarily blocked');
+
             return;
         }
 
@@ -112,6 +116,7 @@ class Login extends Component
             $this->isLoading = false;
             $this->addError('email', 'Akun Anda berstatus nonaktif. Silakan hubungi admin.');
             $this->auditFailedLogin('Account inactive');
+
             return;
         }
 
@@ -119,7 +124,7 @@ class Login extends Component
         if (Auth::attempt([$loginType => $this->email, 'password' => $this->password])) {
             RateLimiter::clear($rateLimitKey);
             LoginAudit::whereIn('email', $identifiers)->where('status', 'failed')->delete();
-            
+
             // Regenerate session
             request()->session()->regenerate();
 
@@ -130,8 +135,8 @@ class Login extends Component
                 if ($user->isSiswa()) {
                     $isDefault = $this->password === User::DEFAULT_SISWA_PASSWORD;
                     session([
-                        'using_default_password_' . $user->id => $isDefault,
-                        'default_password_modal_dismissed_' . $user->id => false,
+                        'using_default_password_'.$user->id => $isDefault,
+                        'default_password_modal_dismissed_'.$user->id => false,
                     ]);
                 }
             }
@@ -147,7 +152,7 @@ class Login extends Component
         RateLimiter::hit($rateLimitKey, 300); // 5 minutes decay
 
         $this->isLoading = false;
-        
+
         // Audit failed login
         $this->auditFailedLogin('Invalid credentials');
 
@@ -166,7 +171,7 @@ class Login extends Component
             'status' => 'success',
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
-            'attempted_at' => now()
+            'attempted_at' => now(),
         ]);
     }
 
@@ -182,7 +187,7 @@ class Login extends Component
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
             'failure_reason' => $reason,
-            'attempted_at' => now()
+            'attempted_at' => now(),
         ]);
     }
 
