@@ -151,62 +151,9 @@
                     <div class="relative overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 lg:p-8 dark:border-white/10 dark:bg-[#09090b]">
                         <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(2,132,199,0.07),transparent_70%)] dark:bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.06),transparent_70%)]"></div>
 
-                        <div class="relative grid grid-cols-1 items-center gap-6 lg:grid-cols-2 lg:gap-10">
-                            {{-- Kiri: kartu deskripsi prestasi --}}
-                            <div class="grid rounded-xl border border-gray-200 bg-slate-50 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                                @foreach($prestasis as $i => $prestasi)
-                                    <div
-                                        :class="{ 'is-active': active === {{ $i }} }"
-                                        :aria-hidden="active !== {{ $i }}"
-                                        class="prestasi-desc-panel col-start-1 row-start-1 flex flex-col p-6 sm:p-7"
-                                    >
-                                        <p class="type-eyebrow text-gray-500 dark:text-gray-400">
-                                            {{ __(ucfirst($prestasi->jenis)) }}@if($prestasi->tingkat) · {{ __(ucfirst($prestasi->tingkat)) }}@endif @if($prestasi->tahun) · {{ $prestasi->tahun }}@endif
-                                        </p>
-
-                                        <h3 class="type-subsection-title mt-2 text-gray-900 dark:text-gray-50">{{ $prestasi->judul }}</h3>
-
-                                        <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2">
-                                            @if($prestasi->nama_siswa)
-                                                <div>
-                                                    <dt class="type-meta text-gray-400 dark:text-gray-500">{{ __('Siswa') }}</dt>
-                                                    <dd class="type-body-sm text-gray-700 dark:text-gray-200">{{ $prestasi->nama_siswa }}</dd>
-                                                </div>
-                                            @endif
-                                            @if($prestasi->kelas)
-                                                <div>
-                                                    <dt class="type-meta text-gray-400 dark:text-gray-500">{{ __('Kelas') }}</dt>
-                                                    <dd class="type-body-sm text-gray-700 dark:text-gray-200">{{ $prestasi->kelas }}</dd>
-                                                </div>
-                                            @endif
-                                            @if($prestasi->penyelenggara)
-                                                <div class="col-span-2">
-                                                    <dt class="type-meta text-gray-400 dark:text-gray-500">{{ __('Penyelenggara') }}</dt>
-                                                    <dd class="type-body-sm text-gray-700 dark:text-gray-200">{{ $prestasi->penyelenggara }}</dd>
-                                                </div>
-                                            @endif
-                                        </dl>
-
-                                        @if($prestasi->deskripsi)
-                                            <p class="type-body-sm mt-4 line-clamp-3 text-gray-500 dark:text-gray-400">{{ html_entity_decode($prestasi->deskripsi_excerpt, ENT_QUOTES, 'UTF-8') }}</p>
-                                        @endif
-
-                                        <div class="mt-auto pt-5">
-                                            <a href="/prestasi/{{ $prestasi->id }}" class="btn-morph btn-morph--primary type-button inline-flex">
-                                                {{ __('Lihat Detail') }}
-                                                <svg class="btn-morph__icon h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
-                                                </svg>
-                                            </a>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-
-                            {{-- Kanan: panggung foto 3D + tick + kontrol --}}
-                            <div class="relative">
-                                <div class="relative flex items-center justify-center" style="perspective: 900px;">
-                                    <div class="relative h-[180px] w-[250px] sm:h-[210px] sm:w-[300px]">
+                        {{-- Panggung foto 3D full width (panel deskripsi sudah dihapus) --}}
+                        <div class="relative mx-auto flex w-full max-w-2xl items-center justify-center" style="perspective: 900px;">
+                                    <div class="relative h-[240px] w-[350px] sm:h-[280px] sm:w-[400px] md:h-[340px] md:w-[520px] lg:h-[360px] lg:w-[580px]">
                                         @foreach($prestasis as $i => $prestasi)
                                             <div
                                                 class="prestasi-3d-card pointer-events-none absolute inset-0 overflow-hidden rounded-2xl border border-white/10 shadow-[0_20px_45px_-20px_rgba(0,0,0,0.9)] transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
@@ -253,7 +200,7 @@
                                 </div>
 
                                 {{-- Kontrol bawah --}}
-                                <div class="relative z-10 mt-5 flex items-center justify-between gap-4">
+                                <div class="relative z-10 mx-auto mt-5 flex w-full max-w-2xl items-center justify-between gap-4">
                                     <div class="type-meta font-medium tabular-nums text-gray-400 dark:text-white/50">
                                         <span x-text="String(active + 1).padStart(2, '0')"></span>
                                         <span class="text-gray-300 dark:text-white/25">/</span>
