@@ -1,12 +1,12 @@
 <div class="min-h-screen bg-slate-100 dark:bg-gray-950">
     {{-- Header --}}
     <section class="bg-slate-100 dark:bg-gray-950 pt-12 lg:pt-16 pb-6 lg:pb-8 dark:border-gray-800">
-        <div class="site-container text-center">
+        <div class="site-container">
 
             <h1 class="type-page-title text-gray-900 dark:text-gray-50 leading-tight mb-2" data-reveal>
                 {{ __('Harga Jasa Pembuatan Website') }} <span style="color: {{ $globalSettings->primary_color_style }}">Skansaba.Dev</span>
             </h1>
-            <p class="type-lead text-gray-600 dark:text-gray-300 max-w-2xl mx-auto" data-reveal>{{ __('Pilih paket website yang sesuai dengan kebutuhan Anda.') }}</p>
+            <p class="type-lead text-gray-600 dark:text-gray-300 max-w-2xl" data-reveal>{{ __('Pilih paket website yang sesuai dengan kebutuhan Anda.') }}</p>
         </div>
     </section>
 

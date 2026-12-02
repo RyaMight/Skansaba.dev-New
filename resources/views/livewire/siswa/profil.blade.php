@@ -214,11 +214,7 @@
                     <div class="rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden hover:shadow-md transition group">
                         <div class="w-full aspect-[4/2.6] bg-slate-900 p-2 flex items-center justify-center relative overflow-hidden">
                             <div class="w-full h-full bg-slate-800 rounded-md p-1.5 flex flex-col justify-between border border-slate-700">
-                                <div class="flex items-center gap-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                </div>
+                                
                                 <div class="space-y-1">
                                     <div class="text-[7px] font-bold text-white">Portfolio Personal</div>
                                     <div class="h-1 bg-slate-600 rounded w-16"></div>
