@@ -8,6 +8,7 @@ use App\Services\ImageService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -517,24 +518,55 @@ class KaryaSiswaManager extends Component
     {
         $isSiswa = Auth::user()->role === 'siswa';
 
-        // Validasi batas maksimal 7 screenshot aplikasi
-        $totalScreenshots = count($this->existing_screenshots) + count($this->screenshots);
-        if ($totalScreenshots > 7) {
-            $this->addError('screenshots', 'Maksimal 7 tangkapan layar (screenshot) aplikasi yang diizinkan.');
-
-            return;
-        }
-
         $this->validate([
             'judul' => 'required|string|max:255',
             'kategori' => 'required|string|max:50',
             'kategori_lainnya' => 'required_if:kategori,lainnya|nullable|string|max:100',
+            'teknologi' => [
+                'required',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $items = array_values(array_filter(array_map('trim', explode(',', (string) $value))));
+                    if (empty($items)) {
+                        $fail('Teknologi / tech stack wajib diisi.');
+                    }
+                },
+            ],
+            'deskripsi_singkat' => 'required|string|max:255',
             'deskripsi' => 'required|string|min:15',
-            'deskripsi_singkat' => 'nullable|string|max:255',
-            'cover_image' => 'nullable|image|max:3072|mimes:jpg,jpeg,png,webp',
-            'screenshots' => 'array|max:7',
+            'cover_image' => [
+                Rule::requiredIf(fn (): bool => empty($this->existing_cover)),
+                'nullable',
+                'image',
+                'max:3072',
+                'mimes:jpg,jpeg,png,webp',
+            ],
+            'screenshots' => [
+                'array',
+                'max:7',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $totalScreenshots = count($this->existing_screenshots) + count($this->screenshots);
+                    if ($totalScreenshots < 1) {
+                        $fail('Minimal 1 tangkapan layar (screenshot) aplikasi wajib diunggah.');
+                    } elseif ($totalScreenshots > 7) {
+                        $fail('Maksimal 7 tangkapan layar (screenshot) aplikasi yang diizinkan.');
+                    }
+                },
+            ],
             'screenshots.*' => 'nullable|image|max:3072|mimes:jpg,jpeg,png,webp',
-            'bukti_files' => 'array|max:5',
+            'bukti_files' => [
+                'array',
+                'max:5',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $totalBukti = count($this->existing_bukti) + count($this->bukti_files);
+                    if ($totalBukti < 1) {
+                        $fail('Minimal 1 berkas bukti kepemilikan karya wajib diunggah.');
+                    } elseif ($totalBukti > 5) {
+                        $fail('Maksimal 5 berkas bukti karya yang diizinkan.');
+                    }
+                },
+            ],
             'bukti_files.*' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,webp,pdf,zip',
             'url_demo' => 'nullable|url|max:255',
             'url_repo' => 'nullable|url|max:255',
@@ -543,12 +575,20 @@ class KaryaSiswaManager extends Component
             'judul.required' => 'Judul karya wajib diisi.',
             'kategori.required' => 'Pilih kategori karya.',
             'kategori_lainnya.required_if' => 'Tuliskan kategori karya Anda.',
+            'teknologi.required' => 'Teknologi / tech stack wajib diisi.',
+            'teknologi.max' => 'Teknologi / tech stack maksimal 255 karakter.',
+            'deskripsi_singkat.required' => 'Deskripsi singkat karya wajib diisi.',
+            'deskripsi_singkat.max' => 'Deskripsi singkat maksimal 255 karakter.',
             'deskripsi.required' => 'Deskripsi karya wajib diisi.',
             'deskripsi.min' => 'Deskripsi minimal 15 karakter.',
+            'cover_image.required' => 'Cover / thumbnail utama proyek wajib diunggah.',
+            'cover_image.image' => 'Cover / thumbnail harus berupa berkas gambar.',
             'cover_image.max' => 'Ukuran gambar cover maksimal 3 MB.',
+            'cover_image.mimes' => 'Format gambar cover harus JPG, PNG, atau WebP.',
             'screenshots.max' => 'Maksimal 7 tangkapan layar (screenshot) aplikasi yang diizinkan.',
             'screenshots.*.image' => 'Tangkapan layar harus berupa berkas gambar.',
             'screenshots.*.max' => 'Ukuran setiap screenshot maksimal 3 MB.',
+            'bukti_files.max' => 'Maksimal 5 berkas bukti karya yang diizinkan.',
             'bukti_files.*.max' => 'Ukuran setiap berkas bukti maksimal 5 MB.',
             'bukti_files.*.mimes' => 'Format berkas bukti harus berupa gambar (JPG, PNG, WebP) atau dokumen (PDF, ZIP).',
             'url_demo.url' => 'Format URL Demo tidak valid (gunakan http:// atau https://).',

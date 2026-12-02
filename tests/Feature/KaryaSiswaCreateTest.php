@@ -68,6 +68,8 @@ test('siswa can create and submit new karya for verification', function () {
     ]);
 
     $cover = UploadedFile::fake()->image('cover-proyek.png', 800, 600);
+    $screenshot = UploadedFile::fake()->image('ss1.png', 800, 600);
+    $bukti = UploadedFile::fake()->create('bukti-orisinalitas.pdf', 100, 'application/pdf');
 
     Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
@@ -78,6 +80,8 @@ test('siswa can create and submit new karya for verification', function () {
         ->set('deskripsi', 'Penjelasan lengkap arsitektur sensor suhu, kelembaban, dan pompa air otomatis.')
         ->set('teknologi', 'C++, ESP32, MQTT, Laravel')
         ->set('cover_image', $cover)
+        ->set('screenshots', [$screenshot])
+        ->set('bukti_files', [$bukti])
         ->set('url_repo', 'https://github.com/ahmadfaiz/iot-pertanian')
         ->call('save', 'review')
         ->assertHasNoErrors()
@@ -184,6 +188,7 @@ test('siswa can edit existing karya, remove screenshot/cover, and save updates',
         'tahun' => 2026,
         'judul' => 'Judul Awal Karya',
         'kategori' => 'web',
+        'deskripsi_singkat' => 'Ringkasan singkat karya awal untuk pengujian edit.',
         'deskripsi' => 'Deskripsi awal yang cukup panjang untuk memenuhi batas minimal karakter validasi.',
         'teknologi' => ['PHP', 'MySQL'],
         'gambar' => 'karya-siswa/dummy-cover.webp',
@@ -329,17 +334,28 @@ test('create and edit modal renders simpan perubahan button', function () {
 });
 
 test('siswa saves karya to draft by default and must confirm before submitting for verification', function () {
+    Storage::fake('public');
+
     $siswa = User::factory()->create([
         'role' => 'siswa',
         'name' => 'Kalis Lintang Pradipta',
     ]);
+
+    $cover = UploadedFile::fake()->image('cover.png', 800, 600);
+    $screenshot = UploadedFile::fake()->image('ss1.png', 800, 600);
+    $bukti = UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf');
 
     $component = Livewire::actingAs($siswa)
         ->test(KaryaSiswaManager::class)
         ->call('openCreateModal')
         ->set('judul', 'Aplikasi Konfirmasi Draft')
         ->set('kategori', 'web')
+        ->set('teknologi', 'Laravel, Livewire')
+        ->set('deskripsi_singkat', 'Aplikasi konfirmasi draft karya siswa.')
         ->set('deskripsi', 'Deskripsi lengkap aplikasi untuk menguji alur simpan ke draft lalu konfirmasi ajukan verifikasi.')
+        ->set('cover_image', $cover)
+        ->set('screenshots', [$screenshot])
+        ->set('bukti_files', [$bukti])
         ->call('save')
         ->assertHasNoErrors()
         ->assertSet('showCreateModal', false);
@@ -431,6 +447,8 @@ test('siswa can upload up to 7 screenshots and save successfully', function () {
         'name' => 'Kalis Lintang Pradipta',
     ]);
 
+    $cover = UploadedFile::fake()->image('cover.png', 800, 600);
+    $bukti = UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf');
     $shots = [];
     for ($i = 1; $i <= 7; $i++) {
         $shots[] = UploadedFile::fake()->image("ss{$i}.png", 800, 600);
@@ -441,8 +459,12 @@ test('siswa can upload up to 7 screenshots and save successfully', function () {
         ->call('openCreateModal')
         ->set('judul', 'Proyek Lengkap Tujuh Screenshot')
         ->set('kategori', 'web')
+        ->set('teknologi', 'Laravel, Tailwind CSS')
+        ->set('deskripsi_singkat', 'Proyek showcase dengan tujuh tangkapan layar.')
         ->set('deskripsi', 'Pengujian fitur unggah 7 tangkapan layar antarmuka proyek siswa.')
+        ->set('cover_image', $cover)
         ->set('screenshots', $shots)
+        ->set('bukti_files', [$bukti])
         ->call('save', 'draft')
         ->assertHasNoErrors()
         ->assertSet('showCreateModal', false);
@@ -478,10 +500,21 @@ test('form and detail do not render removed tautan karya field and keep tautan d
         ->and($posRepo)->toBeGreaterThan($posDemo)
         ->and($posBerkas)->toBeGreaterThan($posRepo);
 
+    Storage::fake('public');
+
+    $cover = UploadedFile::fake()->image('cover.png', 800, 600);
+    $screenshot = UploadedFile::fake()->image('ss1.png', 800, 600);
+    $bukti = UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf');
+
     $component
         ->set('judul', 'Portal Showcase RPL')
         ->set('kategori', 'web')
+        ->set('teknologi', 'Laravel, Livewire')
+        ->set('deskripsi_singkat', 'Portal showcase proyek siswa dengan demo dan repo.')
         ->set('deskripsi', 'Aplikasi portal showcase proyek siswa dengan demo langsung dan repositori kode.')
+        ->set('cover_image', $cover)
+        ->set('screenshots', [$screenshot])
+        ->set('bukti_files', [$bukti])
         ->set('url_demo', 'https://portal-rpl.vercel.app')
         ->set('url_repo', 'https://github.com/ahmadfaiz/portal-rpl')
         ->call('save', 'published')
@@ -506,4 +539,76 @@ test('form and detail do not render removed tautan karya field and keep tautan d
         ->assertDontSee('Kunjungi Karya')
         ->assertSee('Lihat Demo')
         ->assertSee('Source Code');
+});
+
+test('deskripsi singkat, tech stack, thumbnail, screenshot, and bukti kepemilikan are required when saving karya', function () {
+    $siswa = User::factory()->create([
+        'role' => 'siswa',
+        'name' => 'Ahmad Faiz',
+    ]);
+
+    Livewire::actingAs($siswa)
+        ->test(KaryaSiswaManager::class)
+        ->call('openCreateModal')
+        ->set('judul', 'Proyek Tanpa Kelengkapan')
+        ->set('kategori', 'web')
+        ->set('deskripsi', 'Deskripsi lengkap proyek minimal lima belas karakter untuk pengujian validasi.')
+        ->call('save', 'draft')
+        ->assertHasErrors([
+            'deskripsi_singkat',
+            'teknologi',
+            'cover_image',
+            'screenshots',
+            'bukti_files',
+        ]);
+});
+
+test('tech stack field remains visible when kategori lainnya is selected', function () {
+    $siswa = User::factory()->create([
+        'role' => 'siswa',
+        'name' => 'Ahmad Faiz',
+    ]);
+
+    Livewire::actingAs($siswa)
+        ->test(KaryaSiswaManager::class)
+        ->call('openCreateModal')
+        ->set('kategori', 'lainnya')
+        ->assertSee('Nama Kategori Lainnya')
+        ->assertSee('Teknologi / Tech Stack');
+});
+
+test('editing karya requires cover, screenshot, and bukti if existing ones are removed', function () {
+    $siswa = User::factory()->create([
+        'role' => 'siswa',
+        'name' => 'Ahmad Faiz',
+    ]);
+
+    $karya = KaryaSiswa::create([
+        'user_id' => $siswa->id,
+        'nama_siswa' => $siswa->name,
+        'kelas' => 'XII RPL 2',
+        'tahun' => 2026,
+        'judul' => 'Karya Edit Wajib',
+        'kategori' => 'web',
+        'deskripsi_singkat' => 'Ringkasan singkat karya untuk pengujian edit.',
+        'deskripsi' => 'Deskripsi lengkap karya untuk pengujian penghapusan lampiran wajib.',
+        'teknologi' => ['Laravel'],
+        'gambar' => 'karya-siswa/cover.webp',
+        'screenshots' => ['karya-screenshots/s1.webp'],
+        'bukti' => ['karya-bukti/doc.pdf'],
+        'status' => 'draft',
+    ]);
+
+    Livewire::actingAs($siswa)
+        ->test(KaryaSiswaManager::class)
+        ->call('openEditModal', $karya->id)
+        ->call('removeCover')
+        ->call('removeExistingScreenshot', 0)
+        ->call('removeExistingBukti', 0)
+        ->call('save', 'draft')
+        ->assertHasErrors([
+            'cover_image',
+            'screenshots',
+            'bukti_files',
+        ]);
 });
