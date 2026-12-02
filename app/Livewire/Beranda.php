@@ -3,13 +3,13 @@
 namespace App\Livewire;
 
 use App\Models\Alumni;
-use App\Models\LandingPageSlider;
-use App\Models\KaryaSiswa;
 use App\Models\Berita;
+use App\Models\GlobalSetting;
+use App\Models\KaryaSiswa;
+use App\Models\LandingPageSlider;
 use App\Models\Mitra;
 use App\Models\Prestasi;
 use App\Models\ProspekKarir;
-use App\Models\GlobalSetting;
 use App\Models\User;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -27,7 +27,8 @@ class Beranda extends Component
 
         $mitras = Mitra::published()->get();
 
-        $karyaSiswa = KaryaSiswa::where('status', 'published')
+        $karyaSiswa = KaryaSiswa::withCount('members')
+            ->where('status', 'published')
             ->latest('published_at')
             ->take(8)
             ->get();

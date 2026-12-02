@@ -7,6 +7,7 @@ use App\Livewire\KaryaSiswaVerifikasi;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -573,5 +574,12 @@ class User extends Authenticatable
     public function karyaSiswas(): HasMany
     {
         return $this->hasMany(KaryaSiswa::class);
+    }
+
+    public function teamKaryaSiswas(): BelongsToMany
+    {
+        return $this->belongsToMany(KaryaSiswa::class, 'karya_siswa_members', 'user_id', 'karya_siswa_id')
+            ->withPivot(['peran', 'urutan'])
+            ->withTimestamps();
     }
 }

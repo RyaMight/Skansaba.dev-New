@@ -199,7 +199,22 @@
                                         @endif
                                     </div>
                                     <div class="p-4">
-                                        <h3 class="type-card-title-xs text-gray-900 dark:text-gray-50 truncate group-hover:text-sky-600 transition">{{ $item->judul }}</h3>
+                                        <div class="flex items-start justify-between gap-2">
+                                            <h3 class="type-card-title-xs text-gray-900 dark:text-gray-50 truncate group-hover:text-sky-600 transition">{{ $item->judul }}</h3>
+                                            @if($item->isTeam())
+                                                <span class="px-2 py-0.5 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 rounded-full text-[10px] font-bold shrink-0">{{ __('Team') }}</span>
+                                            @endif
+                                        </div>
+                                        @if($item->isTeam())
+                                            @php
+                                                $roleInTeam = $item->user_id === $profileUser->id
+                                                    ? ($item->peran_pembuat ?: __('Pembuat Utama'))
+                                                    : ($item->members->firstWhere('id', $profileUser->id)?->pivot?->peran ?: __('Anggota Tim'));
+                                            @endphp
+                                            <p class="text-[11px] text-sky-700 dark:text-sky-300 font-medium mt-0.5 truncate">
+                                                {{ $roleInTeam }}{{ $item->nama_tim ? ' · ' . $item->nama_tim : '' }}
+                                            </p>
+                                        @endif
                                         @if(count($item->tags ?? []))
                                             <div class="flex flex-wrap gap-1 mt-1.5">
                                                 @foreach(array_slice($item->tags, 0, 3) as $tag)

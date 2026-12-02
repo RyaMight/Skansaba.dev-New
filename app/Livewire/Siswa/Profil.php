@@ -134,12 +134,12 @@ class Profil extends Component
 
     public function render()
     {
-        $karyaCount = KaryaSiswa::where('user_id', $this->user->id)->published()->count();
-        $draftCount = KaryaSiswa::where('user_id', $this->user->id)->draft()->count();
-        $reviewCount = KaryaSiswa::where('user_id', $this->user->id)->inReview()->count();
-        $archivedCount = KaryaSiswa::where('user_id', $this->user->id)->archived()->count();
+        $karyaCount = KaryaSiswa::forContributor($this->user->id)->published()->count();
+        $draftCount = KaryaSiswa::forContributor($this->user->id)->draft()->count();
+        $reviewCount = KaryaSiswa::forContributor($this->user->id)->inReview()->count();
+        $archivedCount = KaryaSiswa::forContributor($this->user->id)->archived()->count();
 
-        $karyas = KaryaSiswa::where('user_id', $this->user->id)->latest()->take(3)->get();
+        $karyas = KaryaSiswa::forContributor($this->user->id)->latest()->take(3)->get();
 
         return view('livewire.siswa.profil', [
             'karyaCount' => $karyaCount ?: 8,

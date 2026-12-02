@@ -524,18 +524,27 @@
         @else
             {{-- Toolbar: Pencarian & Filter --}}
             <div class="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200 dark:border-gray-800 p-4 mb-6 shadow-xs">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {{-- Search Input --}}
                 <div class="relative sm:col-span-2 lg:col-span-2">
                     <input 
                         type="text" 
                         wire:model.live.debounce.300ms="search" 
-                        placeholder="{{ __('Cari judul proyek, nama siswa, atau kelas...') }}" 
+                        placeholder="{{ __('Cari judul proyek, tim, nama siswa, atau kelas...') }}" 
                         class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
                     >
                     <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
+                </div>
+
+                {{-- Filter Tipe Karya --}}
+                <div>
+                    <select wire:model.live="filterTipe" class="w-full px-3 py-2 text-xs border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none bg-white">
+                        <option value="">{{ __('Semua Tipe') }}</option>
+                        <option value="personal">{{ __('Karya Personal') }}</option>
+                        <option value="team">{{ __('Karya Team') }}</option>
+                    </select>
                 </div>
 
                 {{-- Filter Kategori --}}
@@ -625,11 +634,21 @@
                                         @else {{ __('Draft') }} @endif
                                     </span>
 
-                                    @if($karya->kategori)
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 dark:bg-gray-900/90 text-slate-700 dark:text-gray-200 shadow-2xs border border-slate-200/60 dark:border-gray-700">
-                                            {{ ucfirst($karya->kategori) }}
-                                        </span>
-                                    @endif
+                                    <div class="flex items-center gap-1.5">
+                                        @if($karya->isTeam())
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-600/95 text-white shadow-2xs">
+                                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                </svg>
+                                                <span>{{ __('Team') }}</span>
+                                            </span>
+                                        @endif
+                                        @if($karya->kategori)
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 dark:bg-gray-900/90 text-slate-700 dark:text-gray-200 shadow-2xs border border-slate-200/60 dark:border-gray-700">
+                                                {{ ucfirst($karya->kategori) }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
 
@@ -639,10 +658,16 @@
                                     {{ $karya->judul }}
                                 </h3>
 
-                                <div class="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-gray-400 mt-1">
-                                    <span class="font-medium text-slate-700 dark:text-gray-200">{{ $karya->nama_siswa }}</span>
-                                    <span>•</span>
-                                    <span>{{ $karya->kelas ?: 'RPL' }}</span>
+                                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-gray-400 mt-1">
+                                    @if($karya->isTeam())
+                                        <span class="font-medium text-slate-700 dark:text-gray-200">{{ $karya->nama_tim ?: $karya->nama_siswa }}</span>
+                                        <span>•</span>
+                                        <span class="text-sky-600 dark:text-sky-400 font-semibold">{{ $karya->contributorsCount() }} {{ __('kontributor') }}</span>
+                                    @else
+                                        <span class="font-medium text-slate-700 dark:text-gray-200">{{ $karya->nama_siswa }}</span>
+                                        <span>•</span>
+                                        <span>{{ $karya->kelas ?: 'RPL' }}</span>
+                                    @endif
                                     @if($karya->tahun)
                                         <span>•</span>
                                         <span>{{ $karya->tahun }}</span>
@@ -731,7 +756,34 @@
                         {{-- Card Footer: Aksi Karya Siswa --}}
                         <div class="px-4 sm:px-5 py-3.5 bg-slate-50 dark:bg-gray-800/80 border-t border-slate-100 dark:border-gray-800 flex items-center justify-between gap-3 mt-auto">
                             @if(auth()->user()->role === 'siswa')
-                                @if($karya->status === 'draft')
+                                @if(auth()->id() !== $karya->user_id)
+                                    @if($karya->status === 'published')
+                                        <a 
+                                            href="{{ route('karya.detail', $karya->id) }}" 
+                                            target="_blank"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 border border-sky-200/80 dark:border-sky-500/20 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/20 transition cursor-pointer shrink-0"
+                                        >
+                                            <span>{{ __('Lihat Publik') }}</span>
+                                            <span class="text-[10px]">&nearr;</span>
+                                        </a>
+                                    @else
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-gray-300 bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg truncate" title="{{ __('Hanya pembuat utama yang dapat mengubah atau mengajukan karya tim ini.') }}">
+                                            {{ __('Anggota Tim • Dikelola :nama', ['nama' => \Illuminate\Support\Str::words($karya->nama_siswa, 2, '')]) }}
+                                        </span>
+                                    @endif
+
+                                    <button 
+                                        type="button" 
+                                        wire:click="openDetailModal({{ $karya->id }})" 
+                                        class="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
+                                    >
+                                        <svg class="w-3.5 h-3.5 text-slate-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>
+                                        <span>{{ __('Detail') }}</span>
+                                    </button>
+                                @elseif($karya->status === 'draft')
                                     <div class="flex items-center gap-1.5 shrink-0">
                                         <button 
                                             type="button" 
@@ -1008,12 +1060,18 @@
                     {{-- Info Siswa & Proyek --}}
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 dark:bg-gray-800/80 rounded-xl border border-slate-200/80 dark:border-gray-700">
                         <div>
-                            <span class="text-slate-400 block mb-0.5">{{ __('Siswa Pembuat') }}</span>
+                            <span class="text-slate-400 block mb-0.5">{{ $detailKarya->isTeam() ? __('Pembuat Utama') : __('Siswa Pembuat') }}</span>
                             <span class="font-bold text-slate-900 dark:text-gray-50">{{ $detailKarya->nama_siswa }}</span>
                         </div>
                         <div>
-                            <span class="text-slate-400 block mb-0.5">{{ __('Kelas') }}</span>
-                            <span class="font-semibold text-slate-800 dark:text-gray-200">{{ $detailKarya->kelas ?: '-' }}</span>
+                            <span class="text-slate-400 block mb-0.5">{{ $detailKarya->isTeam() ? __('Tipe / Tim') : __('Kelas') }}</span>
+                            <span class="font-semibold text-slate-800 dark:text-gray-200">
+                                @if($detailKarya->isTeam())
+                                    {{ __('Team') }}{{ $detailKarya->nama_tim ? ' • ' . $detailKarya->nama_tim : '' }}
+                                @else
+                                    {{ $detailKarya->kelas ?: '-' }}
+                                @endif
+                            </span>
                         </div>
                         <div>
                             <span class="text-slate-400 block mb-0.5">{{ __('Tahun') }}</span>
@@ -1024,6 +1082,37 @@
                             <span class="font-semibold text-slate-800 dark:text-gray-200">{{ $detailKarya->published_at ? $detailKarya->published_at->translatedFormat('d M Y') : __('Belum') }}</span>
                         </div>
                     </div>
+
+                    @if($detailKarya->isTeam())
+                        <div class="p-4 rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800/40 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-gray-200">{{ __('Kontributor Tim') }}</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30">
+                                    {{ $detailKarya->contributorsCount() }} {{ __('Anggota') }}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-slate-900 dark:text-gray-50 truncate">{{ $detailKarya->user?->name ?? $detailKarya->nama_siswa }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $detailKarya->peran_pembuat ?: __('Pembuat Utama') }}</p>
+                                    </div>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Lead') }}</span>
+                                </div>
+                                @foreach($detailKarya->members as $member)
+                                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-slate-900 dark:text-gray-50 truncate">{{ $member->name }}</p>
+                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $member->pivot?->peran ?: ($member->kelas ?: __('Anggota Tim')) }}</p>
+                                        </div>
+                                        @if($member->kelas)
+                                            <span class="text-[10px] font-semibold text-slate-500 dark:text-gray-400 shrink-0">{{ $member->kelas }}</span>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
                     {{-- Demo & Repository Links --}}
                     @if($detailKarya->url_demo || $detailKarya->url_repo)
@@ -1306,6 +1395,196 @@
                             class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl focus:ring-2 focus:ring-sky-500 focus:outline-none"
                         >
                         @error('judul') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    {{-- Tipe Karya (Personal vs Team) --}}
+                    <div class="space-y-2.5">
+                        <label class="block text-xs font-bold text-slate-700 dark:text-gray-200 uppercase tracking-wider">
+                            {{ __('Tipe Karya') }} <span class="text-rose-500">*</span>
+                        </label>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button
+                                type="button"
+                                wire:click="$set('tipe_karya', 'personal')"
+                                aria-pressed="{{ $tipe_karya === 'personal' ? 'true' : 'false' }}"
+                                @class([
+                                    'flex items-center gap-3 p-3.5 rounded-xl border text-left transition cursor-pointer',
+                                    'border-sky-500 bg-sky-50/70 dark:bg-sky-500/10 ring-1 ring-sky-500/40' => $tipe_karya === 'personal',
+                                    'border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 hover:border-slate-300 dark:hover:border-gray-600' => $tipe_karya !== 'personal',
+                                ])
+                            >
+                                <span @class([
+                                    'w-9 h-9 rounded-lg flex items-center justify-center shrink-0',
+                                    'bg-sky-600 text-white' => $tipe_karya === 'personal',
+                                    'bg-slate-100 dark:bg-gray-800 text-slate-500 dark:text-gray-400' => $tipe_karya !== 'personal',
+                                ])>
+                                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-xs font-bold text-slate-900 dark:text-gray-50">{{ __('Karya Personal') }}</span>
+                                    <span class="block text-[11px] text-slate-500 dark:text-gray-400">{{ __('Dikerjakan mandiri oleh 1 siswa') }}</span>
+                                </span>
+                            </button>
+
+                            <button
+                                type="button"
+                                wire:click="$set('tipe_karya', 'team')"
+                                aria-pressed="{{ $tipe_karya === 'team' ? 'true' : 'false' }}"
+                                @class([
+                                    'flex items-center gap-3 p-3.5 rounded-xl border text-left transition cursor-pointer',
+                                    'border-sky-500 bg-sky-50/70 dark:bg-sky-500/10 ring-1 ring-sky-500/40' => $tipe_karya === 'team',
+                                    'border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800/50 hover:border-slate-300 dark:hover:border-gray-600' => $tipe_karya !== 'team',
+                                ])
+                            >
+                                <span @class([
+                                    'w-9 h-9 rounded-lg flex items-center justify-center shrink-0',
+                                    'bg-sky-600 text-white' => $tipe_karya === 'team',
+                                    'bg-slate-100 dark:bg-gray-800 text-slate-500 dark:text-gray-400' => $tipe_karya !== 'team',
+                                ])>
+                                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-xs font-bold text-slate-900 dark:text-gray-50">{{ __('Karya Team') }}</span>
+                                    <span class="block text-[11px] text-slate-500 dark:text-gray-400">{{ __('Kolaborasi bersama tim siswa RPL') }}</span>
+                                </span>
+                            </button>
+                        </div>
+                        @error('tipe_karya') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+
+                        @if($tipe_karya === 'team')
+                            <div wire:key="team-composition-panel" class="p-4 rounded-xl border border-sky-200/80 dark:border-sky-800/70 bg-slate-50/80 dark:bg-gray-800/50 space-y-3.5">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                        <p class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">{{ __('Anggota Tim & Kontributor') }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 mt-0.5">{{ __('Karya ini otomatis tampil di Profil Publik dan daftar Karya Saya seluruh anggota tim.') }}</p>
+                                    </div>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30 shrink-0">
+                                        {{ 1 + count($team_members) }} {{ __('Anggota') }}
+                                    </span>
+                                </div>
+
+                                {{-- Nama Tim (Opsional) --}}
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 dark:text-gray-300 uppercase tracking-wider mb-1">
+                                        {{ __('Nama Tim (Opsional)') }}
+                                    </label>
+                                    <input
+                                        type="text"
+                                        wire:model="nama_tim"
+                                        placeholder="{{ __('Contoh: Tim Skansaba Labs') }}"
+                                        class="w-full px-3 py-2 text-xs border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                    >
+                                    @error('nama_tim') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                                </div>
+
+                                {{-- Pembuat Utama (Terkunci) --}}
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                                    <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                                        <div class="w-8 h-8 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                            {{ $teamCreator ? $teamCreator->initials() : 'U' }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $teamCreator?->name }}</span>
+                                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Pembuat Utama') }}</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $teamCreator?->kelas ?: 'RPL' }} • {{ __('Dapat edit & ajukan verifikasi') }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="sm:w-48 shrink-0">
+                                        <input
+                                            type="text"
+                                            wire:model="peran_pembuat"
+                                            placeholder="{{ __('Peran Anda (mis. Project Lead)') }}"
+                                            class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-gray-700 bg-slate-50 dark:bg-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                        >
+                                    </div>
+                                </div>
+                                @error('peran_pembuat') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+
+                                {{-- Pencarian & Pilih Anggota Siswa --}}
+                                <div class="space-y-2">
+                                    <div class="relative">
+                                        <input
+                                            type="text"
+                                            wire:model.live.debounce.250ms="memberSearch"
+                                            placeholder="{{ __('Cari nama, kelas, atau @username siswa RPL untuk ditambahkan...') }}"
+                                            class="w-full pl-8 pr-3 py-2 text-xs border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                        >
+                                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                        </svg>
+                                    </div>
+
+                                    @if($availableTeamStudents->isNotEmpty())
+                                        <div class="flex flex-wrap gap-1.5">
+                                            @foreach($availableTeamStudents as $candidate)
+                                                <button
+                                                    type="button"
+                                                    wire:key="candidate-{{ $candidate->id }}"
+                                                    wire:click="addTeamMember({{ $candidate->id }})"
+                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white dark:bg-gray-800 text-slate-700 dark:text-gray-200 border border-slate-200 dark:border-gray-700 hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300 transition cursor-pointer"
+                                                >
+                                                    <span>+ {{ $candidate->name }}</span>
+                                                    @if($candidate->kelas)
+                                                        <span class="text-slate-400 dark:text-gray-500">({{ $candidate->kelas }})</span>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+                                    @elseif(trim($memberSearch) !== '')
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 italic">{{ __('Tidak ada siswa yang cocok dengan pencarian.') }}</p>
+                                    @endif
+                                </div>
+
+                                {{-- Daftar Anggota Terpilih --}}
+                                @if(count($team_members) > 0)
+                                    <div class="space-y-2">
+                                        @foreach($team_members as $idx => $member)
+                                            <div wire:key="selected-member-{{ $member['user_id'] }}" class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                                                <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                                                    <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                                        {{ $member['initials'] ?? 'S' }}
+                                                    </div>
+                                                    <div class="min-w-0">
+                                                        <p class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $member['name'] }}</p>
+                                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">
+                                                            {{ '@' . ($member['username'] ?: $member['user_id']) }}
+                                                            @if(!empty($member['kelas'])) • {{ $member['kelas'] }} @endif
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div class="flex items-center gap-2 sm:w-56 shrink-0">
+                                                    <input
+                                                        type="text"
+                                                        wire:model="team_members.{{ $idx }}.peran"
+                                                        placeholder="{{ __('Peran (mis. Frontend / UI-UX)') }}"
+                                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-gray-700 bg-slate-50 dark:bg-gray-900 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                                                    >
+                                                    <button
+                                                        type="button"
+                                                        wire:click="removeTeamMember({{ $idx }})"
+                                                        class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition cursor-pointer shrink-0"
+                                                        title="{{ __('Hapus anggota') }}"
+                                                    >
+                                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+
+                                @error('team_members') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+                                @error('team_members.*.user_id') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+                                @error('team_members.*.peran') <p class="text-xs text-rose-500">{{ $message }}</p> @enderror
+                            </div>
+                        @endif
                     </div>
 
                     {{-- Kategori & Kategori Lainnya --}}

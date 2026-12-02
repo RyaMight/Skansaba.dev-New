@@ -17,7 +17,9 @@ class StoreKaryaSiswaRequest extends FormRequest
             'judul' => ['required', 'string', 'max:255'],
             'deskripsi' => ['required', 'string', 'min:10'],
             'kategori' => ['required', 'string', 'max:255'], // web, mobile, ... or free text
-            'tahun' => ['required', 'integer', 'min:2000', 'max:' . (date('Y') + 1)],
+            'tipe_karya' => ['nullable', 'in:personal,team'],
+            'nama_tim' => ['nullable', 'string', 'max:100'],
+            'tahun' => ['required', 'integer', 'min:2000', 'max:'.(date('Y') + 1)],
             'gambar' => ['nullable', 'string'], // Base64 from cropper
             'url_demo' => ['nullable', 'url', 'max:255'],
             'url_repo' => ['nullable', 'url', 'max:255'],

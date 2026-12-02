@@ -28,14 +28,14 @@ class ProfilDashboard extends Component
         Auth::setUser($this->user);
         $userId = $this->user->id;
 
-        $karyaCount = KaryaSiswa::where('user_id', $userId)->published()->count();
-        $draftCount = KaryaSiswa::where('user_id', $userId)->draft()->count();
-        $reviewCount = KaryaSiswa::where('user_id', $userId)->inReview()->count();
-        $archivedCount = KaryaSiswa::where('user_id', $userId)->archived()->count();
+        $karyaCount = KaryaSiswa::forContributor($userId)->published()->count();
+        $draftCount = KaryaSiswa::forContributor($userId)->draft()->count();
+        $reviewCount = KaryaSiswa::forContributor($userId)->inReview()->count();
+        $archivedCount = KaryaSiswa::forContributor($userId)->archived()->count();
 
         $prestasiCount = Prestasi::where('user_id', $userId)->published()->count();
 
-        $karyaTerbaru = KaryaSiswa::where('user_id', $userId)->latest()->take(5)->get();
+        $karyaTerbaru = KaryaSiswa::forContributor($userId)->withCount('members')->latest()->take(5)->get();
 
         $prestasiTerbaru = Prestasi::where('user_id', $userId)
             ->published()
@@ -46,7 +46,10 @@ class ProfilDashboard extends Component
         $isModerator = $this->user->isModerator();
 
         $moderatorPendingCount = $isModerator
-            ? KaryaSiswa::where('status', 'review')->where('user_id', '!=', $userId)->count()
+            ? KaryaSiswa::where('status', 'review')
+                ->where('user_id', '!=', $userId)
+                ->whereDoesntHave('members', fn ($q) => $q->where('users.id', $userId))
+                ->count()
             : 0;
 
         $moderatorFailedLogins = $isModerator

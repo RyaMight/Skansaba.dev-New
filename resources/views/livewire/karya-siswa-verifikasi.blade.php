@@ -182,6 +182,11 @@
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
                                                     {{ __('Menunggu Verifikasi') }}
                                                 </span>
+                                                @if($karya->isTeam())
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30">
+                                                        {{ __('Team') }}{{ $karya->nama_tim ? ' · ' . $karya->nama_tim : '' }}
+                                                    </span>
+                                                @endif
                                                 @if($karya->kategori)
                                                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300">
                                                         {{ ucfirst($karya->kategori) }}
@@ -196,6 +201,19 @@
                                                 <span>•</span>
                                                 <span>{{ __('Diajukan') }} {{ $karya->updated_at->diffForHumans() }}</span>
                                             </div>
+                                            @if($karya->isTeam() && $karya->members->isNotEmpty())
+                                                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                                                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ __('Anggota Tim:') }}</span>
+                                                    @foreach($karya->members as $member)
+                                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-200 border border-slate-200/70 dark:border-gray-700">
+                                                            <span>{{ $member->name }}</span>
+                                                            @if($member->pivot?->peran)
+                                                                <span class="text-slate-400 dark:text-gray-400">({{ $member->pivot->peran }})</span>
+                                                            @endif
+                                                        </span>
+                                                    @endforeach
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
 
@@ -377,7 +395,7 @@
     {{-- MODAL CUSTOM 2: Preview Karya Lengkap (Tengah Layar) --}}
     @if($previewId)
         @php
-            $previewItem = \App\Models\KaryaSiswa::with('user')->find($previewId);
+            $previewItem = \App\Models\KaryaSiswa::with(['user', 'members'])->find($previewId);
         @endphp
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
             <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-2xs transition-opacity" wire:click="closePreviewModal"></div>
