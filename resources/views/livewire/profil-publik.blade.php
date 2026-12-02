@@ -154,50 +154,7 @@
                     @else
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             @foreach($karya as $item)
-                                <a href="{{ route('karya.detail', $item->id) }}" class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden hover:shadow-md hover:border-sky-200 transition group">
-                                    <div class="aspect-video bg-slate-100 overflow-hidden flex items-center justify-center">
-                                        @if($item->gambar_url)
-                                            <img src="{{ $item->gambar_url }}" alt="{{ $item->judul }}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
-                                        @else
-                                            <svg class="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
-                                            </svg>
-                                        @endif
-                                    </div>
-                                    <div class="p-4">
-                                        <div class="flex items-start justify-between gap-2">
-                                            <h3 class="type-card-title-xs text-gray-900 dark:text-gray-50 truncate group-hover:text-sky-600 transition">{{ $item->judul }}</h3>
-                                            @if($item->isTeam())
-                                                <span class="px-2 py-0.5 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 rounded-full text-[10px] font-bold shrink-0">{{ __('Team') }}</span>
-                                            @endif
-                                        </div>
-                                        @if($item->isTeam())
-                                            @php
-                                                $roleInTeam = $item->user_id === $profileUser->id
-                                                    ? ($item->peran_pembuat ?: __('Uploader'))
-                                                    : ($item->members->firstWhere('id', $profileUser->id)?->pivot?->peran ?: __('Anggota Tim'));
-                                            @endphp
-                                            <p class="text-[11px] text-sky-700 dark:text-sky-300 font-medium mt-0.5 truncate">
-                                                {{ $roleInTeam }}{{ $item->nama_tim ? ' · ' . $item->nama_tim : '' }}
-                                            </p>
-                                        @endif
-                                        @if(count($item->tags ?? []))
-                                            <div class="flex flex-wrap gap-1 mt-1.5">
-                                                @foreach(array_slice($item->tags, 0, 3) as $tag)
-                                                    <span class="px-1.5 py-0.5 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-100 dark:border-sky-500/30 rounded text-[10px] font-bold">{{ $tag }}</span>
-                                                @endforeach
-                                            </div>
-                                        @endif
-                                        <p class="type-body-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">{{ $item->deskripsi_singkat ?: $item->deskripsi_excerpt }}</p>
-                                        @if($item->teknologi && is_array($item->teknologi) && count($item->teknologi))
-                                            <div class="flex flex-wrap gap-1 mt-2.5">
-                                                @foreach(array_slice($item->teknologi, 0, 4) as $tech)
-                                                    <span class="inline-flex px-2 py-0.5 bg-sky-50 dark:bg-sky-500/10 text-sky-700 border border-sky-200/60 rounded text-[10px] font-bold">{{ $tech }}</span>
-                                                @endforeach
-                                            </div>
-                                        @endif
-                                    </div>
-                                </a>
+                                <x-karya-card :item="$item" :index="$loop->index" />
                             @endforeach
                         </div>
                     @endif

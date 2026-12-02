@@ -34,7 +34,8 @@ class ProfilPublik extends Component
         $this->profileUser = $user;
 
         $this->karya = KaryaSiswa::forContributor($user->id)
-            ->with('members:id,name')
+            ->with(['user', 'members'])
+            ->withCount('members')
             ->published()
             ->latest('published_at')
             ->take(6)
