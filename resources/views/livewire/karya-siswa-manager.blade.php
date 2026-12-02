@@ -494,7 +494,7 @@
                                                 <span>{{ __('Lihat Detail') }}</span>
                                             </button>
 
-                                            @if($log->status === 'rejected' || $log->karyaSiswa->status === 'draft')
+                                            @if(auth()->user()->role === 'siswa' && $log->karyaSiswa->user_id === auth()->id() && $log->karyaSiswa->status === 'draft')
                                                 <button 
                                                     type="button" 
                                                     wire:click="openEditModal({{ $log->karya_siswa_id }})"
@@ -747,6 +747,16 @@
                                                         {{ __('Menunggu kurasi admin di menu Verifikasi.') }}
                                                     @endif
                                                 </span>
+                                            </div>
+                                        </div>
+                                    @elseif($karya->catatan_admin)
+                                        <div class="flex items-start gap-2 p-2.5 rounded-lg bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/50">
+                                            <svg class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                            </svg>
+                                            <div class="text-[11px] leading-snug min-w-0">
+                                                <span class="font-bold text-rose-800 dark:text-rose-300 block">{{ __('Butuh Perbaikan (Draft)') }}</span>
+                                                <span class="text-rose-700 dark:text-rose-200 line-clamp-2 block mt-0.5">{{ $karya->catatan_admin }}</span>
                                             </div>
                                         </div>
                                     @else
@@ -1222,7 +1232,7 @@
 
                 {{-- Modal Footer --}}
                 <div wire:key="modal-detail-karya-footer" class="shrink-0 mt-auto px-6 py-3.5 border-t border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-800/80 flex flex-wrap items-center justify-between gap-2">
-                    @if(auth()->user()->role !== 'siswa' || $detailKarya->status !== 'review')
+                    @if(auth()->user()->role !== 'siswa' || ($detailKarya->user_id === auth()->id() && $detailKarya->status !== 'review'))
                         <button 
                             type="button" 
                             wire:click="confirmDelete({{ $detailKarya->id }})" 
@@ -1233,12 +1243,16 @@
                             </svg>
                             <span>{{ __('Hapus Karya Ini') }}</span>
                         </button>
-                    @else
+                    @elseif($detailKarya->user_id === auth()->id())
                         <div class="inline-flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400 font-medium">
                             <svg class="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                             </svg>
                             <span>{{ __('Terkunci dari perubahan selama proses verifikasi') }}</span>
+                        </div>
+                    @else
+                        <div class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-gray-400 font-medium">
+                            <span>{{ __('Dikelola oleh pembuat utama tim') }}</span>
                         </div>
                     @endif
 
@@ -1266,7 +1280,7 @@
 
                             <button
                                 type="button"
-                                wire:click="submitDraft({{ $detailKarya->id }})"
+                                wire:click="confirmSubmitDraft({{ $detailKarya->id }})"
                                 class="inline-flex items-center gap-1.5 px-4 py-2 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white rounded-lg text-xs font-bold transition shadow-2xs cursor-pointer"
                             >
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
@@ -1434,6 +1448,18 @@
 
                 {{-- Modal Body Form --}}
                 <div wire:key="modal-buat-karya-body" class="flex-1 min-h-0 p-6 overflow-y-auto space-y-5">
+                    @if($editingKaryaId && $editingCatatanAdmin)
+                        <div class="p-3.5 rounded-xl bg-rose-50/90 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-xs">
+                            <div class="flex items-center gap-1.5 font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider text-[11px] mb-1">
+                                <svg class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                                <span>{{ __('Catatan Perbaikan dari Peninjau') }}</span>
+                            </div>
+                            <p class="text-rose-900 dark:text-rose-100 whitespace-pre-line leading-relaxed">{{ $editingCatatanAdmin }}</p>
+                        </div>
+                    @endif
+
                     {{-- Judul Karya --}}
                     <div>
                         <div class="flex items-center gap-1.5 mb-1.5">
@@ -1554,9 +1580,13 @@
                                 {{-- Pembuat Utama (Terkunci) --}}
                                 <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800">
                                     <div class="flex items-center gap-2.5 flex-1 min-w-0">
-                                        <div class="w-8 h-8 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                                            {{ $teamCreator ? $teamCreator->initials() : 'U' }}
-                                        </div>
+                                        @if($teamCreator?->photo_url)
+                                            <img src="{{ $teamCreator->photo_url }}" alt="{{ $teamCreator->name }}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-gray-700">
+                                        @else
+                                            <div class="w-8 h-8 rounded-lg bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                                {{ $teamCreator ? $teamCreator->initials() : 'U' }}
+                                            </div>
+                                        @endif
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5">
                                                 <span class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $teamCreator?->name }}</span>
@@ -1616,9 +1646,13 @@
                                                     class="w-full flex items-center justify-between gap-3 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-sky-400 dark:hover:border-sky-500 hover:bg-sky-50/40 dark:hover:bg-sky-500/10 text-left transition cursor-pointer group"
                                                 >
                                                     <div class="flex items-center gap-2.5 flex-1 min-w-0">
-                                                        <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-gray-700 text-slate-700 dark:text-gray-200 group-hover:bg-sky-600 group-hover:text-white text-xs font-bold flex items-center justify-center transition-colors shrink-0">
-                                                            {{ $candidate->initials() }}
-                                                        </div>
+                                                        @if($candidate->photo_url)
+                                                            <img src="{{ $candidate->photo_url }}" alt="{{ $candidate->name }}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-gray-700">
+                                                        @else
+                                                            <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-gray-700 text-slate-700 dark:text-gray-200 group-hover:bg-sky-600 group-hover:text-white text-xs font-bold flex items-center justify-center transition-colors shrink-0">
+                                                                {{ $candidate->initials() }}
+                                                            </div>
+                                                        @endif
                                                         <div class="min-w-0">
                                                             <p class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $candidate->name }}</p>
                                                             <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">
@@ -1644,11 +1678,15 @@
                                 @if(count($team_members) > 0)
                                     <div class="space-y-2">
                                         @foreach($team_members as $idx => $member)
-                                            <div wire:key="selected-member-{{ $member['user_id'] }}" class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                                            <div wire:key="selected-member-{{ $member['user_id'] }}-idx-{{ $idx }}" class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800">
                                                 <div class="flex items-center gap-2.5 flex-1 min-w-0">
-                                                    <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                                                        {{ $member['initials'] ?? 'S' }}
-                                                    </div>
+                                                    @if(!empty($member['photo_url']))
+                                                        <img src="{{ $member['photo_url'] }}" alt="{{ $member['name'] }}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-gray-700">
+                                                    @else
+                                                        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                                            {{ $member['initials'] ?? 'S' }}
+                                                        </div>
+                                                    @endif
                                                     <div class="min-w-0">
                                                         <p class="text-xs font-bold text-slate-900 dark:text-gray-100 truncate">{{ $member['name'] }}</p>
                                                         <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">
@@ -2339,6 +2377,15 @@
                         @error('video_file') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
+
+                @if($errors->any())
+                    <div class="shrink-0 px-6 py-2.5 bg-rose-50 dark:bg-rose-950/40 border-t border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="truncate">{{ __('Belum bisa disimpan:') }} {{ $errors->first() }}</span>
+                    </div>
+                @endif
 
                 {{-- Modal Footer Actions --}}
                 <div wire:key="modal-buat-karya-footer" class="shrink-0 mt-auto flex items-center justify-between px-6 py-4 border-t border-slate-200 dark:border-gray-800 bg-slate-50 dark:bg-gray-800/80">

@@ -7,6 +7,7 @@ use App\Livewire\KaryaSiswaPublic;
 use App\Livewire\KaryaSiswaVerifikasi;
 use App\Livewire\ProfilPublik;
 use App\Livewire\Siswa\ProfilDashboard;
+use App\Models\KaryaLog;
 use App\Models\KaryaSiswa;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -400,4 +401,116 @@ test('team member search displays matching student cards only when searching inc
         ->call('addTeamMember', $candidate->id)
         ->assertSet('memberSearch', '')
         ->assertCount('team_members', 1);
+});
+
+test('editing team karya handles member removal reindexing, revision notes, published lock, and teammate guards', function () {
+    Storage::fake('public');
+
+    $lead = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Ahmad Faiz']);
+    $member1 = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Kalis Lintang']);
+    $member2 = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Dina Nurul']);
+    $member3 = User::factory()->create(['role' => 'siswa', 'status' => 'active', 'name' => 'Budi Santoso']);
+
+    $draftTeam = createTeamKaryaFixture($lead, [
+        ['user' => $member1, 'peran' => 'Frontend'],
+        ['user' => $member2, 'peran' => 'UI/UX'],
+    ], [
+        'judul' => 'Proyek Tim Edit UX',
+        'status' => 'draft',
+        'catatan_admin' => 'Mohon perjelas deskripsi fitur checkout.',
+        'gambar' => 'karya-siswa/cover-old.webp',
+        'screenshots' => ['karya-screenshots/shot-old.webp'],
+        'bukti' => ['karya-bukti/bukti-old.pdf'],
+        'published_at' => null,
+    ]);
+
+    Storage::disk('public')->put('karya-siswa/cover-old.webp', 'cover');
+    Storage::disk('public')->put('karya-screenshots/shot-old.webp', 'shot');
+    Storage::disk('public')->put('karya-bukti/bukti-old.pdf', 'pdf');
+
+    KaryaLog::record(
+        userId: $lead->id,
+        judulKarya: $draftTeam->judul,
+        status: 'rejected',
+        action: 'rejected',
+        catatan: 'Mohon perjelas deskripsi fitur checkout.',
+        karyaId: $draftTeam->id,
+        adminId: null,
+    );
+
+    // Non-creator teammate does NOT see Edit in Keterangan tab or Delete in Detail modal
+    Livewire::actingAs($member1)
+        ->test(KaryaSiswaManager::class)
+        ->call('openDetailModal', $draftTeam->id)
+        ->assertDontSeeHtml('Hapus Karya Ini')
+        ->call('closeDetailModal')
+        ->call('setActiveMenu', 'keterangan')
+        ->assertDontSeeHtml('Perbaiki &amp; Edit Karya');
+
+    // Lead opens Edit modal: sees revision note, removes first member, adds third member, edits remaining role, saves draft
+    Livewire::actingAs($lead)
+        ->test(KaryaSiswaManager::class)
+        ->assertSee('Butuh Perbaikan (Draft)')
+        ->call('openEditModal', $draftTeam->id)
+        ->assertSee('Catatan Perbaikan dari Peninjau')
+        ->assertSee('Mohon perjelas deskripsi fitur checkout.')
+        ->assertCount('team_members', 2)
+        ->call('removeTeamMember', 0)
+        ->assertCount('team_members', 1)
+        ->set('team_members.0.peran', 'Lead UI/UX')
+        ->call('addTeamMember', $member3->id)
+        ->set('team_members.1.peran', 'QA Engineer')
+        ->set('nama_tim', 'Tim Skansaba Revamp')
+        ->call('save', 'draft')
+        ->assertHasNoErrors()
+        ->assertSet('showCreateModal', false);
+
+    $draftTeam->refresh()->load('members');
+    expect($draftTeam->nama_tim)->toBe('Tim Skansaba Revamp')
+        ->and($draftTeam->members)->toHaveCount(2)
+        ->and($draftTeam->members[0]->id)->toBe($member2->id)
+        ->and($draftTeam->members[0]->pivot->peran)->toBe('Lead UI/UX')
+        ->and($draftTeam->members[1]->id)->toBe($member3->id)
+        ->and($draftTeam->members[1]->pivot->peran)->toBe('QA Engineer');
+
+    // Deleting karya also removes screenshots, bukti, and cover from storage
+    Livewire::actingAs($lead)
+        ->test(KaryaSiswaManager::class)
+        ->call('confirmDelete', $draftTeam->id)
+        ->call('delete');
+
+    expect(Storage::disk('public')->exists('karya-siswa/cover-old.webp'))->toBeFalse()
+        ->and(Storage::disk('public')->exists('karya-screenshots/shot-old.webp'))->toBeFalse()
+        ->and(Storage::disk('public')->exists('karya-bukti/bukti-old.pdf'))->toBeFalse();
+
+    // Published karya cannot be edited by siswa even via direct call
+    $publishedTeam = createTeamKaryaFixture($lead, [
+        ['user' => $member1, 'peran' => 'Frontend'],
+    ], ['status' => 'published']);
+
+    Livewire::actingAs($lead)
+        ->test(KaryaSiswaManager::class)
+        ->call('openEditModal', $publishedTeam->id)
+        ->assertSet('showCreateModal', false);
+});
+
+test('upload fields validate invalid files immediately and modal shows validation summary near footer', function () {
+    Storage::fake('public');
+
+    $siswa = User::factory()->create(['role' => 'siswa', 'status' => 'active']);
+    $invalidFile = UploadedFile::fake()->create('malware.exe', 100, 'application/octet-stream');
+
+    // Immediate validation resets bad cover_image & new_screenshots
+    Livewire::actingAs($siswa)
+        ->test(KaryaSiswaManager::class)
+        ->call('openCreateModal')
+        ->set('cover_image', $invalidFile)
+        ->assertHasErrors(['cover_image'])
+        ->assertSet('cover_image', null)
+        ->set('new_screenshots', [$invalidFile])
+        ->assertHasErrors(['new_screenshots.*'])
+        ->assertCount('screenshots', 0)
+        ->call('save', 'draft')
+        ->assertHasErrors(['judul'])
+        ->assertSee('Belum bisa disimpan:');
 });

@@ -438,12 +438,18 @@
                     {{-- Meta Info --}}
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 dark:bg-gray-800 rounded-xl border border-slate-200/80 dark:border-gray-700 text-xs">
                         <div>
-                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ __('Pembuat') }}</span>
+                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ $previewItem?->isTeam() ? __('Pembuat Utama') : __('Pembuat') }}</span>
                             <span class="font-semibold text-slate-800 dark:text-gray-100">{{ $previewItem?->nama_siswa }}</span>
                         </div>
                         <div>
-                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ __('Jurusan') }}</span>
-                            <span class="font-semibold text-slate-800 dark:text-gray-100">RPL</span>
+                            <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ $previewItem?->isTeam() ? __('Tipe / Tim') : __('Jurusan') }}</span>
+                            <span class="font-semibold text-slate-800 dark:text-gray-100">
+                                @if($previewItem?->isTeam())
+                                    {{ __('Team') }}{{ $previewItem->nama_tim ? ' · ' . $previewItem->nama_tim : '' }}
+                                @else
+                                    RPL
+                                @endif
+                            </span>
                         </div>
                         <div>
                             <span class="text-slate-400 dark:text-gray-400 block mb-0.5">{{ __('Tahun Proyek') }}</span>
@@ -454,6 +460,35 @@
                             <span class="font-semibold text-slate-800 dark:text-gray-100">{{ ucfirst($previewItem?->kategori ?? '-') }}</span>
                         </div>
                     </div>
+
+                    @if($previewItem?->isTeam())
+                        <div class="p-4 rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800/40 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-gray-200">{{ __('Kontributor Tim') }}</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30">
+                                    {{ $previewItem->contributorsCount() }} {{ __('Anggota') }}
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-slate-900 dark:text-gray-50 truncate">{{ $previewItem->user?->name ?? $previewItem->nama_siswa }}</p>
+                                        <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $previewItem->peran_pembuat ?: __('Pembuat Utama') }}</p>
+                                    </div>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">{{ __('Lead') }}</span>
+                                </div>
+                                @foreach($previewItem->members as $member)
+                                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700">
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-slate-900 dark:text-gray-50 truncate">{{ $member->name }}</p>
+                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">{{ $member->pivot?->peran ?: __('Anggota Tim') }}</p>
+                                        </div>
+                                        <span class="text-[10px] font-semibold text-slate-500 dark:text-gray-400 shrink-0">RPL</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
                     {{-- Tautan URL --}}
                     @if($previewItem?->url_demo || $previewItem?->url_repo)
@@ -489,6 +524,16 @@
                                         <img src="{{ \Illuminate\Support\Facades\Storage::url($s) }}" class="w-full h-full object-cover">
                                     </a>
                                 @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Video Demo Karya --}}
+                    @if($previewItem?->video_url)
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-900 dark:text-gray-50 uppercase tracking-wider mb-2">{{ __('Video Demo Karya') }}</h4>
+                            <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-gray-700 bg-slate-900">
+                                <video src="{{ $previewItem->video_url }}" class="w-full aspect-video object-contain bg-black" controls preload="metadata" playsinline></video>
                             </div>
                         </div>
                     @endif

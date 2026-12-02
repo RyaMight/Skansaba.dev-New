@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -54,6 +55,8 @@ class KaryaSiswaManager extends Component
     public bool $showCreateModal = false;
 
     public ?int $editingKaryaId = null;
+
+    public ?string $editingCatatanAdmin = null;
 
     public string $judul = '';
 
@@ -275,8 +278,15 @@ class KaryaSiswaManager extends Component
             return;
         }
 
+        if (Auth::user()->role === 'siswa' && $karya->status === 'published') {
+            session()->flash('error', 'Karya yang sudah terpublikasi tidak dapat diedit.');
+
+            return;
+        }
+
         $this->resetForm();
         $this->editingKaryaId = $karya->id;
+        $this->editingCatatanAdmin = $karya->status === 'draft' ? $karya->catatan_admin : null;
         $this->judul = $karya->judul ?? '';
         $this->deskripsi_singkat = $karya->deskripsi_singkat ?? '';
         $this->deskripsi = $karya->deskripsi ?? '';
@@ -328,6 +338,7 @@ class KaryaSiswaManager extends Component
     {
         $this->reset([
             'editingKaryaId',
+            'editingCatatanAdmin',
             'judul',
             'deskripsi_singkat',
             'deskripsi',
@@ -358,8 +369,52 @@ class KaryaSiswaManager extends Component
         $this->resetValidation();
     }
 
+    public function updatedCoverImage(): void
+    {
+        try {
+            $this->validateOnly('cover_image', [
+                'cover_image' => 'nullable|image|max:3072|mimes:jpg,jpeg,png,webp',
+            ], [
+                'cover_image.image' => 'Cover / thumbnail harus berupa berkas gambar.',
+                'cover_image.max' => 'Ukuran gambar cover maksimal 3 MB.',
+                'cover_image.mimes' => 'Format gambar cover harus JPG, PNG, atau WebP.',
+            ]);
+        } catch (ValidationException $e) {
+            $this->cover_image = null;
+            throw $e;
+        }
+    }
+
+    public function updatedVideoFile(): void
+    {
+        try {
+            $this->validateOnly('video_file', [
+                'video_file' => 'nullable|file|max:20480|mimes:mp4,webm,ogg,mov',
+            ], [
+                'video_file.max' => 'Ukuran video demo maksimal 20 MB.',
+                'video_file.mimes' => 'Format video harus MP4, WebM, OGG, atau MOV.',
+            ]);
+        } catch (ValidationException $e) {
+            $this->video_file = null;
+            throw $e;
+        }
+    }
+
     public function updatedNewScreenshots(): void
     {
+        try {
+            $this->validate([
+                'new_screenshots.*' => 'image|max:3072|mimes:jpg,jpeg,png,webp',
+            ], [
+                'new_screenshots.*.image' => 'Tangkapan layar harus berupa berkas gambar.',
+                'new_screenshots.*.max' => 'Ukuran setiap screenshot maksimal 3 MB.',
+                'new_screenshots.*.mimes' => 'Format screenshot harus JPG, PNG, atau WebP.',
+            ]);
+        } catch (ValidationException $e) {
+            $this->new_screenshots = [];
+            throw $e;
+        }
+
         $newFiles = is_array($this->new_screenshots) ? $this->new_screenshots : [$this->new_screenshots];
         $added = 0;
         $ignored = 0;
@@ -384,7 +439,7 @@ class KaryaSiswaManager extends Component
         if ($totalScreenshots > 7) {
             $this->addError('screenshots', 'Maksimal 7 tangkapan layar (screenshot) aplikasi yang diizinkan.');
         } else {
-            $this->resetErrorBag('screenshots');
+            $this->resetErrorBag(['screenshots', 'screenshots.*', 'new_screenshots.*']);
         }
     }
 
@@ -394,25 +449,46 @@ class KaryaSiswaManager extends Component
         if ($totalScreenshots > 7) {
             $this->addError('screenshots', 'Maksimal 7 tangkapan layar (screenshot) aplikasi yang diizinkan.');
         } else {
-            $this->resetErrorBag('screenshots');
+            $this->resetErrorBag(['screenshots', 'screenshots.*']);
         }
     }
 
     public function updatedNewBuktiFiles(): void
     {
+        try {
+            $this->validate([
+                'new_bukti_files.*' => 'file|max:5120|mimes:jpg,jpeg,png,webp,pdf,zip',
+            ], [
+                'new_bukti_files.*.max' => 'Ukuran setiap berkas bukti maksimal 5 MB.',
+                'new_bukti_files.*.mimes' => 'Format berkas bukti harus berupa gambar (JPG, PNG, WebP) atau dokumen (PDF, ZIP).',
+            ]);
+        } catch (ValidationException $e) {
+            $this->new_bukti_files = [];
+            throw $e;
+        }
+
         $newFiles = is_array($this->new_bukti_files) ? $this->new_bukti_files : [$this->new_bukti_files];
+        $ignored = 0;
         foreach ($newFiles as $file) {
-            if ($file && count($this->existing_bukti) + count($this->bukti_files) < 5) {
-                $this->bukti_files[] = $file;
+            if ($file) {
+                if (count($this->existing_bukti) + count($this->bukti_files) < 5) {
+                    $this->bukti_files[] = $file;
+                } else {
+                    $ignored++;
+                }
             }
         }
         $this->new_bukti_files = [];
+
+        if ($ignored > 0) {
+            session()->flash('warning', "Maksimal 5 berkas bukti. {$ignored} berkas tidak ditambahkan karena kuota penuh.");
+        }
 
         $totalBukti = count($this->existing_bukti) + count($this->bukti_files);
         if ($totalBukti > 5) {
             $this->addError('bukti_files', 'Maksimal 5 berkas bukti karya yang diizinkan.');
         } else {
-            $this->resetErrorBag('bukti_files');
+            $this->resetErrorBag(['bukti_files', 'bukti_files.*', 'new_bukti_files.*']);
         }
     }
 
@@ -422,7 +498,7 @@ class KaryaSiswaManager extends Component
         if ($totalBukti > 5) {
             $this->addError('bukti_files', 'Maksimal 5 berkas bukti karya yang diizinkan.');
         } else {
-            $this->resetErrorBag('bukti_files');
+            $this->resetErrorBag(['bukti_files', 'bukti_files.*']);
         }
     }
 
@@ -488,6 +564,7 @@ class KaryaSiswaManager extends Component
             $this->existing_cover = null;
         }
         $this->cover_image = null;
+        $this->resetErrorBag('cover_image');
     }
 
     public function removeScreenshot(int $index): void
@@ -496,6 +573,7 @@ class KaryaSiswaManager extends Component
             unset($this->screenshots[$index]);
             $this->screenshots = array_values($this->screenshots);
         }
+        $this->resetErrorBag(['screenshots', 'screenshots.*', 'new_screenshots.*']);
     }
 
     public function removeExistingScreenshot(int $index): void
@@ -505,6 +583,7 @@ class KaryaSiswaManager extends Component
             unset($this->existing_screenshots[$index]);
             $this->existing_screenshots = array_values($this->existing_screenshots);
         }
+        $this->resetErrorBag(['screenshots', 'screenshots.*', 'new_screenshots.*']);
     }
 
     public function removeBukti(int $index): void
@@ -513,6 +592,7 @@ class KaryaSiswaManager extends Component
             unset($this->bukti_files[$index]);
             $this->bukti_files = array_values($this->bukti_files);
         }
+        $this->resetErrorBag(['bukti_files', 'bukti_files.*', 'new_bukti_files.*']);
     }
 
     public function removeExistingBukti(int $index): void
@@ -522,11 +602,13 @@ class KaryaSiswaManager extends Component
             unset($this->existing_bukti[$index]);
             $this->existing_bukti = array_values($this->existing_bukti);
         }
+        $this->resetErrorBag(['bukti_files', 'bukti_files.*', 'new_bukti_files.*']);
     }
 
     public function removeVideoFile(): void
     {
         $this->video_file = null;
+        $this->resetErrorBag('video_file');
     }
 
     public function removeExistingVideo(): void
@@ -535,6 +617,7 @@ class KaryaSiswaManager extends Component
             $this->filesToDelete[] = $this->existing_video;
             $this->existing_video = null;
         }
+        $this->resetErrorBag('video_file');
     }
 
     /**
@@ -593,6 +676,7 @@ class KaryaSiswaManager extends Component
 
         $karya->update([
             'status' => 'review',
+            'catatan_admin' => null,
             'updated_at' => now(),
         ]);
 
@@ -731,7 +815,7 @@ class KaryaSiswaManager extends Component
             $gambarPath = $this->existing_cover;
             if ($this->cover_image) {
                 if ($this->existing_cover) {
-                    app(ImageService::class)->delete($this->existing_cover);
+                    $this->filesToDelete[] = $this->existing_cover;
                 }
                 $gambarPath = app(ImageService::class)->processAndStore(
                     $this->cover_image,
@@ -774,7 +858,7 @@ class KaryaSiswaManager extends Component
             $videoPath = $this->existing_video;
             if ($this->video_file) {
                 if ($this->existing_video) {
-                    Storage::disk('public')->delete($this->existing_video);
+                    $this->filesToDelete[] = $this->existing_video;
                 }
                 $videoPath = $this->video_file->store('karya-video', 'public');
             }
@@ -805,6 +889,7 @@ class KaryaSiswaManager extends Component
                 'url_repo' => $this->url_repo ?: null,
                 'video_path' => $videoPath,
                 'status' => $status,
+                'catatan_admin' => ($status === 'review') ? null : ($this->editingKaryaId ? $this->editingCatatanAdmin : null),
                 'published_at' => ($status === 'published') ? now() : null,
             ];
 
@@ -823,6 +908,12 @@ class KaryaSiswaManager extends Component
 
                 if ($isSiswa && $existingKarya->status === 'review') {
                     session()->flash('error', 'Karya yang sedang dalam peninjauan tidak dapat diedit karena sudah diajukan.');
+
+                    return;
+                }
+
+                if ($isSiswa && $existingKarya->status === 'published') {
+                    session()->flash('error', 'Karya yang sudah terpublikasi tidak dapat diedit.');
 
                     return;
                 }
@@ -997,11 +1088,26 @@ class KaryaSiswaManager extends Component
                 app(ImageService::class)->delete($karya->gambar);
             }
 
+            // Delete screenshots if present
+            foreach ((array) ($karya->screenshots ?? []) as $shotPath) {
+                if ($shotPath) {
+                    app(ImageService::class)->delete($shotPath);
+                }
+            }
+
+            // Delete bukti files if present
+            foreach ((array) ($karya->bukti ?? []) as $buktiPath) {
+                if ($buktiPath) {
+                    app(ImageService::class)->delete($buktiPath);
+                }
+            }
+
             // Delete demo video if present
             if ($karya->video_path) {
                 app(ImageService::class)->delete($karya->video_path);
             }
 
+            $karya->members()->detach();
             $karya->delete();
 
             session()->flash('message', "Karya \"{$judul}\" berhasil dihapus.");
