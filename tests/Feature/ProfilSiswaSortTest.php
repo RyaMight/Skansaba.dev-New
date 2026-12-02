@@ -44,8 +44,8 @@ test('profil siswa diurutkan berdasarkan jumlah karya published terbanyak', func
     Livewire::test(KaryaSiswaPublic::class)
         ->set('activeTab', 'profil')
         ->assertSeeInOrder([
-            '@siswa-paling-banyak',
-            '@siswa-sedikit',
-            '@siswa-tanpa-karya',
+            'siswa-paling-banyak',
+            'siswa-sedikit',
+            'siswa-tanpa-karya',
         ]);
 });
