@@ -738,10 +738,6 @@
                 class="prestasi-track flex items-stretch gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain touch-pan-x pt-2 pb-2 lg:gap-6"
             >
                 @foreach($prestasiTerbaru as $prestasi)
-                    @php
-                        $badges = array_values(array_filter([$prestasi->tingkat, $prestasi->jenis], fn ($value) => filled($value)));
-                    @endphp
-
                     <div
                         data-reveal
                         @class([
@@ -754,7 +750,7 @@
                             href="{{ route('prestasi.detail', $prestasi->id) }}"
                             data-tilt
                             aria-label="Lihat detail prestasi {{ $prestasi->judul }}"
-                            class="tilt-card group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.10)] transition-[border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-gray-200 hover:shadow-[0_20px_44px_rgba(15,23,42,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-950 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700 dark:focus-visible:outline-white"
+                            class="shine-sweep tilt-card group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.10)] transition-[border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-gray-200 hover:shadow-[0_20px_44px_rgba(15,23,42,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-950 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700 dark:focus-visible:outline-white"
                             >
                             <div class="relative aspect-video overflow-hidden bg-slate-100 dark:bg-gray-800">
                                 @if ($prestasi->gambar_url)
@@ -773,14 +769,12 @@
                                     </div>
                                 @endif
 
-                                @if ($prestasi->tanggal_prestasi)
+                                @if ($prestasi->tingkat)
                                     <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-gray-900 shadow-sm backdrop-blur dark:bg-gray-900/90 dark:text-gray-50">
-                                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M3.75 8.25h16.5M4.5 5.25h15a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75h-15a.75.75 0 01-.75-.75V6a.75.75 0 01.75-.75z" />
+                                        <svg class="h-3.5 w-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M10 1l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.5l-5.2 2.6 1-5.8L1.5 7.2l5.9-.9L10 1z" clip-rule="evenodd"/>
                                         </svg>
-                                        <time datetime="{{ $prestasi->tanggal_prestasi->format('Y-m-d') }}">
-                                            {{ $prestasi->tanggal_prestasi->translatedFormat('d M Y') }}
-                                        </time>
+                                        {{ __(ucfirst($prestasi->tingkat)) }}
                                     </span>
                                 @endif
                             </div>
@@ -796,15 +790,7 @@
                                     </p>
                                 @endif
 
-                                <div class="mt-auto flex items-center justify-between gap-3 pt-5">
-                                    <div class="flex min-w-0 flex-wrap items-center gap-2">
-                                        @foreach ($badges as $badge)
-                                            <span class="rounded-full bg-slate-200/80 px-3 py-1.5 text-xs font-medium capitalize text-slate-700 dark:bg-white/10 dark:text-gray-300">
-                                                {{ $badge }}
-                                            </span>
-                                        @endforeach
-                                    </div>
-
+                                <div class="mt-auto flex items-center justify-end gap-3 pt-5">
                                     <span class="type-link-xs inline-flex shrink-0 items-center gap-1.5 text-gray-950 dark:text-gray-50">
                                         {{ __('Lihat Detail') }}
                                         <svg class="h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">

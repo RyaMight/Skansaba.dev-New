@@ -19,12 +19,11 @@
                 <span class="inline-block px-3 py-1 bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300 text-sm font-bold rounded-full">
                     {{ __(ucfirst($prestasi->tingkat)) }}
                 </span>
-                <span class="type-meta text-gray-500 dark:text-gray-400">{{ $prestasi->tanggal_prestasi->translatedFormat('d F Y') }}</span>
             </div>
 
             <h1 class="type-page-title text-gray-900 dark:text-gray-50 mb-4">{{ $prestasi->judul }}</h1>
 
-            <div class="type-body-sm flex items-center gap-6 text-gray-600 dark:text-gray-300">
+            <div class="type-body-sm flex flex-wrap items-center gap-x-6 gap-y-2 text-gray-600 dark:text-gray-300">
                 <div class="flex items-center gap-2">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
@@ -43,6 +42,14 @@
                     </svg>
                     <span>{{ $prestasi->penyelenggara }}</span>
                 </div>
+                @if($prestasi->tanggal_prestasi)
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M3.75 8.25h16.5M4.5 5.25h15a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75h-15a.75.75 0 01-.75-.75V6a.75.75 0 01.75-.75z"/>
+                        </svg>
+                        <span>{{ $prestasi->tanggal_prestasi->translatedFormat('d F Y') }}</span>
+                    </div>
+                @endif
             </div>
         </div>
     </section>
