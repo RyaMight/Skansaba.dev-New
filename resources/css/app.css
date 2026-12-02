@@ -606,6 +606,68 @@ html.theme-transition footer {
     }
 }
 
+/* Reveal selang-seling: kartu masuk dari ATAS / BAWAH bergantian.
+   Dipakai grid kartu horizontal (mis. Prestasi) supaya animasi
+   kemunculannya lebih jelas dan tidak seragam. */
+[data-reveal].reveal-from-top {
+    transform: translateY(-64px) scale(0.94);
+}
+
+[data-reveal].reveal-from-bottom {
+    transform: translateY(64px) scale(0.94);
+}
+
+[data-reveal].reveal-from-top.is-visible,
+[data-reveal].reveal-from-bottom.is-visible {
+    transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal].reveal-from-top,
+    [data-reveal].reveal-from-bottom {
+        transform: none;
+    }
+}
+
+/* 3D tilt (originkit-style) untuk elemen [data-tilt].
+   JS menulis transform + --tilt-x/--tilt-y; CSS hanya menyediakan
+   konteks 3D dan lapisan glare halus yang mengikuti kursor. */
+.tilt-card {
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.tilt-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+        560px circle at var(--tilt-x, 50%) var(--tilt-y, 50%),
+        rgba(255, 255, 255, 0.12),
+        transparent 45%
+    );
+    transition: opacity 400ms ease;
+}
+
+.tilt-card:hover::after {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tilt-card {
+        will-change: auto;
+    }
+
+    .tilt-card::after {
+        display: none;
+    }
+}
+
 /* ============================================
    Footer maps: kecilkan info window Google Maps
    agar peta tetap terlihat, bukan tertutup kartu alamat.
