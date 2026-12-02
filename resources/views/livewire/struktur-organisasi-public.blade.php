@@ -3,7 +3,7 @@
     <section class="bg-slate-100 dark:bg-gray-950 py-12 lg:py-16">
         <div class="site-container">
 
-            <h1 class="type-page-title text-gray-900 dark:text-gray-50 leading-tight" data-reveal>
+            <h1 class="type-page-title text-center text-gray-900 dark:text-gray-50 leading-tight" data-reveal>
                 {{ __('Guru') }} <span style="color: {{ $globalSettings->primary_color_style }}">{{ __('RPL') }}</span> {{ __('SMK Negeri 1 Bantul') }}
             </h1>
         </div>
