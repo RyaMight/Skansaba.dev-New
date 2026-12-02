@@ -770,10 +770,7 @@
                                 @endif
 
                                 @if ($prestasi->tingkat)
-                                    <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-gray-900 shadow-sm backdrop-blur dark:bg-gray-900/90 dark:text-gray-50">
-                                        <svg class="h-3.5 w-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                            <path fill-rule="evenodd" d="M10 1l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.5l-5.2 2.6 1-5.8L1.5 7.2l5.9-.9L10 1z" clip-rule="evenodd"/>
-                                        </svg>
+                                    <span class="absolute left-3 top-3 inline-flex items-center rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-gray-900 shadow-sm backdrop-blur dark:bg-gray-900/90 dark:text-gray-50">
                                         {{ __(ucfirst($prestasi->tingkat)) }}
                                     </span>
                                 @endif
