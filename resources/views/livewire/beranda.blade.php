@@ -660,7 +660,7 @@
     <section
         id="prestasi"
         aria-labelledby="prestasi-dispatch-heading"
-        class="bg-white py-16 dark:bg-slate-900 lg:py-24"
+        class="group/prestasi bg-white py-16 dark:bg-slate-900 lg:py-24"
         x-data="{
             canScroll: false,
             atStart: true,
@@ -782,18 +782,19 @@
                                     {{ $prestasi->judul }}
                                 </h3>
 
-                                {{-- Deskripsi & aksi: hanya muncul saat hover di desktop.
+                                {{-- Deskripsi & aksi: semua kartu muncul bersamaan saat kursor
+                                     berada di section Prestasi (bukan per kartu agar tidak aneh).
                                      Layar sentuh (tanpa hover) tetap menampilkan semuanya,
                                      konsisten dengan kartu Berita. --}}
-                                <div class="mt-2 grid grid-rows-[1fr] sm:grid-rows-[0fr] sm:group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none">
+                                <div class="mt-2 grid grid-rows-[1fr] sm:grid-rows-[0fr] sm:group-hover/prestasi:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none">
                                     <div class="min-h-0 overflow-hidden">
                                         @if ($prestasi->deskripsi_excerpt)
-                                            <p class="type-body-sm line-clamp-2 text-gray-600 dark:text-gray-300 sm:opacity-0 sm:translate-y-1 sm:transition-all sm:duration-300 sm:ease-out sm:group-hover:opacity-100 sm:group-hover:translate-y-0 motion-reduce:transition-none">
+                                            <p class="type-body-sm line-clamp-2 text-gray-600 dark:text-gray-300 sm:opacity-0 sm:translate-y-1 sm:transition-all sm:duration-300 sm:ease-out sm:group-hover/prestasi:opacity-100 sm:group-hover/prestasi:translate-y-0 motion-reduce:transition-none">
                                                 {{ html_entity_decode($prestasi->deskripsi_excerpt, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                                             </p>
                                         @endif
 
-                                        <div class="flex items-center justify-end pt-3 sm:opacity-0 sm:translate-y-1 sm:transition-all sm:duration-300 sm:ease-out sm:group-hover:opacity-100 sm:group-hover:translate-y-0 motion-reduce:transition-none">
+                                        <div class="flex items-center justify-end pt-3 sm:opacity-0 sm:translate-y-1 sm:transition-all sm:duration-300 sm:ease-out sm:group-hover/prestasi:opacity-100 sm:group-hover/prestasi:translate-y-0 motion-reduce:transition-none">
                                             <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-[11px] font-semibold text-gray-900 transition-colors duration-200 group-hover:bg-slate-200 dark:bg-white/10 dark:text-gray-50 dark:group-hover:bg-white/15">
                                                 {{ __('Lihat Detail') }}
                                                 <svg class="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
