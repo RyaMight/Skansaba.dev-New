@@ -667,15 +667,17 @@ test('draft and review detail button opens authentic preview privately for owner
     ]);
     $draft->members()->sync([$member->id => ['peran' => 'UI/UX', 'urutan' => 1]]);
 
-    // Detail button on owner & teammate draft cards points directly to route('karya.detail')
+    // Detail button on owner & teammate draft cards points directly to route('karya.detail') in same tab
     $previewUrl = route('karya.detail', $draft->id);
-    Livewire::actingAs($owner)
+    $ownerComponent = Livewire::actingAs($owner)
         ->test(KaryaSiswaManager::class)
         ->assertSeeHtml('href="'.$previewUrl.'"');
+    expect($ownerComponent->html())->not->toMatch('/href="'.preg_quote($previewUrl, '/').'"[^>]*target="_blank"/');
 
-    Livewire::actingAs($member)
+    $memberComponent = Livewire::actingAs($member)
         ->test(KaryaSiswaManager::class)
         ->assertSeeHtml('href="'.$previewUrl.'"');
+    expect($memberComponent->html())->not->toMatch('/href="'.preg_quote($previewUrl, '/').'"[^>]*target="_blank"/');
 
     // Owner and teammate can view authentic preview with simple Mode Preview indicator
     $this->actingAs($owner)
@@ -718,16 +720,18 @@ test('verifiers including moderator can view authentic preview for karya in revi
 
     $previewUrl = route('karya.detail', $reviewKarya->id);
 
-    // Owner card Detail links to preview during review
-    Livewire::actingAs($owner)
+    // Owner card Detail links to preview during review in same tab
+    $ownerReviewComponent = Livewire::actingAs($owner)
         ->test(KaryaSiswaManager::class)
         ->assertSeeHtml('href="'.$previewUrl.'"');
+    expect($ownerReviewComponent->html())->not->toMatch('/href="'.preg_quote($previewUrl, '/').'"[^>]*target="_blank"/');
 
-    // Verifikasi page shows direct authentic preview link
-    Livewire::actingAs($moderator)
+    // Verifikasi page shows direct authentic preview link in same tab
+    $verifikasiComponent = Livewire::actingAs($moderator)
         ->test(KaryaSiswaVerifikasi::class)
         ->assertSee('Preview Tampilan Publik')
         ->assertSeeHtml('href="'.$previewUrl.'"');
+    expect($verifikasiComponent->html())->not->toMatch('/href="'.preg_quote($previewUrl, '/').'"[^>]*target="_blank"/');
 
     // Owner, moderator, and guru can access the authentic preview while in review
     $this->actingAs($owner)

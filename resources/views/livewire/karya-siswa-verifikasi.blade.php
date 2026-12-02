@@ -172,11 +172,9 @@
                                     </button>
                                     <a 
                                         href="{{ route('karya.detail', $karya->id) }}" 
-                                        target="_blank"
                                         class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/20 transition shadow-2xs"
                                     >
                                         <span>{{ __('Preview Tampilan Publik') }}</span>
-                                        <span class="text-[10px]">&nearr;</span>
                                     </a>
                                 </div>
                             </div>
@@ -561,11 +559,9 @@
                         @if($previewItem)
                             <a
                                 href="{{ route('karya.detail', $previewItem->id) }}"
-                                target="_blank"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/25 transition shadow-2xs"
                             >
                                 <span>{{ __('Preview Tampilan Publik') }}</span>
-                                <span class="text-[10px]">&nearr;</span>
                             </a>
                         @endif
                         <button 

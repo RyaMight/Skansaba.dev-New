@@ -510,13 +510,13 @@
                                             @if($log->status === 'published' && $log->karyaSiswa->status === 'published')
                                                 <a 
                                                     href="{{ route('karya.detail', $log->karya_siswa_id) }}" 
-                                                    target="_blank"
                                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-xs cursor-pointer"
                                                 >
                                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                                     </svg>
-                                                    <span>{{ __('Lihat di Web ↗') }}</span>
+                                                    <span>{{ __('Lihat di Web') }}</span>
                                                 </a>
                                             @endif
                                         </div>
@@ -781,11 +781,9 @@
                                     @if($karya->status === 'published')
                                         <a 
                                             href="{{ route('karya.detail', $karya->id) }}" 
-                                            target="_blank"
                                             class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 border border-sky-200/80 dark:border-sky-500/20 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/20 transition cursor-pointer shrink-0"
                                         >
                                             <span>{{ __('Lihat Publik') }}</span>
-                                            <span class="text-[10px]">&nearr;</span>
                                         </a>
                                     @else
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:text-gray-300 bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 rounded-lg truncate" title="{{ __('Hanya uploader karya yang dapat mengubah atau mengajukan karya tim ini.') }}">
@@ -808,7 +806,6 @@
                                     @else
                                         <a 
                                             href="{{ route('karya.detail', $karya->id) }}" 
-                                            target="_blank"
                                             class="ml-auto inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
                                             title="{{ __('Lihat preview tampilan asli karya') }}"
                                         >
@@ -832,7 +829,6 @@
                                         </button>
                                         <a 
                                             href="{{ route('karya.detail', $karya->id) }}" 
-                                            target="_blank"
                                             class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
                                             title="{{ __('Lihat preview tampilan asli karya saat dipublikasikan') }}"
                                         >
@@ -877,11 +873,9 @@
                                     @else
                                         <a 
                                             href="{{ route('karya.detail', $karya->id) }}" 
-                                            target="_blank"
                                             class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 border border-sky-200/80 dark:border-sky-500/20 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/20 transition cursor-pointer shrink-0"
                                         >
                                             <span>{{ __('Lihat Publik') }}</span>
-                                            <span class="text-[10px]">&nearr;</span>
                                         </a>
                                     @endif
 
@@ -889,7 +883,6 @@
                                         @if($karya->status === 'review')
                                             <a 
                                                 href="{{ route('karya.detail', $karya->id) }}" 
-                                                target="_blank"
                                                 class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-700 rounded-lg hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-900 dark:hover:text-white transition shadow-2xs cursor-pointer shrink-0"
                                                 title="{{ __('Lihat preview tampilan asli karya') }}"
                                             >
@@ -1260,11 +1253,9 @@
                         @if($detailKarya->status !== 'published' && ($detailKarya->hasContributor(auth()->id()) || (auth()->user()?->canVerifyKarya() && $detailKarya->status === 'review')))
                             <a
                                 href="{{ route('karya.detail', $detailKarya->id) }}"
-                                target="_blank"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 rounded-lg hover:bg-sky-100 dark:hover:bg-sky-500/25 transition shadow-2xs cursor-pointer"
                             >
                                 <span>{{ __('Buka Preview Asli') }}</span>
-                                <span class="text-[10px]">&nearr;</span>
                             </a>
                         @endif
 
