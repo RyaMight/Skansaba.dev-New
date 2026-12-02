@@ -1,67 +1,126 @@
+@php
+    $sarana = [
+        [
+            'judul' => __('Laboratorium Komputer'),
+            'deskripsi' => __('Tiga ruang laboratorium dengan komputer berspesifikasi terkini untuk praktik pemrograman, desain antarmuka, dan pengujian aplikasi. Setiap meja dilengkapi daya dan jaringan yang memadai.'),
+        ],
+        [
+            'judul' => __('Perangkat Jaringan'),
+            'deskripsi' => __('Router, switch manageable, dan access point yang digunakan siswa untuk belajar topologi, konfigurasi, serta troubleshooting jaringan skala kecil hingga menengah.'),
+        ],
+        [
+            'judul' => __('Perangkat Multimedia'),
+            'deskripsi' => __('Kamera, tripod, mikrofon, dan lighting untuk produksi konten digital, dokumentasi kegiatan, serta praktik pengembangan media pembelajaran interaktif.'),
+        ],
+    ];
+
+    $prasarana = [
+        [
+            'judul' => __('Ruang Kelas'),
+            'deskripsi' => __('Ruang kelas ber-AC dengan proyektor dan papan tulis yang mendukung pembelajaran teori maupun diskusi kelompok dalam suasana yang nyaman.'),
+        ],
+        [
+            'judul' => __('Ruang Server & Jaringan'),
+            'deskripsi' => __('Ruang server berpendingin dengan penataan kabel yang rapi, menjadi tempat praktik administrasi server, virtualisasi, dan pengelolaan layanan berbasis web.'),
+        ],
+        [
+            'judul' => __('Area Kolaborasi & Praktik'),
+            'deskripsi' => __('Area terbuka untuk kerja kelompok, presentasi produk, dan pengerjaan proyek nyata, meniru suasana studio pengembangan perangkat lunak profesional.'),
+        ],
+    ];
+
+    $sections = [
+        [
+            'kicker' => __('Sarana'),
+            'judul' => __('Sarana Pembelajaran'),
+            'deskripsi' => __('Perangkat dan alat yang digunakan siswa untuk menunjang kegiatan belajar serta praktik kejuruan Rekayasa Perangkat Lunak.'),
+            'items' => $sarana,
+        ],
+        [
+            'kicker' => __('Prasarana'),
+            'judul' => __('Prasarana Pendukung'),
+            'deskripsi' => __('Fasilitas fisik dan ruang yang menjadi penunjang utama kegiatan pembelajaran, praktik, dan pengembangan proyek siswa.'),
+            'items' => $prasarana,
+        ],
+    ];
+@endphp
+
 <div class="min-h-screen bg-slate-100 dark:bg-gray-950">
-    {{-- Header --}}
-    <section class="bg-slate-100 dark:bg-gray-950 py-12 lg:py-16">
+    {{-- Header halaman --}}
+    <section class="pt-12 lg:pt-16 pb-8 lg:pb-10">
         <div class="site-container text-center">
-            
+            <p class="type-eyebrow uppercase mb-3" style="color: {{ $globalSettings->primary_color_style }}">{{ __('Fasilitas') }}</p>
             <h1 class="type-page-title text-gray-900 dark:text-gray-50 leading-tight mb-3">
-                <span style="color: {{ $globalSettings->primary_color_style }}">{{ __('Fasilitas') }}</span> & {{ __('Sarana') }}
+                {{ __('Fasilitas') }} &amp; <span style="color: {{ $globalSettings->primary_color_style }}">{{ __('Sarana Prasarana') }}</span>
             </h1>
-            <p class="type-lead text-gray-600 dark:text-gray-300 max-w-4xl mx-auto">{{ __('Fasilitas dan sarana pembelajaran Jurusan RPL') }}</p>
+            <p class="type-lead text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+                {{ __('Sarana dan prasarana yang tersedia untuk mendukung pembelajaran dan praktik siswa Jurusan RPL.') }}
+            </p>
         </div>
     </section>
 
-    {{-- Fasilitas Grid --}}
-    <section class="py-14 lg:py-20">
-        <div class="site-container">
-            @if($fasilitas->count() > 0)
-                <div class="grid md:grid-cols-2 gap-8">
-                    @foreach($fasilitas as $item)
-                        <a href="/fasilitas/{{ $item->id }}" class="card-live bg-white dark:bg-gray-900 rounded-xl overflow-hidden hover:shadow-lg block">
-                            @if($item->gambar_url)
-                                <img src="{{ $item->gambar_url }}" alt="{{ $item->tempat }}" class="w-full aspect-video object-cover">
-                            @else
-                                <div class="w-full aspect-video bg-gradient-to-br from-gray-200 to-gray-300"></div>
-                            @endif
-                            
-                            <div class="p-6">
-                                <h3 class="card-live__title type-subsection-title text-gray-900 dark:text-gray-50 mb-3">{{ $item->tempat }}</h3>
-                                
-                                @if($item->deskripsi)
-                                    <div class="text-gray-600 dark:text-gray-300 mb-4 prose prose-sm max-w-none">
-                                        {!! $item->deskripsi_html !!}
-                                    </div>
-                                @endif
-
-                                @if($item->fasilitas && count($item->fasilitas) > 0)
-                                    <div class="border-t pt-4 mt-4">
-                                        <h4 class="type-card-title-xs text-gray-900 dark:text-gray-50 mb-3">{{ __('Fasilitas yang Tersedia:') }}</h4>
-                                        <div class="flex flex-wrap gap-2">
-                                            @foreach($item->fasilitas as $facility)
-                                                <span class="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:border-gray-700 dark:text-gray-300">
-                                                    <svg class="w-3 h-3 text-slate-400 dark:text-gray-500" fill="currentColor" viewBox="0 0 20 20">
-                                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                                                    </svg>
-                                                    {{ $facility }}
-                                                </span>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endif
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-            @else
-                <div class="text-center py-16">
-                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style="background-color: {{ $globalSettings->primary_color_style }}22">
-                        <svg class="w-8 h-8" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                        </svg>
+    @foreach($sections as $section)
+        {{-- Section: {{ $section['judul'] }} --}}
+        <section class="{{ $loop->last ? 'pb-16 lg:pb-24' : 'pb-10 lg:pb-14' }}">
+            <div class="site-container">
+                <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-8 mb-6 lg:mb-8">
+                    <div>
+                        <p class="type-eyebrow uppercase mb-2" style="color: {{ $globalSettings->primary_color_style }}">{{ $section['kicker'] }}</p>
+                        <h2 class="type-section-title text-gray-900 dark:text-gray-50">{{ $section['judul'] }}</h2>
                     </div>
-                    <h3 class="type-subsection-title text-gray-900 dark:text-gray-50 mb-2">{{ __('Belum Ada Data') }}</h3>
-                    <p class="type-body text-gray-600 dark:text-gray-300">{{ __('Informasi fasilitas belum tersedia saat ini') }}</p>
+                    <p class="type-body text-gray-600 dark:text-gray-300 max-w-xl sm:text-right">{{ $section['deskripsi'] }}</p>
                 </div>
-            @endif
-        </div>
-    </section>
+            </div>
+
+            {{-- Daftar baris teks-gambar bergantian --}}
+            <div class="border-y border-slate-200 dark:border-gray-800">
+                @foreach($section['items'] as $item)
+                    @php $imageFirst = $loop->odd; @endphp
+                    <div @class([
+                        'border-b border-slate-200 dark:border-gray-800 last:border-b-0',
+                        'bg-white dark:bg-gray-900' => $loop->odd,
+                        'bg-slate-50 dark:bg-gray-900/60' => $loop->even,
+                    ])>
+                        <div class="site-container">
+                            <div class="grid grid-cols-1 md:grid-cols-12 items-stretch">
+
+                                {{-- Blok teks: judul + deskripsi --}}
+                                <div @class([
+                                    'md:col-span-8 py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8 items-start',
+                                    'md:order-2 md:pl-10' => $imageFirst,
+                                    'md:pr-10' => ! $imageFirst,
+                                ])>
+                                    <h3 class="type-subsection-title text-gray-900 dark:text-gray-50">{{ $item['judul'] }}</h3>
+                                    <div>
+                                        <p class="type-body text-gray-600 dark:text-gray-300">{{ $item['deskripsi'] }}</p>
+                                        <span class="mt-4 inline-flex items-center gap-1.5 type-button-sm font-semibold" style="color: {{ $globalSettings->primary_color_style }}">
+                                            {{ __('Selengkapnya') }}
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+                                            </svg>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                {{-- Placeholder gambar --}}
+                                <div @class([
+                                    'md:col-span-4 py-8 sm:py-10',
+                                    'md:order-1 md:pr-10' => $imageFirst,
+                                    'md:pl-10' => ! $imageFirst,
+                                ])>
+                                    <div
+                                        class="relative h-full min-h-[200px] w-full overflow-hidden flex items-center justify-center"
+                                        style="background-color: #141c2b; background-image: radial-gradient(rgba(148,163,184,0.28) 1px, transparent 1px); background-size: 22px 22px;"
+                                    >
+                                        <span class="type-body-xs text-slate-400/80">{{ __('Gambar belum tersedia') }}</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endforeach
 </div>
