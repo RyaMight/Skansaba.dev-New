@@ -35,6 +35,11 @@ class SiswaRplManager extends Component
 
     public ?string $selectedKeahlian = null;
 
+    // Modal state: Atur Tech Stack (admin, guru, moderator)
+    public ?int $editingTechStudentId = null;
+
+    public string $techStack = '';
+
     // Modal state: Tambah Akun Siswa Baru (Role strictly 'siswa')
     public bool $showCreateModal = false;
 
@@ -54,7 +59,7 @@ class SiswaRplManager extends Component
 
     public function mount()
     {
-        if (! in_array(Auth::user()->role, ['admin', 'guru'])) {
+        if (! Auth::user()?->canManageTechStack()) {
             abort(403);
         }
     }
@@ -93,6 +98,8 @@ class SiswaRplManager extends Component
     // --- Tag Keahlian Modal & Actions ---
     public function openTagModal(int $id): void
     {
+        $this->ensureCanManageStudentAccounts();
+
         $this->editingTagStudentId = $id;
     }
 
@@ -103,6 +110,8 @@ class SiswaRplManager extends Component
 
     public function giveTag(int $studentId, string $tag): void
     {
+        $this->ensureCanManageStudentAccounts();
+
         $student = User::where('role', 'siswa')->findOrFail($studentId);
         if ($student->giveTag($tag)) {
             session()->flash('message', "Tag \"{$tag}\" berhasil diberikan ke {$student->name}.");
@@ -111,9 +120,73 @@ class SiswaRplManager extends Component
 
     public function revokeTag(int $studentId, string $tag): void
     {
+        $this->ensureCanManageStudentAccounts();
+
         $student = User::where('role', 'siswa')->findOrFail($studentId);
         if ($student->revokeTag($tag)) {
             session()->flash('message', "Tag \"{$tag}\" berhasil dicabut dari {$student->name}.");
+        }
+    }
+
+    // --- Tech Stack Modal & Actions (admin, guru, moderator) ---
+    public function openTechStackModal(int $id): void
+    {
+        if (! Auth::user()?->canManageTechStack()) {
+            abort(403);
+        }
+
+        $student = User::where('role', 'siswa')->findOrFail($id);
+
+        $this->editingTechStudentId = $student->id;
+        $this->techStack = $student->keahlian ?? '';
+    }
+
+    public function closeTechStackModal(): void
+    {
+        $this->editingTechStudentId = null;
+        $this->techStack = '';
+        $this->resetErrorBag('techStack');
+    }
+
+    public function addTechStackPreset(string $tag): void
+    {
+        if (! Auth::user()?->canManageTechStack()) {
+            abort(403);
+        }
+
+        $items = User::parseCommaList($this->techStack);
+        if (count($items) >= User::MAX_TECH_STACK) {
+            return;
+        }
+
+        $exists = collect($items)->contains(fn (string $item) => mb_strtolower($item) === mb_strtolower($tag));
+        if (! $exists) {
+            $items[] = $tag;
+            $this->techStack = implode(', ', $items);
+        }
+    }
+
+    public function saveTechStack(): void
+    {
+        if (! Auth::user()?->canManageTechStack()) {
+            abort(403);
+        }
+
+        $this->validate([
+            'techStack' => ['nullable', 'string', 'max:255', User::techStackValidationRule()],
+        ]);
+
+        $student = User::where('role', 'siswa')->findOrFail($this->editingTechStudentId);
+        $student->update(['keahlian' => User::normalizeTechStack($this->techStack)]);
+
+        session()->flash('message', "Tech stack {$student->name} berhasil diperbarui.");
+        $this->closeTechStackModal();
+    }
+
+    protected function ensureCanManageStudentAccounts(): void
+    {
+        if (! Auth::user()?->canManageStudentAccounts()) {
+            abort(403, 'Hanya admin atau guru yang dapat mengelola akun siswa.');
         }
     }
 
@@ -173,6 +246,8 @@ class SiswaRplManager extends Component
     // --- Tambah Akun Siswa RPL ---
     public function openCreateModal(): void
     {
+        $this->ensureCanManageStudentAccounts();
+
         $this->reset(['name', 'nisn', 'kelas', 'email', 'password', 'status', 'verified_tag']);
         $this->password = User::DEFAULT_SISWA_PASSWORD;
         $this->status = 'active';
@@ -187,6 +262,8 @@ class SiswaRplManager extends Component
 
     public function createStudent(): void
     {
+        $this->ensureCanManageStudentAccounts();
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:100'],
             'nisn' => ['nullable', 'required_without:email', 'string', 'max:20', 'unique:users,nisn'],
@@ -232,6 +309,8 @@ class SiswaRplManager extends Component
 
     public function toggleStatus(int $id): void
     {
+        $this->ensureCanManageStudentAccounts();
+
         $student = User::where('role', 'siswa')->findOrFail($id);
 
         if ($student->isModerator() && ! Auth::user()?->isAdmin()) {
@@ -277,6 +356,7 @@ class SiswaRplManager extends Component
             'tagPresets' => KaryaSiswaVerifikasi::TAG_PRESETS,
             'viewingStudent' => $viewingStudent,
             'canManageModerator' => Auth::user()?->isAdmin() ?? false,
+            'canManageAccounts' => Auth::user()?->canManageStudentAccounts() ?? false,
         ]);
     }
 }

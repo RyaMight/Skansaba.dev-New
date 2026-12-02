@@ -147,6 +147,7 @@ test('public karya siswa page displays real 35 siswa profiles and strictly real 
     ]);
 
     Livewire::test(KaryaSiswaPublic::class)
+        ->set('activeTab', 'profil')
         // Real 35 students appear in Profil Siswa
         ->assertSee('Alief Saktiawan Prananda')
         ->assertSee('Kalis Lintang Pradipta')
@@ -154,6 +155,7 @@ test('public karya siswa page displays real 35 siswa profiles and strictly real 
         ->assertSee($kalis->profil_url)
         // NISN should not be displayed in karya / profil siswa public view
         ->assertDontSee($kalis->nisn)
+        ->set('activeTab', 'karya')
         // Real published karya (seeded + newly published) appear in Karya Siswa
         ->assertSee('Skansaba DevOps Monitor')
         ->assertSee('Kelas Angkasa')

@@ -74,8 +74,27 @@
             </button>
         </div>
     @else
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6 text-left">
-            @foreach($siswas as $index => $siswa)
+        @php
+            $profilPerFrame = 6;
+            $profilFrames = $siswas->chunk($profilPerFrame);
+            $profilTotal = $siswas->count();
+        @endphp
+
+        <div
+            x-data="{ frame: 0, totalFrames: {{ $profilFrames->count() }} }"
+            wire:key="profil-frames-{{ md5($search.'|'.$filterProfil.'|'.$profilTotal) }}"
+            class="space-y-5"
+        >
+            @foreach($profilFrames as $frameIndex => $frameSiswas)
+                <div
+                    x-show="frame === {{ $frameIndex }}"
+                    @if(!$loop->first) style="display: none" @endif
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0 translate-x-2"
+                    x-transition:enter-end="opacity-100 translate-x-0"
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-left"
+                >
+                    @foreach($frameSiswas as $siswa)
                 @php
                     $palette = $avatarPalettes[$siswa->id % count($avatarPalettes)];
                     $verifiedSkills = $siswa->verified_tags_list;
@@ -204,7 +223,50 @@
                         </span>
                     </div>
                 </a>
+                    @endforeach
+                </div>
             @endforeach
+
+            @if($profilFrames->count() > 1)
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                    <p class="text-[11px] text-slate-500 dark:text-gray-400">
+                        {{ __('Menampilkan') }}
+                        <span x-text="(frame * {{ $profilPerFrame }}) + 1"></span>–<span x-text="Math.min((frame + 1) * {{ $profilPerFrame }}, {{ $profilTotal }})"></span>
+                        {{ __('dari') }} {{ $profilTotal }} {{ __('siswa') }}
+                    </p>
+                    <div class="flex items-center gap-2">
+                        <button
+                            type="button"
+                            @click="frame = Math.max(0, frame - 1)"
+                            :disabled="frame === 0"
+                            :class="frame === 0 ? 'opacity-40 cursor-not-allowed' : 'hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300'"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-gray-900 text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-gray-800 transition cursor-pointer"
+                            aria-label="{{ __('Geser ke kiri') }}"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                            <span>{{ __('Sebelumnya') }}</span>
+                        </button>
+
+                        <span class="min-w-14 text-center text-xs font-semibold text-slate-600 dark:text-gray-300 tabular-nums" x-text="`${frame + 1} / ${totalFrames}`"></span>
+
+                        <button
+                            type="button"
+                            @click="frame = Math.min(totalFrames - 1, frame + 1)"
+                            :disabled="frame === totalFrames - 1"
+                            :class="frame === totalFrames - 1 ? 'opacity-40 cursor-not-allowed' : 'hover:border-sky-400 hover:text-sky-700 dark:hover:text-sky-300'"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-gray-900 text-slate-600 dark:text-gray-300 border border-slate-200 dark:border-gray-800 transition cursor-pointer"
+                            aria-label="{{ __('Geser ke kanan') }}"
+                        >
+                            <span>{{ __('Berikutnya') }}</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            @endif
         </div>
     @endif
 </div>

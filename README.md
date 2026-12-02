@@ -47,8 +47,7 @@ php artisan optimize:clear
 > 💡 **Kenapa wajib menjalankan langkah di atas setelah `git pull`?**
 > - `composer dump-autoload` memastikan class seeder baru (`SiswaRplSeeder`, `StrukturOrganisasiGuruSeeder`, dll) langsung terbaca tanpa error redeclare/autoload.
 > - `php artisan db:seed --class=SiswaRplSeeder` bersifat *idempotent* (aman dijalankan berkali-kali): otomatis menambahkan 35 akun siswa RPL dan membersihkan akun uji coba lama tanpa menghapus perubahan profil/password siswa yang sudah diupdate.
-> - Ada penambahan package `enshrined/svg-sanitize` di `composer.json` untuk sanitasi keamanan file `.svg` siswa.
-> - Ada migrasi database baru (`username_changed_at`, tabel `profil_aset_svg`, dan penghapusan kolom `headline`).
+> - Ada migrasi database baru (`username_changed_at` dan penghapusan kolom `headline`).
 > - Ada pembaruan style CSS & JS di `resources/css/app.css` dan `resources/js/app.js` (integrasi **Dark Mode**, **Animasi Struktur Organisasi**, **Custom Scrollbar**, dan **Studio Image Cropper**).
 
 ---
@@ -65,7 +64,7 @@ php artisan optimize:clear
 - **Alumni** — daftar + detail data alumni
 - **Karya Siswa & Profil Siswa** — etalase portofolio karya siswa & direktori profil siswa RPL dengan tab filter, pencarian, dan lencana **Tech Stack**
 - **Detail Karya Siswa** — halaman detail proyek lengkap dengan kartu **Profil Pembuat Karya / Siswa** beserta Tech Stack terverifikasi
-- **Profil Publik Siswa (`/profil/{slug}`)** — halaman portofolio ala GitHub dengan README Markdown, aset gambar SVG, lencana Tech Stack terverifikasi, saluran kontak, dan daftar karya
+- **Profil Publik Siswa (`/profil/{slug}`)** — halaman portofolio ala GitHub dengan README Markdown, lencana Tech Stack terverifikasi, saluran kontak, dan daftar karya
 - **Fasilitas** — daftar + detail fasilitas jurusan
 - **Struktur Organisasi** — daftar + detail struktur organisasi RPL
 - **Unit Produksi** — profil unit produksi / bengkel
@@ -77,7 +76,7 @@ php artisan optimize:clear
 - **Dashboard** untuk semua role yang terautentikasi
 - **Akun & Portofolio Siswa (`/siswa/*`)**:
   - **Dashboard & Profil Siswa**: ringkasan portofolio, status karya, dan pengelolaan lencana **Keahlian / Tech Stack**
-  - **Hias Profil Publik**: indikator kelengkapan profil (0–100%), panduan interaktif (`<x-info-popover>`), live preview badge keahlian + pilihan cepat, **Username Kustom dengan Cooldown 7 Hari** + modal konfirmasi, **Editor README Markdown** dengan template instan (*Siswa Magang* & *Developer GitHub*), serta **Drag & Drop Upload Aset SVG** yang disanitasi otomatis
+  - **Hias Profil Publik**: indikator kelengkapan profil (0–100%), panduan interaktif (`<x-info-popover>`), **Username Kustom dengan Cooldown 7 Hari** + modal konfirmasi, dan **Editor README Markdown** dengan template instan (*Siswa Magang* & *Developer GitHub*). Tech Stack dikelola Admin/Guru/Moderator.
   - **Saluran Kontak**: pengelolaan tautan sosial media & kontak profesional (Instagram, GitHub, LinkedIn, WhatsApp, dll)
 - **Studio Image Cropper (`<x-image-cropper>`)**:
   - Upload & crop gambar (Intervention Image + Croppie) ke format WebP
@@ -96,7 +95,6 @@ php artisan optimize:clear
 | [Laravel](https://laravel.com/) | 12.x | Framework utama |
 | [Livewire](https://livewire.laravel.com/) | 4.x | Komponen reaktif full-stack |
 | [Intervention Image](https://image.intervention.io/) | 3.x | Manipulasi & kompresi gambar WebP |
-| [enshrined/svg-sanitize](https://github.com/darylldoyle/svg-sanitizer) | 0.22+ | Sanitasi keamanan file SVG README siswa |
 | [Tailwind CSS](https://tailwindcss.com/) | 4.x | Styling & Dark Mode (via Vite) |
 | [Alpine.js](https://alpinejs.dev/) | 3.x | Interaktivitas ringan di frontend |
 | [Vite](https://vitejs.dev/) | 7.x | Build tool frontend |
@@ -234,7 +232,7 @@ Sistem memiliki **3 role pengguna** yang dibuat otomatis melalui seeder (`php ar
 |---|---|---|
 | **Admin** | Email Admin | Semua modul CMS, manajemen pengguna, verifikasi karya, akun siswa RPL, & pengaturan global |
 | **Guru** | Email Guru | Prestasi, galeri, struktur organisasi RPL, verifikasi karya, & akun siswa RPL |
-| **Siswa (35 Akun)** | NIS / Email / Username | Dashboard siswa, karya saya, hias profil publik, README Markdown, aset SVG, saluran kontak, & pengaturan akun |
+| **Siswa (35 Akun)** | NIS / Email / Username | Dashboard siswa, karya saya, hias profil publik, README Markdown, saluran kontak, & pengaturan akun |
 
 > 🔒 **Catatan Keamanan:**
 > - Detail kredensial/password akun tidak dicantumkan di repository publik demi keamanan. Silakan hubungi maintainer tim atau cek konfigurasi internal untuk kredensial awal.
@@ -287,7 +285,7 @@ Sistem memiliki **3 role pengguna** yang dibuat otomatis melalui seeder (`php ar
 | `/kelola/karya-siswa` | admin, guru, siswa | Koleksi & manajemen karya siswa |
 | `/admin/alumni` | admin | Kelola data alumni |
 | `/siswa/profil` | siswa | Dashboard & profil siswa |
-| `/siswa/profil-publik` | siswa | Hias profil publik, README Markdown, aset SVG & username |
+| `/siswa/profil-publik` | siswa | Hias profil publik, README Markdown & username |
 | `/siswa/saluran` | siswa | Kelola saluran kontak & sosial media siswa |
 | `/settings` | semua yang login | Pengaturan akun sendiri |
 
@@ -322,25 +320,11 @@ php artisan db:seed --class=SiswaRplSeeder
 
 ### Error `Column not found: headline` atau `username_changed_at` setelah `git pull`
 
-Jalankan migrasi terbaru karena ada perubahan skema tabel `users` dan penambahan tabel `profil_aset_svg`:
+Jalankan migrasi terbaru karena ada perubahan skema tabel `users`:
 
 ```bash
 php artisan migrate
 php artisan optimize:clear
-```
-
-### Error `Class "enshrined\svgSanitize\Sanitizer" not found`
-
-Package SVG sanitizer belum ter-install di lokal. Jalankan:
-
-```bash
-composer install
-```
-
-Jika koneksi internet ke GitHub melambat saat mengunduh zip, gunakan opsi source:
-
-```bash
-composer install --prefer-source
 ```
 
 ### Tampilan Dark Mode atau Studio Cropper berantakan setelah `git pull`

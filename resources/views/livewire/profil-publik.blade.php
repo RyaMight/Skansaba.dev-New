@@ -84,13 +84,11 @@
                         </div>
                     @endif
 
-                    {{-- Keahlian & Tech Stack (diisi siswa, tag biru) --}}
+                    {{-- Keahlian & Tech Stack (dikelola Admin/Guru, tag biru) --}}
                     <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
                         <div class="flex items-center justify-between mb-2">
                             <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{{ __('Keahlian & Tech Stack') }}</p>
-                            @if(auth()->check() && auth()->id() === $profileUser->id)
-                                <a href="{{ route('siswa.profil-publik') }}" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline">{{ __('Edit') }}</a>
-                            @endif
+                            <span class="text-[10px] text-gray-400 dark:text-gray-500">{{ __('Dikelola Admin/Guru') }}</span>
                         </div>
                         @if(count($profileUser->keahlian_list) > 0)
                             <div class="flex flex-wrap gap-1.5">

@@ -101,9 +101,9 @@
                             <span>{{ $skill }}</span>
                         </span>
                     @empty
-                        <a href="{{ route('siswa.profil-publik') }}" wire:navigate class="inline-flex items-center gap-1 text-[11px] text-sky-600 dark:text-sky-400 hover:text-sky-700 italic hover:underline">
-                            {{ __('+ Tambah Keahlian / Tech Stack') }}
-                        </a>
+                        <span class="text-[11px] text-gray-400 dark:text-gray-500 italic">
+                            {{ __('Belum ada tech stack — dikelola Admin/Guru.') }}
+                        </span>
                     @endforelse
                 </div>
             </div>
@@ -316,7 +316,6 @@
                         'Bio' => (bool) $user->bio,
                         'README profil' => (bool) $user->profil_readme,
                         'Username kustom' => (bool) $user->username,
-                        'Keahlian & Tech Stack' => (bool) !empty(trim($user->keahlian ?? '')),
                     ];
                     $filled = count(array_filter($checks));
                     $total = count($checks);

@@ -96,8 +96,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/prestasi', \App\Livewire\PrestasiManager::class)->name('prestasi.index');
         Route::get('/admin/galeri', \App\Livewire\GaleriManager::class)->name('galeri.index');
         Route::get('/admin/verifikasi-karya', \App\Livewire\KaryaSiswaVerifikasi::class)->name('karya-siswa.verifikasi');
-        Route::get('/admin/siswa-rpl', \App\Livewire\Admin\SiswaRplManager::class)->name('siswa-rpl.index');
     });
+
+    // Admin, Guru, and Moderator routes — moderator hanya dapat mengelola Tech Stack siswa.
+    Route::get('/admin/siswa-rpl', \App\Livewire\Admin\SiswaRplManager::class)
+        ->middleware('role:admin,guru,moderator')
+        ->name('siswa-rpl.index');
 
     // Admin, Guru, and Siswa routes
     Route::middleware('role:admin,guru,siswa')->group(function () {
