@@ -10,8 +10,8 @@
                     @if(auth()->user()->role === 'siswa')
                         <x-info-popover
                             title="Panduan Halaman Karya Saya"
-                            example="1) Buat Karya (Draft) -> 2) Lengkapi data & lampiran -> 3) Ajukan Verifikasi"
-                            tips="Selama masih berstatus Draft, kamu bebas mengedit karya kapan saja. Setelah diajukan verifikasi, karya akan ditinjau guru/moderator dan tidak dapat diedit."
+                            example="1) Buat Karya -> 2) Simpan sebagai Draft -> 3) Kirim untuk verifikasi"
+                            tips="Selama masih berstatus Draft, kamu bebas mengedit karya kapan saja. Setelah dikirim ke verifikasi, karya akan ditinjau guru/moderator dan tidak dapat diedit."
                         >
                             Kelola karya portofolio <strong>Personal</strong> maupun <strong>Team</strong> di sini. Karya yang disetujui akan otomatis tampil di galeri publik dan profilmu.
                         </x-info-popover>
