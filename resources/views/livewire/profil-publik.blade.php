@@ -19,43 +19,23 @@
 
             {{-- Sidebar: Avatar & Info --}}
             <div class="space-y-5">
-                <div class="bg-white dark:bg-gray-900 rounded-2xl p-6 shadow-xs border border-gray-100 dark:border-gray-800 text-center md:text-left">
-                    <div class="w-32 h-32 mx-auto md:mx-0 {{ $profileUser->photoFrameClass() }} overflow-hidden bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 shadow-xs">
-                        @if($profileUser->photo_url)
-                            <img src="{{ $profileUser->photo_url }}" alt="{{ $profileUser->name }}" class="w-full h-full object-cover">
-                        @else
-                            <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-3xl font-bold">
-                                {{ $profileUser->initials() }}
-                            </div>
-                        @endif
-                    </div>
+                <x-profile-card
+                    :name="$profileUser->name"
+                    :username="$profileUser->username ?: $profileUser->id"
+                    :initials="$profileUser->initials()"
+                    :avatar-url="$profileUser->photo_url"
+                    :bio="$profileUser->bio"
+                    :verified="$profileUser->isModerator() || count($profileUser->verified_tags_list) > 0"
+                    :karya-count="$karyaTotal"
+                    :prestasi-count="$prestasiTotal"
+                    :action-url="auth()->check() && auth()->id() === $profileUser->id ? route('siswa.profil-publik') : null"
+                    action-label="{{ __('Edit Profil') }}"
+                />
 
-                    <div class="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-2">
-                        <h1 class="type-subsection-title text-gray-900 dark:text-gray-50">{{ $profileUser->name }}</h1>
-                        @if($profileUser->isModerator())
-                            <x-moderator-badge size="sm" />
-                        @endif
-                    </div>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ '@' . ($profileUser->username ?: $profileUser->id) }}</p>
-
-                    @if(auth()->check() && auth()->id() === $profileUser->id)
-                        <a
-                            href="{{ route('siswa.profil-publik') }}"
-                            class="mt-4 inline-flex w-full items-center justify-center gap-1.5 px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold shadow-xs transition"
-                        >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                            </svg>
-                            <span>{{ __('Edit Profil') }}</span>
-                        </a>
-                    @endif
-
-                    @if($profileUser->bio)
-                        <p class="type-body-xs text-gray-500 dark:text-gray-400 mt-2">{{ $profileUser->bio }}</p>
-                    @endif
-
+                {{-- Info pelengkap: email, sekolah, tech stack, saluran kontak --}}
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-6">
                     {{-- Info sekolah --}}
-                    <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 space-y-2 text-xs text-gray-600 dark:text-gray-300">
+                    <div class="space-y-2 text-xs text-gray-600 dark:text-gray-300">
                         @if($showEmail)
                             <p class="flex items-center gap-2">
                                 <svg class="w-3.5 h-3.5 text-gray-400 dark:text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,18 +51,6 @@
                             <span>{{ __('SMK — Jurusan RPL') }}</span>
                         </p>
                     </div>
-
-                    {{-- Role Terverifikasi Admin (jika ada) --}}
-                    @if(count($profileUser->verified_tags_list) > 0)
-                        <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
-                            <p class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-2">{{ __('Role Terverifikasi') }}</p>
-                            <div class="flex flex-wrap gap-1.5">
-                                @foreach($profileUser->verified_tags_list as $vTag)
-                                    <x-verified-tag-badge :tag="$vTag" size="sm" />
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
 
                     {{-- Keahlian & Tech Stack (dikelola Admin/Guru, tag biru) --}}
                     <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
