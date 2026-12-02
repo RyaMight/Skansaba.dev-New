@@ -64,7 +64,7 @@
         </div>
     @else
         @php
-            $profilPerFrame = 6;
+            $profilPerFrame = 8;
             $profilFrames = $siswas->chunk($profilPerFrame);
             $profilTotal = $siswas->count();
         @endphp
@@ -81,7 +81,7 @@
                     x-transition:enter="transition ease-out duration-200"
                     x-transition:enter-start="opacity-0 translate-x-2"
                     x-transition:enter-end="opacity-100 translate-x-0"
-                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-left"
+                    class="grid grid-cols-1 gap-6 text-left sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
                 >
                     @foreach($frameSiswas as $siswa)
                 @php
@@ -108,7 +108,7 @@
                 <a
                     href="{{ $siswa->profil_url }}"
                     style="--card-accent: {{ $globalSettings->primary_color_style }};"
-                    class="card-profile group relative flex h-[254px] w-[200px] flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] border-2 border-[color:var(--card-accent)] bg-[#0f172a] px-3.5 text-center shadow-[4px_4px_0_0_var(--card-accent)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--card-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:bg-[#0b1220] dark:focus-visible:ring-offset-gray-950"
+                    class="card-profile group relative flex h-[300px] w-full max-w-[250px] flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] border-2 border-[color:var(--card-accent)] bg-[#0f172a] px-4 text-center shadow-[4px_4px_0_0_var(--card-accent)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--card-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:bg-[#0b1220] dark:focus-visible:ring-offset-gray-950"
                     aria-label="{{ __('Lihat profil') }} {{ $siswa->name }}"
                 >
                     @if($siswa->isModerator())
@@ -116,13 +116,13 @@
                     @endif
 
                     {{-- Foto Profil --}}
-                    <div class="card-photo mb-2 flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[color:var(--card-accent)] bg-slate-800 text-lg font-bold text-white transition-transform duration-300 group-hover:scale-110">
+                    <div class="card-photo mb-2.5 flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[color:var(--card-accent)] bg-slate-800 text-xl font-bold text-white transition-transform duration-300 ease-out hover:scale-110 hover:-translate-y-1">
                         @if($siswa->photo_url)
                             <img
                                 src="{{ $siswa->photo_url }}"
                                 alt="{{ $siswa->name }}"
-                                width="64"
-                                height="64"
+                                width="80"
+                                height="80"
                                 class="h-full w-full object-cover"
                                 loading="lazy"
                             >
@@ -132,33 +132,33 @@
                     </div>
 
                     {{-- Nama akun (bukan username) --}}
-                    <h3 class="card-title line-clamp-1 text-[17px] font-normal leading-tight text-[#fefefe]" title="{{ $siswa->name }}">
+                    <h3 class="card-title line-clamp-1 text-[19px] font-normal leading-tight text-[#fefefe]" title="{{ $siswa->name }}">
                         {{ $siswa->name }}
                     </h3>
 
                     {{-- Kreator proyek (maks 6 baris); fallback: Siswa RPL --}}
                     <div class="card-projects mt-1 w-full space-y-px">
                         @forelse($projects as $judul)
-                            <p class="line-clamp-1 text-[11px] leading-snug text-[#9aa4b2]" title="{{ $judul }}">{{ $judul }}</p>
+                            <p class="line-clamp-1 text-[12px] leading-snug text-[#9aa4b2]" title="{{ $judul }}">{{ $judul }}</p>
                         @empty
-                            <p class="text-[11px] leading-snug text-[#9aa4b2]">{{ __('Siswa RPL') }}</p>
+                            <p class="text-[12px] leading-snug text-[#9aa4b2]">{{ __('Siswa RPL') }}</p>
                         @endforelse
                     </div>
 
                     {{-- Reveal saat hover: Skill (tech stack) + Lihat Profil --}}
-                    <div class="pointer-events-none mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-500 group-hover:mt-3 group-hover:max-h-32 group-hover:opacity-100">
+                    <div class="pointer-events-none mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-500 group-hover:mt-3 group-hover:max-h-40 group-hover:opacity-100">
                         @if(count($skills) > 0)
                             <div class="flex flex-wrap justify-center gap-1">
                                 @foreach($skills as $skill)
-                                    <span class="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-[9px] font-medium text-[#cbd5e1]">
+                                    <span class="rounded border border-white/15 bg-white/5 px-2 py-0.5 text-[11px] font-medium text-[#cbd5e1]">
                                         {{ $skill }}
                                     </span>
                                 @endforeach
                             </div>
                         @endif
-                        <span class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[color:var(--card-accent)]">
+                        <span class="mt-1.5 inline-flex items-center gap-1 text-[12px] font-semibold text-[color:var(--card-accent)]">
                             {{ __('Lihat Profil') }}
-                            <svg class="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                             </svg>
                         </span>
