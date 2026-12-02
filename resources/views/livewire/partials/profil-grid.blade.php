@@ -1,15 +1,4 @@
 {{-- Grid Profil Siswa Asli (35 Akun Siswa RPL dari Database) - Format 3 Kolom Sesuai Screenshot --}}
-@php
-    $avatarPalettes = [
-        'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
-        'bg-sky-500/10 text-sky-400 border-sky-500/20 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
-        'bg-amber-500/10 text-amber-400 border-amber-500/20 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
-        'bg-indigo-500/10 text-indigo-400 border-indigo-500/20 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30',
-        'bg-teal-500/10 text-teal-400 border-teal-500/20 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30',
-        'bg-rose-500/10 text-rose-400 border-rose-500/20 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
-    ];
-@endphp
-
 <div class="space-y-6">
     {{-- Filter Bar Profil Siswa --}}
     <div class="flex flex-wrap items-center justify-start gap-2">
@@ -96,8 +85,6 @@
                 >
                     @foreach($frameSiswas as $siswa)
                 @php
-                    $palette = $avatarPalettes[$siswa->id % count($avatarPalettes)];
-
                     // Kreator proyek: judul karya (milik sendiri + tim), maks 6 baris.
                     $projects = $siswa->karyaSiswas
                         ->pluck('judul')
@@ -120,21 +107,22 @@
 
                 <a
                     href="{{ $siswa->profil_url }}"
-                    class="card-profile group relative flex h-[320px] w-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white px-5 py-6 text-center transition-colors duration-200 hover:border-sky-500/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-sky-500/60 dark:focus-visible:ring-offset-gray-950"
+                    style="--card-accent: {{ $globalSettings->primary_color_style }};"
+                    class="card-profile group relative flex h-[254px] w-[200px] flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] border-2 border-[color:var(--card-accent)] bg-[#0f172a] px-3.5 text-center shadow-[4px_4px_0_0_var(--card-accent)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--card-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:bg-[#0b1220] dark:focus-visible:ring-offset-gray-950"
                     aria-label="{{ __('Lihat profil') }} {{ $siswa->name }}"
                 >
                     @if($siswa->isModerator())
-                        <x-moderator-badge size="xs" class="absolute right-3 top-3 z-20" />
+                        <x-moderator-badge size="xs" class="absolute right-2 top-2 z-20" />
                     @endif
 
                     {{-- Foto Profil --}}
-                    <div class="card-photo mb-3 h-20 w-20 shrink-0 overflow-hidden border transition-transform duration-300 group-hover:scale-105 {{ $siswa->photo_url ? 'border-slate-200 bg-slate-100 dark:border-gray-700 dark:bg-gray-800' : $palette }} {{ $siswa->photoFrameClass() }} flex items-center justify-center text-lg font-bold">
+                    <div class="card-photo mb-2 flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[color:var(--card-accent)] bg-slate-800 text-lg font-bold text-white transition-transform duration-300 group-hover:scale-110">
                         @if($siswa->photo_url)
                             <img
                                 src="{{ $siswa->photo_url }}"
                                 alt="{{ $siswa->name }}"
-                                width="80"
-                                height="80"
+                                width="64"
+                                height="64"
                                 class="h-full w-full object-cover"
                                 loading="lazy"
                             >
@@ -144,33 +132,33 @@
                     </div>
 
                     {{-- Nama akun (bukan username) --}}
-                    <h3 class="card-title line-clamp-2 text-sm font-semibold text-slate-900 dark:text-gray-50" title="{{ $siswa->name }}">
+                    <h3 class="card-title line-clamp-1 text-[17px] font-normal leading-tight text-[#fefefe]" title="{{ $siswa->name }}">
                         {{ $siswa->name }}
                     </h3>
 
                     {{-- Kreator proyek (maks 6 baris); fallback: Siswa RPL --}}
-                    <div class="card-projects mt-2 w-full space-y-0.5">
+                    <div class="card-projects mt-1 w-full space-y-px">
                         @forelse($projects as $judul)
-                            <p class="line-clamp-1 text-[11px] leading-snug text-slate-500 dark:text-gray-400" title="{{ $judul }}">{{ $judul }}</p>
+                            <p class="line-clamp-1 text-[11px] leading-snug text-[#9aa4b2]" title="{{ $judul }}">{{ $judul }}</p>
                         @empty
-                            <p class="text-[11px] leading-snug text-slate-500 dark:text-gray-400">{{ __('Siswa RPL') }}</p>
+                            <p class="text-[11px] leading-snug text-[#9aa4b2]">{{ __('Siswa RPL') }}</p>
                         @endforelse
                     </div>
 
                     {{-- Reveal saat hover: Skill (tech stack) + Lihat Profil --}}
-                    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex translate-y-3 flex-col items-center gap-2 bg-gradient-to-t from-white via-white to-transparent px-5 pb-5 pt-10 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 dark:from-gray-900 dark:via-gray-900">
+                    <div class="pointer-events-none mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-500 group-hover:mt-3 group-hover:max-h-32 group-hover:opacity-100">
                         @if(count($skills) > 0)
-                            <div class="flex flex-wrap justify-center gap-1.5">
+                            <div class="flex flex-wrap justify-center gap-1">
                                 @foreach($skills as $skill)
-                                    <span class="rounded-md border border-slate-200 bg-white/80 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:border-gray-700 dark:bg-gray-900/80 dark:text-gray-300">
+                                    <span class="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 text-[9px] font-medium text-[#cbd5e1]">
                                         {{ $skill }}
                                     </span>
                                 @endforeach
                             </div>
                         @endif
-                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400">
+                        <span class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[color:var(--card-accent)]">
                             {{ __('Lihat Profil') }}
-                            <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                             </svg>
                         </span>
