@@ -4,6 +4,7 @@
 // Import Croppie for image cropping component
 import Croppie from "croppie";
 import "./theme-melt";
+import "./tilt";
 
 // Make Croppie globally available for Alpine components
 window.Croppie = Croppie;

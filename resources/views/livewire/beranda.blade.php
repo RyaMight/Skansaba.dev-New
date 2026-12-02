@@ -23,7 +23,7 @@
             },
 
             // Rasio 16/9 tidak boleh dikorbankan, jadi kalau tinggi sisa
-            // viewport tidak cukup, yang menyusut adalah LEBAR frame —
+            // viewport tidak cukup, yang menyusut adalah LEBAR frame â€”
             // tinggi otomatis ikut (width * 9/16) dan foto tetap utuh
             // terlihat tanpa harus scroll. Di layar tinggi, frame kembali
             // selebar max-w-6xl.
@@ -109,7 +109,7 @@
                      gambar). Frame tetap 16/9; bila tinggi viewport tidak
                      cukup, lebar frame menyusut proporsional agar foto utuh. --}}
                 <div class="mx-auto flex w-full items-center justify-center gap-3 lg:gap-5">
-                    {{-- Tombol sebelumnya (desktop) — di luar foto, sisi kiri --}}
+                    {{-- Tombol sebelumnya (desktop) â€” di luar foto, sisi kiri --}}
                     @if($sliders->count() > 1)
                         <button
                             @click="back(); start()"
@@ -181,7 +181,7 @@
 
                     </div>
 
-                    {{-- Tombol berikutnya (desktop) — di luar foto, sisi kanan --}}
+                    {{-- Tombol berikutnya (desktop) â€” di luar foto, sisi kanan --}}
                     @if($sliders->count() > 1)
                         <button
                             @click="advance(); start()"
@@ -477,7 +477,7 @@
 
                         // Geser halus per halaman (4 kartu) dengan easing
                         // easeInOutCubic: mulai perlahan, meluncur, lalu
-                        // berhenti lembut — bukan lompat instan.
+                        // berhenti lembut â€” bukan lompat instan.
                         animateTo(target) {
                             const el = this.$refs.track;
                             if (!el) return;
@@ -738,75 +738,73 @@
                 class="prestasi-track flex items-stretch gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain touch-pan-x pt-2 pb-2 lg:gap-6"
             >
                 @foreach($prestasiTerbaru as $prestasi)
-                    @php
-                        $badges = array_values(array_filter([$prestasi->tingkat, $prestasi->jenis], fn ($value) => filled($value)));
-                    @endphp
-
-                    <a
-                        href="{{ route('prestasi.detail', $prestasi->id) }}"
+                    <div
                         data-reveal
-                        aria-label="Lihat detail prestasi {{ $prestasi->judul }}"
-                        class="prestasi-card group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.10)] transition-[transform,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-gray-200 hover:shadow-[0_20px_44px_rgba(15,23,42,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-950 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700 dark:focus-visible:outline-white"
+                        @class([
+                            'prestasi-card flex shrink-0 items-stretch',
+                            'reveal-from-top' => $loop->even,
+                            'reveal-from-bottom' => $loop->odd,
+                        ])
                     >
-                        <div class="relative aspect-video overflow-hidden bg-slate-100 dark:bg-gray-800">
-                            @if ($prestasi->gambar_url)
-                                <img
-                                    src="{{ $prestasi->gambar_url }}"
-                                    alt="{{ $prestasi->judul }}"
-                                    loading="lazy"
-                                    decoding="async"
-                                    class="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                                >
-                            @else
-                                <div class="absolute inset-0 flex items-center justify-center text-slate-400 dark:text-gray-600">
-                                    <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.16-5.16a2.25 2.25 0 013.18 0l5.16 5.16m-2.25-2.25l1.41-1.41a2.25 2.25 0 013.18 0l3.34 3.34M3.75 19.5h16.5A1.5 1.5 0 0021.75 18V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12A1.5 1.5 0 003.75 19.5z" />
-                                    </svg>
-                                </div>
-                            @endif
+                        <a
+                            href="{{ route('prestasi.detail', $prestasi->id) }}"
+                            data-tilt
+                            aria-label="Lihat detail prestasi {{ $prestasi->judul }}"
+                            class="shine-sweep tilt-card group flex h-full w-full flex-col overflow-hidden rounded-3xl bg-white p-3 shadow-[0_8px_24px_rgba(15,23,42,0.10)] transition-shadow duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-[0_20px_44px_rgba(15,23,42,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-950 dark:bg-gray-900 dark:focus-visible:outline-white"
+                            >
+                            <div class="relative aspect-video overflow-hidden rounded-2xl bg-slate-100 dark:bg-gray-800">
+                                @if ($prestasi->gambar_url)
+                                    <img
+                                        src="{{ $prestasi->gambar_url }}"
+                                        alt="{{ $prestasi->judul }}"
+                                        loading="lazy"
+                                        decoding="async"
+                                        class="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                                    >
+                                @else
+                                    <div class="absolute inset-0 flex items-center justify-center text-slate-400 dark:text-gray-600">
+                                        <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.16-5.16a2.25 2.25 0 013.18 0l5.16 5.16m-2.25-2.25l1.41-1.41a2.25 2.25 0 013.18 0l3.34 3.34M3.75 19.5h16.5A1.5 1.5 0 0021.75 18V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12A1.5 1.5 0 003.75 19.5z" />
+                                        </svg>
+                                    </div>
+                                @endif
 
-                            @if ($prestasi->tanggal_prestasi)
-                                <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-gray-900 shadow-sm backdrop-blur dark:bg-gray-900/90 dark:text-gray-50">
-                                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M3.75 8.25h16.5M4.5 5.25h15a.75.75 0 01.75.75v13.5a.75.75 0 01-.75.75h-15a.75.75 0 01-.75-.75V6a.75.75 0 01.75-.75z" />
-                                    </svg>
-                                    <time datetime="{{ $prestasi->tanggal_prestasi->format('Y-m-d') }}">
-                                        {{ $prestasi->tanggal_prestasi->translatedFormat('d M Y') }}
-                                    </time>
-                                </span>
-                            @endif
-                        </div>
-
-                        <div class="flex flex-1 flex-col p-5 lg:p-6">
-                            <h3 class="type-card-title-sm line-clamp-2 text-gray-900 transition-colors duration-200 group-hover:text-gray-600 dark:text-gray-50 dark:group-hover:text-gray-300">
-                                {{ $prestasi->judul }}
-                            </h3>
-
-                            @if ($prestasi->deskripsi_excerpt)
-                                <p class="type-body-sm mt-2 line-clamp-2 text-gray-600 dark:text-gray-300">
-                                    {{ html_entity_decode($prestasi->deskripsi_excerpt, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
-                                </p>
-                            @endif
-
-                            <div class="mt-auto flex items-center justify-between gap-3 pt-5">
-                                <div class="flex min-w-0 flex-wrap items-center gap-2">
-                                    @foreach ($badges as $badge)
-                                        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-slate-400 dark:bg-gray-500"></span>
-                                            {{ $badge }}
-                                        </span>
-                                    @endforeach
-                                </div>
-
-                                <span class="type-link-xs inline-flex shrink-0 items-center gap-1.5 text-gray-950 dark:text-gray-50">
-                                    {{ __('Lihat Detail') }}
-                                    <svg class="h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
-                                    </svg>
-                                </span>
+                                @if ($prestasi->tingkat)
+                                    <span class="absolute left-3 top-3 inline-flex items-center rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-gray-900 shadow-sm backdrop-blur dark:bg-gray-900/90 dark:text-gray-50">
+                                        {{ __(ucfirst($prestasi->tingkat)) }}
+                                    </span>
+                                @endif
                             </div>
-                        </div>
-                    </a>
+
+                            <div class="flex flex-1 flex-col px-2 pb-1 pt-4 lg:px-3 lg:pb-2 lg:pt-5">
+                                <h3 class="type-card-title-sm line-clamp-2 text-gray-900 transition-colors duration-200 group-hover:text-gray-600 dark:text-gray-50 dark:group-hover:text-gray-300">
+                                    {{ $prestasi->judul }}
+                                </h3>
+
+                                {{-- Deskripsi & aksi: tersembunyi di desktop, muncul bersamaan
+                                     saat kursor berada di strip kartu Prestasi (CSS .prestasi-reveal
+                                     di app.css, bukan group Tailwind). Layar sentuh selalu tampil. --}}
+                                <div class="prestasi-reveal mt-2">
+                                    <div class="prestasi-reveal__inner">
+                                        @if ($prestasi->deskripsi_excerpt)
+                                            <p class="type-body-sm line-clamp-2 text-gray-600 dark:text-gray-300">
+                                                {{ html_entity_decode($prestasi->deskripsi_excerpt, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
+                                            </p>
+                                        @endif
+
+                                        <div class="flex items-center justify-end pt-4 lg:pt-5">
+                                            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-[11px] font-semibold text-gray-900 transition-colors duration-200 group-hover:bg-slate-200 dark:bg-white/10 dark:text-gray-50 dark:group-hover:bg-white/15">
+                                                {{ __('Lihat Detail') }}
+                                                <svg class="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
+                                                </svg>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
                 @endforeach
             </div>
 
@@ -950,7 +948,7 @@
 
                         // Kunci tinggi baris grid = tinggi kartu saat terbuka
                         // (hover). Hover lalu 'mengisi' ruang cadangan ini,
-                        // bukan menambah tinggi dokumen — footer tidak ikut
+                        // bukan menambah tinggi dokumen â€” footer tidak ikut
                         // turun/naik. Kartu tetap setinggi naturalnya
                         // (align-items: start) sehingga celah muncul di bawah.
                         reserveHeight() {
@@ -958,7 +956,7 @@
                             if (!grid || !this.cards.length) return;
 
                             // < sm: reveal selalu terbuka (tanpa hover-expand),
-                            // jadi tak perlu cadangan — biarkan alur normal.
+                            // jadi tak perlu cadangan â€” biarkan alur normal.
                             if (window.innerWidth < 640) {
                                 grid.style.gridAutoRows = '';
                                 grid.style.alignItems = '';

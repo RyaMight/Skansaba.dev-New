@@ -109,8 +109,8 @@ class ProfilPublikTest extends TestCase
 
         $this->get('/profil/siswa-bulat')
             ->assertOk()
-            ->assertSee('h-24 w-24 shrink-0 overflow-hidden rounded-full', false)
-            ->assertDontSee('h-24 w-24 shrink-0 overflow-hidden rounded-2xl', false);
+            ->assertSee('-mt-12 h-24 w-24 shrink-0 overflow-hidden rounded-full bg-slate-200 ring-4 ring-white', false)
+            ->assertDontSee('-mt-12 h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-slate-200 ring-4 ring-white', false);
 
         $siswaKotak = $this->makeSiswa([
             'username' => 'siswa-kotak',
@@ -119,7 +119,7 @@ class ProfilPublikTest extends TestCase
 
         $this->get('/profil/siswa-kotak')
             ->assertOk()
-            ->assertSee('h-24 w-24 shrink-0 overflow-hidden rounded-2xl', false)
-            ->assertDontSee('h-24 w-24 shrink-0 overflow-hidden rounded-full', false);
+            ->assertSee('-mt-12 h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-slate-200 ring-4 ring-white', false)
+            ->assertDontSee('-mt-12 h-24 w-24 shrink-0 overflow-hidden rounded-full bg-slate-200 ring-4 ring-white', false);
     }
 }

@@ -11,11 +11,9 @@
     'name' => 'Nama Pengguna',
     'username' => 'username',
     'initials' => null,
-    'frameClass' => 'rounded-full',
+    'photoFrame' => 'circle',
     'verified' => false,
     'verifiedLabel' => 'Terverifikasi',
-    'verifiedTags' => [],
-    'moderator' => false,
     'bio' => null,
     'karyaCount' => 0,
     'prestasiCount' => 0,
@@ -56,7 +54,7 @@
 
     {{-- Avatar menumpuk ke cover + aksi kanan (Edit Profil / Ikuti). --}}
     <div class="relative z-10 flex items-end justify-between gap-3 px-5">
-        <div class="-mt-12 h-24 w-24 shrink-0 overflow-hidden {{ $frameClass }} bg-slate-200 ring-4 ring-white dark:bg-gray-800 dark:ring-gray-900">
+        <div class="-mt-12 h-24 w-24 shrink-0 overflow-hidden {{ $photoFrame === 'squircle' ? 'rounded-2xl' : 'rounded-full' }} bg-slate-200 ring-4 ring-white dark:bg-gray-800 dark:ring-gray-900">
             @if ($avatarUrl)
                 <img src="{{ $avatarUrl }}" alt="{{ $name }}" class="h-full w-full object-cover">
             @else
@@ -108,27 +106,12 @@
                     </span>
                 </span>
             @endif
-
-            @if ($moderator)
-                <x-moderator-badge size="sm" class="shrink-0" />
-            @endif
         </div>
 
         <p class="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">&#64;{{ ltrim($username, '@') }}</p>
 
         @if (filled($bio))
             <p class="mt-3 text-xs leading-relaxed text-gray-600 dark:text-gray-300">{{ $bio }}</p>
-        @endif
-
-        @if (count($verifiedTags) > 0)
-            <div class="mt-3">
-                <p class="text-[10px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">{{ __('Role Terverifikasi') }}</p>
-                <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
-                    @foreach ($verifiedTags as $tag)
-                        <x-verified-tag-badge :tag="$tag" size="sm" />
-                    @endforeach
-                </div>
-            </div>
         @endif
     </div>
 
