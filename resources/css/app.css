@@ -700,6 +700,39 @@ html.theme-transition footer {
     }
 }
 
+/* Kartu Prestasi di Beranda: deskripsi & aksi disembunyikan saat tidak
+   di-hover di desktop, lalu semua kartu muncul bersamaan saat kursor
+   berada di strip kartu (bukan per kartu). Dipakai CSS biasa — bukan
+   group Tailwind — supaya konsisten dengan pola hover kartu lain.
+   Layar sentuh / reduced-motion: konten selalu tampil. */
+.prestasi-reveal {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prestasi-reveal__inner {
+    overflow: hidden;
+    min-height: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .prestasi-track .prestasi-reveal {
+        grid-template-rows: 0fr;
+    }
+
+    .prestasi-track:hover .prestasi-reveal,
+    .prestasi-track:focus-within .prestasi-reveal {
+        grid-template-rows: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prestasi-reveal {
+        transition: none;
+    }
+}
+
 /* ============================================
    Footer maps: kecilkan info window Google Maps
    agar peta tetap terlihat, bukan tertutup kartu alamat.

@@ -660,7 +660,7 @@
     <section
         id="prestasi"
         aria-labelledby="prestasi-dispatch-heading"
-        class="group/prestasi bg-white py-16 dark:bg-slate-900 lg:py-24"
+        class="bg-white py-16 dark:bg-slate-900 lg:py-24"
         x-data="{
             canScroll: false,
             atStart: true,
@@ -777,24 +777,22 @@
                             </div>
 
                             <div class="flex flex-1 flex-col px-2 pb-1 pt-4 lg:px-3 lg:pb-2 lg:pt-5">
-                                {{-- Judul selalu tampil --}}
                                 <h3 class="type-card-title-sm line-clamp-2 text-gray-900 transition-colors duration-200 group-hover:text-gray-600 dark:text-gray-50 dark:group-hover:text-gray-300">
                                     {{ $prestasi->judul }}
                                 </h3>
 
-                                {{-- Deskripsi & aksi: semua kartu muncul bersamaan saat kursor
-                                     berada di section Prestasi (bukan per kartu agar tidak aneh).
-                                     Layar sentuh (tanpa hover) tetap menampilkan semuanya,
-                                     konsisten dengan kartu Berita. --}}
-                                <div class="mt-2 grid grid-rows-[1fr] sm:grid-rows-[0fr] sm:group-hover/prestasi:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none">
-                                    <div class="min-h-0 overflow-hidden">
+                                {{-- Deskripsi & aksi: tersembunyi di desktop, muncul bersamaan
+                                     saat kursor berada di strip kartu Prestasi (CSS .prestasi-reveal
+                                     di app.css, bukan group Tailwind). Layar sentuh selalu tampil. --}}
+                                <div class="prestasi-reveal mt-2">
+                                    <div class="prestasi-reveal__inner">
                                         @if ($prestasi->deskripsi_excerpt)
-                                            <p class="type-body-sm line-clamp-2 text-gray-600 dark:text-gray-300 sm:opacity-0 sm:translate-y-1 sm:transition-all sm:duration-300 sm:ease-out sm:group-hover/prestasi:opacity-100 sm:group-hover/prestasi:translate-y-0 motion-reduce:transition-none">
+                                            <p class="type-body-sm line-clamp-2 text-gray-600 dark:text-gray-300">
                                                 {{ html_entity_decode($prestasi->deskripsi_excerpt, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                                             </p>
                                         @endif
 
-                                        <div class="flex items-center justify-end pt-3 sm:opacity-0 sm:translate-y-1 sm:transition-all sm:duration-300 sm:ease-out sm:group-hover/prestasi:opacity-100 sm:group-hover/prestasi:translate-y-0 motion-reduce:transition-none">
+                                        <div class="flex items-center justify-end pt-4 lg:pt-5">
                                             <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-[11px] font-semibold text-gray-900 transition-colors duration-200 group-hover:bg-slate-200 dark:bg-white/10 dark:text-gray-50 dark:group-hover:bg-white/15">
                                                 {{ __('Lihat Detail') }}
                                                 <svg class="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transition-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
