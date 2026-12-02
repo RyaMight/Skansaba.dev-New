@@ -159,7 +159,7 @@
 
                             @if(count($studentTechs) > 0)
                                 @foreach(array_slice($studentTechs, 0, 3) as $tech)
-                                    <span class="px-2 py-0.5 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 rounded-md text-[10px] font-bold">
+                                    <span class="rounded-md border border-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:border-gray-700 dark:text-gray-300">
                                         {{ $tech }}
                                     </span>
                                 @endforeach
@@ -170,12 +170,12 @@
                                 @endif
                             @elseif(count($karyaTechs) > 0 && count($verifiedSkills) === 0)
                                 @foreach(array_slice($karyaTechs, 0, 3) as $tech)
-                                    <span class="px-2 py-0.5 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 rounded-md text-[10px] font-bold">
+                                    <span class="rounded-md border border-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:border-gray-700 dark:text-gray-300">
                                         {{ $tech }}
                                     </span>
                                 @endforeach
                             @elseif(count($verifiedSkills) === 0)
-                                <span class="px-2 py-0.5 bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-gray-300 border border-slate-200/80 dark:border-gray-700 rounded-md text-[10px] font-bold">
+                                <span class="rounded-md border border-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:border-gray-700 dark:text-gray-300">
                                     {{ __('Rekayasa Perangkat Lunak') }}
                                 </span>
                             @endif

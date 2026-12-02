@@ -88,12 +88,12 @@
                             </div>
 
                             <div class="border-t border-slate-100 p-4 dark:border-gray-800">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold rounded-full">
-                                        <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                                        <span>{{ __(ucfirst($prestasi->jenis)) }}</span>
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                                        {{ __(ucfirst($prestasi->jenis)) }}
                                     </span>
-                                    <span class="inline-block px-2 py-1 bg-blue-100 dark:bg-blue-500/20 text-blue-800 dark:text-blue-300 text-xs font-bold rounded-full">
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>
                                         {{ __(ucfirst($prestasi->tingkat)) }}
                                     </span>
                                 </div>

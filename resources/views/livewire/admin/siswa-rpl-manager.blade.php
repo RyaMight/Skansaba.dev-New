@@ -148,7 +148,7 @@
                                     <div class="flex flex-wrap items-center gap-1 max-w-[280px]">
                                         @forelse($student->verified_tags_list as $tag)
                                             <span class="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-                                                <span>✓ {{ $tag }}</span>
+                                                <span class="inline-flex items-center gap-1"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> {{ $tag }}</span>
                                                 <button 
                                                     type="button" 
                                                     wire:click="revokeTag({{ $student->id }}, '{{ $tag }}')"
@@ -411,7 +411,7 @@
                         <div class="flex flex-wrap gap-2 p-3 bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700 rounded-xl">
                             @foreach($currentTags as $tag)
                                 <span class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-lg text-xs font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-                                    <span>✓ {{ $tag }}</span>
+                                    <span class="inline-flex items-center gap-1"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> {{ $tag }}</span>
                                     <button 
                                         type="button" 
                                         wire:click="revokeTag({{ $targetStudent->id }}, '{{ $tag }}')"
@@ -455,7 +455,7 @@
                                 </button>
                             @else
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 text-slate-400 dark:text-gray-500 opacity-60 cursor-not-allowed">
-                                    <span>✓ {{ $tag }}</span>
+                                    <span class="inline-flex items-center gap-1"><svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> {{ $tag }}</span>
                                 </span>
                             @endif
                         @endforeach
@@ -562,7 +562,8 @@
                                     wire:navigate
                                     class="text-xs font-bold text-amber-700 dark:text-amber-400 hover:text-amber-900 underline flex items-center gap-1"
                                 >
-                                    <span>⚠️ Verifikasi Karya Menunggu Review</span>
+                                    <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                                    <span>Verifikasi Karya Menunggu Review</span>
                                 </a>
                             @endif
                         </div>

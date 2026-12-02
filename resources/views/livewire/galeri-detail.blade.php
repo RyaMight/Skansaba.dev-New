@@ -34,8 +34,8 @@
                     {{-- Kategori Badge --}}
                     @if($galeri->kategori)
                         <div class="mb-4">
-                            <span class="inline-flex items-center px-3 py-1 text-sm font-bold rounded-full bg-cyan-500/10 text-cyan-600">
-                                {{ $galeri->kategori }}
+                            <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                                <span class="h-1.5 w-1.5 rounded-full bg-cyan-500"></span>{{ $galeri->kategori }}
                             </span>
                         </div>
                     @endif

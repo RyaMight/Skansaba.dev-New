@@ -45,7 +45,7 @@
                                 
                                 {{-- Badge Jenis --}}
                                 <div class="absolute top-3 right-3">
-                                    <span class="inline-flex px-3 py-1 text-xs font-bold rounded-full bg-white/20 backdrop-blur-sm text-white border border-white/30">
+                                    <span class="inline-flex items-center rounded-md border border-white/25 bg-black/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
                                         {{ $dokumen->jenis }}
                                     </span>
                                 </div>

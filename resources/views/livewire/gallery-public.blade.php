@@ -50,8 +50,8 @@
                                         <h3 class="card-live__title type-card-title-sm text-gray-900 dark:text-gray-50 flex-1">{{ $gallery->judul }}</h3>
                                         <div class="flex items-center gap-1">
                                             @if($gallery->kategori)
-                                                <span class="px-3 py-1 text-xs font-bold rounded-full whitespace-nowrap bg-cyan-500/10 text-cyan-600">
-                                                    {{ $gallery->kategori }}
+                                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                                                    <span class="h-1.5 w-1.5 rounded-full bg-cyan-500"></span>{{ $gallery->kategori }}
                                                 </span>
                                             @endif
                                             <button

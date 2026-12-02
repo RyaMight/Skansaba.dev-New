@@ -24,8 +24,8 @@
             </div>
 
             @if($berita->is_highlight)
-                <span class="inline-block px-3 py-1 text-sm font-semibold rounded-full mb-4" style="background-color: {{ $globalSettings->primary_color_style }}22; color: {{ $globalSettings->primary_color_style }}">
-                    ⭐ {{ __('Berita Unggulan') }}
+                <span class="mb-4 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                    {{ __('Berita Unggulan') }}
                 </span>
             @endif
 
