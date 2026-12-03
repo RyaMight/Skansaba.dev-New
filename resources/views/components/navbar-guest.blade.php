@@ -515,10 +515,13 @@
                     class="group relative flex flex-1 min-w-0 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
                 >
                     <span data-dock-icon @class([
-                        'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
+                        'dock-icon relative flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
                         'dock-icon-active' => $isProfilActive,
                     ])>
                         <x-icon-building class="h-6 w-6" />
+                        <svg class="dock-caret pointer-events-none absolute -right-1 -top-1 h-3 w-3" :class="{ 'rotate-180 dock-caret-open': open === 'profil' }" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
                     </span>
                     <span @class([
                         'whitespace-nowrap text-[10px] font-semibold leading-none',
@@ -536,10 +539,13 @@
                     class="group relative flex flex-1 min-w-0 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
                 >
                     <span data-dock-icon @class([
-                        'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
+                        'dock-icon relative flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
                         'dock-icon-active' => $isSiswaActive,
                     ])>
                         <x-icon-users class="h-6 w-6" />
+                        <svg class="dock-caret pointer-events-none absolute -right-1 -top-1 h-3 w-3" :class="{ 'rotate-180 dock-caret-open': open === 'siswa' }" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
                     </span>
                     <span @class([
                         'whitespace-nowrap text-[10px] font-semibold leading-none',
@@ -577,10 +583,13 @@
                     class="group relative flex flex-1 min-w-0 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
                 >
                     <span data-dock-icon @class([
-                        'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
+                        'dock-icon relative flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
                         'dock-icon-active' => $isInformasiActive,
                     ])>
                         <x-icon-document-text class="h-6 w-6" />
+                        <svg class="dock-caret pointer-events-none absolute -right-1 -top-1 h-3 w-3" :class="{ 'rotate-180 dock-caret-open': open === 'informasi' }" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
                     </span>
                     <span @class([
                         'whitespace-nowrap text-[10px] font-semibold leading-none',
