@@ -194,3 +194,24 @@ window.playPrestasiDeck = function (root) {
 
 initPrestasiDeck();
 document.addEventListener("livewire:navigated", initPrestasiDeck);
+
+// Setelah update Livewire (pencarian/pagination), class dari server memasang
+// `prestasi-deck-loading` lagi. Tampilkan kartu langsung tanpa memutar ulang
+// animasi deck supaya hasil filter tidak pernah tersembunyi.
+function bindPrestasiMorphHook() {
+    window.Livewire.hook("morph.updated", ({ el }) => {
+        if (!(el instanceof Element)) return;
+
+        const decks = el.matches("[data-prestasi-deck]")
+            ? [el]
+            : Array.from(el.querySelectorAll("[data-prestasi-deck]"));
+
+        decks.forEach((deck) => deck.classList.remove("prestasi-deck-loading"));
+    });
+}
+
+if (window.Livewire?.hook) {
+    bindPrestasiMorphHook();
+} else {
+    document.addEventListener("livewire:init", bindPrestasiMorphHook, { once: true });
+}
