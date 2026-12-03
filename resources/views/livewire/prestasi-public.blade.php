@@ -40,19 +40,19 @@
         <div class="site-container">
             @if($prestasis->count() > 0)
                 <div
-                    class="prestasi-grid prestasi-deck-loading columns-1 sm:columns-2 lg:columns-3 gap-5"
+                    class="prestasi-grid prestasi-deck-loading grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
                     data-prestasi-deck
                     wire:key="prestasi-grid-{{ $prestasis->currentPage() }}"
                 >
                     @foreach($prestasis as $prestasi)
                         <article
                             data-prestasi-card
-                            class="prestasi-deck-card shine-sweep group relative mb-5 break-inside-avoid overflow-hidden rounded-3xl bg-white p-3 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.015] motion-reduce:transition-none dark:bg-gray-900"
+                            class="shine-sweep group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-3 transition-colors duration-200 hover:border-sky-500/60 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-sky-500/50"
                         >
                             {{-- Seluruh kartu bisa diklik tanpa link bersarang. --}}
                             <a
                                 href="{{ route('prestasi.detail', $prestasi->id) }}"
-                                class="absolute inset-0 z-10 rounded-3xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500"
+                                class="absolute inset-0 z-10 rounded-2xl focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500"
                                 aria-label="{{ __('Detail') }}: {{ $prestasi->judul }}"
                             ></a>
 
@@ -97,7 +97,7 @@
                                 @endif
                             </div>
 
-                            <div class="px-2 pb-1 pt-4 lg:px-3 lg:pb-2 lg:pt-5">
+                            <div class="flex flex-1 flex-col px-2 pb-1 pt-4 lg:px-3 lg:pb-2 lg:pt-5">
                                 <h3 class="type-card-title-sm line-clamp-2 text-gray-900 transition-colors duration-200 group-hover:text-gray-600 dark:text-gray-50 dark:group-hover:text-gray-300">
                                     {{ $prestasi->judul }}
                                 </h3>
@@ -110,13 +110,13 @@
                                     </p>
                                 @endif
 
-                                <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                                <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
                                     <span>{{ __(ucfirst($prestasi->jenis)) }}</span>
                                     <span>{{ $prestasi->tanggal_prestasi->translatedFormat('d M Y') }}</span>
                                 </div>
 
-                                <div class="mt-3 flex h-10 items-center justify-end">
-                                    <span class="inline-flex -translate-y-1 opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none">
+                                <div class="mt-2 flex h-9 items-center justify-end">
+                                    <span class="inline-flex opacity-100 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-1 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none">
                                         <span class="btn-morph btn-morph--primary inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
                                             {{ __('Lihat Detail') }}
                                             <svg class="btn-morph__icon h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
