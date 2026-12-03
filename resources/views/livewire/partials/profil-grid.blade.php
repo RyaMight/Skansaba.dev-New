@@ -84,6 +84,13 @@
                 >
                     @foreach($frameSiswas as $siswa)
                 @php
+                    // Judul spesialisasi: tag terverifikasi (dari admin/guru),
+                    // fallback ke kategori karya terbaru, lalu default jurusan.
+                    $title = $siswa->verified_tags_list[0]
+                        ?? $siswa->karyaSiswas->first()?->kategori
+                        ?? $siswa->teamKaryaSiswas->first()?->kategori
+                        ?? __('Rekayasa Perangkat Lunak');
+
                     // Skill saat hover: pakai tech stack, fallback ke teknologi karya.
                     $skills = array_slice($siswa->keahlian_list, 0, 5);
                     if (count($skills) === 0) {
@@ -125,6 +132,11 @@
                     <h3 class="card-title relative z-[2] line-clamp-1 w-full" title="{{ $siswa->name }}">
                         {{ $siswa->name }}
                     </h3>
+
+                    {{-- Judul spesialisasi (mis. Web Development / Game & Simulasi) --}}
+                    <p class="relative z-[2] mt-1 line-clamp-1 w-full text-sm font-medium text-slate-500 dark:text-gray-400" title="{{ $title }}">
+                        {{ $title }}
+                    </p>
 
                     {{-- Reveal saat hover: skill (tech stack) + Lihat Profil --}}
                     <div class="relative z-[2] mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-40 group-hover:opacity-100">
