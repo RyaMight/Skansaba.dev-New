@@ -394,7 +394,7 @@
         @click.outside="open = null"
         class="lg:hidden fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[max(0.35rem,env(safe-area-inset-bottom))] pointer-events-none"
     >
-        <div class="pointer-events-auto relative">
+        <div class="pointer-events-auto relative w-[min(100%,22rem)] md:w-[25rem]">
             {{-- Popover: Profil --}}
             <div
                 x-cloak
@@ -484,14 +484,14 @@
 
             <nav
                 x-ref="dock"
-                class="flex items-end gap-0.5 rounded-3xl border border-gray-100 bg-white px-1.5 py-1.5 shadow-[0_8px_30px_rgba(15,23,42,0.14)] dark:border-gray-800 dark:bg-gray-900"
+                class="flex w-full items-end gap-0.5 rounded-3xl border border-gray-100 bg-white px-1.5 py-1.5 shadow-[0_8px_30px_rgba(15,23,42,0.14)] dark:border-gray-800 dark:bg-gray-900"
             >
                 {{-- Beranda --}}
                 <a
                     href="/"
                     data-dock-item
                     @if($isBerandaActive) aria-current="page" @endif
-                    class="group relative flex w-14 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none"
+                    class="group relative flex flex-1 min-w-0 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none"
                 >
                     <span data-dock-icon @class([
                         'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
@@ -500,7 +500,7 @@
                         <x-icon-home class="h-6 w-6" />
                     </span>
                     <span @class([
-                        'text-[10px] font-semibold leading-none',
+                        'whitespace-nowrap text-[10px] font-semibold leading-none',
                         'dock-label-active' => $isBerandaActive,
                         'text-slate-500 dark:text-gray-400' => !$isBerandaActive,
                     ])>{{ __('Beranda') }}</span>
@@ -512,7 +512,7 @@
                     data-dock-item
                     @click="toggle('profil')"
                     :aria-expanded="open === 'profil' ? 'true' : 'false'"
-                    class="group relative flex w-14 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
+                    class="group relative flex flex-1 min-w-0 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
                 >
                     <span data-dock-icon @class([
                         'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
@@ -521,7 +521,7 @@
                         <x-icon-building class="h-6 w-6" />
                     </span>
                     <span @class([
-                        'text-[10px] font-semibold leading-none',
+                        'whitespace-nowrap text-[10px] font-semibold leading-none',
                         'dock-label-active' => $isProfilActive,
                         'text-slate-500 dark:text-gray-400' => !$isProfilActive,
                     ])>{{ __('Profil') }}</span>
@@ -533,7 +533,7 @@
                     data-dock-item
                     @click="toggle('siswa')"
                     :aria-expanded="open === 'siswa' ? 'true' : 'false'"
-                    class="group relative flex w-14 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
+                    class="group relative flex flex-1 min-w-0 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
                 >
                     <span data-dock-icon @class([
                         'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
@@ -542,7 +542,7 @@
                         <x-icon-users class="h-6 w-6" />
                     </span>
                     <span @class([
-                        'text-[10px] font-semibold leading-none',
+                        'whitespace-nowrap text-[10px] font-semibold leading-none',
                         'dock-label-active' => $isSiswaActive,
                         'text-slate-500 dark:text-gray-400' => !$isSiswaActive,
                     ])>{{ __('Siswa') }}</span>
@@ -553,7 +553,7 @@
                     href="/unit-produksi"
                     data-dock-item
                     @if($isUnitProduksiActive) aria-current="page" @endif
-                    class="group relative flex w-14 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none"
+                    class="group relative flex flex-1 min-w-0 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none"
                 >
                     <span data-dock-icon @class([
                         'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
@@ -562,10 +562,10 @@
                         <x-icon-shopping-bag class="h-6 w-6" />
                     </span>
                     <span @class([
-                        'text-[10px] font-semibold leading-none',
+                        'whitespace-nowrap text-[10px] font-semibold leading-none',
                         'dock-label-active' => $isUnitProduksiActive,
                         'text-slate-500 dark:text-gray-400' => !$isUnitProduksiActive,
-                    ])>{{ __('Unit Produksi') }}</span>
+                    ])><span class="md:hidden">{{ __('Unit') }}</span><span class="hidden md:inline">{{ __('Unit Produksi') }}</span></span>
                 </a>
 
                 {{-- Informasi --}}
@@ -574,7 +574,7 @@
                     data-dock-item
                     @click="toggle('informasi')"
                     :aria-expanded="open === 'informasi' ? 'true' : 'false'"
-                    class="group relative flex w-14 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
+                    class="group relative flex flex-1 min-w-0 flex-col items-center gap-0.5 rounded-2xl py-1 focus-visible:outline-none cursor-pointer"
                 >
                     <span data-dock-icon @class([
                         'dock-icon flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors group-hover:text-slate-900 dark:text-gray-400 dark:group-hover:text-gray-100',
@@ -583,7 +583,7 @@
                         <x-icon-document-text class="h-6 w-6" />
                     </span>
                     <span @class([
-                        'text-[10px] font-semibold leading-none',
+                        'whitespace-nowrap text-[10px] font-semibold leading-none',
                         'dock-label-active' => $isInformasiActive,
                         'text-slate-500 dark:text-gray-400' => !$isInformasiActive,
                     ])>{{ __('Informasi') }}</span>
