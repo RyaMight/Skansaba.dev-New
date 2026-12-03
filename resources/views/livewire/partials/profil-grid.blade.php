@@ -84,14 +84,6 @@
                 >
                     @foreach($frameSiswas as $siswa)
                 @php
-                    // Kreator proyek: judul karya (milik sendiri + tim), maks 6 baris.
-                    $projects = $siswa->karyaSiswas
-                        ->pluck('judul')
-                        ->filter()
-                        ->unique()
-                        ->take(6)
-                        ->values();
-
                     // Skill saat hover: pakai tech stack, fallback ke teknologi karya.
                     $skills = array_slice($siswa->keahlian_list, 0, 5);
                     if (count($skills) === 0) {
@@ -133,15 +125,6 @@
                     <h3 class="card-title relative z-[2] line-clamp-1 w-full" title="{{ $siswa->name }}">
                         {{ $siswa->name }}
                     </h3>
-
-                    {{-- Kreator proyek (maks 6 baris); fallback: Siswa RPL --}}
-                    <div class="card-projects relative z-[2] mt-1 w-full space-y-px">
-                        @forelse($projects as $judul)
-                            <p class="line-clamp-1" title="{{ $judul }}">{{ $judul }}</p>
-                        @empty
-                            <p>{{ __('Siswa RPL') }}</p>
-                        @endforelse
-                    </div>
 
                     {{-- Reveal saat hover: skill (tech stack) + Lihat Profil --}}
                     <div class="relative z-[2] mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-40 group-hover:opacity-100">

@@ -1849,7 +1849,6 @@ html.dark {
     --card-accent: var(--primary-color, #12b4e0);
     --card-bg: #ffffff;
     --card-title: #0f172a;
-    --card-sub: #64748b;
     border: 2px solid var(--card-accent);
     box-shadow: 4px 4px 0 0 var(--card-accent);
     background-color: var(--card-bg);
@@ -1858,7 +1857,6 @@ html.dark {
 .dark .card-profile {
     --card-bg: #111827;
     --card-title: #f9fafb;
-    --card-sub: #9ca3af;
 }
 
 .card-profile .card-title {
@@ -1866,12 +1864,6 @@ html.dark {
     font-size: 1.05rem;
     font-weight: 600;
     line-height: 1.2;
-}
-
-.card-profile .card-projects p {
-    color: var(--card-sub);
-    font-size: 0.75rem;
-    line-height: 1.3;
 }
 
 /* Foto profil: lingkaran normal di atas nama, membesar sedikit saat di-hover.
