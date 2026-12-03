@@ -80,7 +80,7 @@
                     x-transition:enter="transition ease-out duration-200"
                     x-transition:enter-start="opacity-0 translate-x-2"
                     x-transition:enter-end="opacity-100 translate-x-0"
-                    class="grid grid-cols-1 gap-6 text-left sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+                    class="grid grid-cols-1 gap-4 text-left sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4"
                 >
                     @foreach($frameSiswas as $siswa)
                 @php
@@ -106,7 +106,7 @@
 
                 <a
                     href="{{ $siswa->profil_url }}"
-                    class="card-profile group relative flex h-[300px] w-full max-w-[250px] flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] px-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:focus-visible:ring-offset-gray-950"
+                    class="card-profile group relative flex h-auto w-full max-w-none flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] px-4 py-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:focus-visible:ring-offset-gray-950 sm:h-[300px] sm:max-w-[250px] sm:py-0"
                     aria-label="{{ __('Lihat profil') }} {{ $siswa->name }}"
                 >
                     @if($siswa->isModerator())
