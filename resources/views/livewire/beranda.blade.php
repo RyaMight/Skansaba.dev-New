@@ -244,28 +244,34 @@
         }">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16" data-reveal>
 
-                {{-- SISI KIRI: Sidebar navigasi (kedua judul sebagai tab) --}}
-                <nav class="lg:col-span-4 space-y-2" aria-label="{{ __('Prospek Karir') }} {{ __('Mata Pelajaran Unggulan') }}">
+                {{-- SISI KIRI: Tombol pilihan konten --}}
+                <nav class="lg:col-span-4 space-y-2" aria-label="{{ __('Pilih konten') }}">
                     <button
                         type="button"
-                        @click="setTab('karir')"
-                        class="morph-fill morph-tab flex w-full items-center border-l-2 pl-4 py-2 text-left transition-all duration-300"
-                        :class="aktif === 'karir'
-                            ? 'type-tab-title-active border-gray-900 dark:border-gray-50 text-gray-900 dark:text-gray-50'
-                            : 'type-tab-title border-transparent text-gray-300 hover:text-gray-500 dark:text-gray-700 dark:hover:text-gray-400'"
+                        @click="setTab('mapel')"
+                        class="flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left type-card-title-sm transition-colors duration-200 cursor-pointer"
+                        :class="aktif === 'mapel'
+                            ? 'border-sky-600 bg-sky-600 text-white dark:border-sky-600 dark:bg-sky-600 dark:text-white'
+                            : 'morph-sweep morph-chip border-slate-200 bg-white text-slate-600 hover:text-white dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:text-white'"
                     >
-                        {{ __('Prospek Karir') }}
+                        {{ __('Mata Pelajaran Unggulan') }}
+                        <svg class="h-4 w-4 shrink-0" :class="aktif === 'mapel' ? 'opacity-100' : 'opacity-0'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+                        </svg>
                     </button>
 
                     <button
                         type="button"
-                        @click="setTab('mapel')"
-                        class="morph-fill morph-tab flex w-full items-center border-l-2 pl-4 py-2 text-left transition-all duration-300"
-                        :class="aktif === 'mapel'
-                            ? 'type-tab-title-active border-gray-900 dark:border-gray-50 text-gray-900 dark:text-gray-50'
-                            : 'type-tab-title border-transparent text-gray-300 hover:text-gray-500 dark:text-gray-700 dark:hover:text-gray-400'"
+                        @click="setTab('karir')"
+                        class="flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left type-card-title-sm transition-colors duration-200 cursor-pointer"
+                        :class="aktif === 'karir'
+                            ? 'border-sky-600 bg-sky-600 text-white dark:border-sky-600 dark:bg-sky-600 dark:text-white'
+                            : 'morph-sweep morph-chip border-slate-200 bg-white text-slate-600 hover:text-white dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:text-white'"
                     >
-                        {{ __('Mata Pelajaran Unggulan') }}
+                        {{ __('Prospek Karir') }}
+                        <svg class="h-4 w-4 shrink-0" :class="aktif === 'karir' ? 'opacity-100' : 'opacity-0'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+                        </svg>
                     </button>
                 </nav>
 
