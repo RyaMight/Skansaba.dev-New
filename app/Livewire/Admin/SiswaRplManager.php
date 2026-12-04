@@ -249,7 +249,6 @@ class SiswaRplManager extends Component
         $this->ensureCanManageStudentAccounts();
 
         $this->reset(['name', 'nisn', 'kelas', 'email', 'password', 'status', 'verified_tag']);
-        $this->password = User::DEFAULT_SISWA_PASSWORD;
         $this->status = 'active';
         $this->showCreateModal = true;
     }
@@ -297,6 +296,7 @@ class SiswaRplManager extends Component
             'username' => $username,
             'email' => trim($this->email) !== '' ? trim($this->email) : null,
             'password' => Hash::make($this->password),
+            'must_change_password' => true,
             'role' => 'siswa', // Role selalu siswa
             'status' => $this->status,
             'verified_tags' => $this->verified_tag ?: null,

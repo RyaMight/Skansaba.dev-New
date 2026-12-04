@@ -160,3 +160,15 @@ test('public karya siswa page displays real 35 siswa profiles and strictly real 
         // No hardcoded dummy data should appear
         ->assertDontSee('Sistem Informasi Perpustakaan');
 });
+
+test('public karya siswa search does not enumerate students by nisn', function () {
+    $this->seed(GlobalSettingSeeder::class);
+    $this->seed(SiswaRplSeeder::class);
+
+    $kalis = User::where('nisn', '18346')->firstOrFail();
+
+    Livewire::test(KaryaSiswaPublic::class)
+        ->set('activeTab', 'profil')
+        ->set('search', $kalis->nisn)
+        ->assertDontSee($kalis->name);
+});

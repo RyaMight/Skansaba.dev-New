@@ -126,7 +126,7 @@
                                     </svg>
                                 </div>
                                 <span class="leading-normal" style="color: #000000 !important;">
-                                    <strong class="font-bold" style="color: #000000 !important;">{{ __('Keamanan Akun:') }}</strong> {{ __('Anda masih menggunakan password bawaan') }} (<code class="font-mono font-bold px-1.5 py-0.5 rounded border" style="background-color: #fde68a !important; color: #000000 !important; border-color: #f59e0b !important;">{{ \App\Models\User::DEFAULT_SISWA_PASSWORD }}</code>). {{ __('Segera ganti password Anda.') }}
+                                    <strong class="font-bold" style="color: #000000 !important;">{{ __('Keamanan Akun:') }}</strong> {{ __('Anda masih menggunakan password bawaan sekolah. Segera ganti password Anda.') }}
                                 </span>
                             </div>
                             <a 
@@ -164,11 +164,8 @@
 
                                 <div class="text-xs text-slate-700 dark:text-gray-200 leading-relaxed space-y-2 bg-slate-50 dark:bg-gray-800/60 p-4 rounded-xl border border-slate-200/90 dark:border-gray-800">
                                     <p>
-                                        {{ __('Halo') }} <strong class="text-slate-900 dark:text-white font-semibold">{{ auth()->user()->name }}</strong>, {{ __('sistem mendeteksi bahwa akun Anda masih menggunakan password default bawaan:') }}
+                                        {{ __('Halo') }} <strong class="text-slate-900 dark:text-white font-semibold">{{ auth()->user()->name }}</strong>, {{ __('sistem mendeteksi bahwa akun Anda masih menggunakan password bawaan sekolah.') }}
                                     </p>
-                                    <div class="px-3.5 py-2 rounded-lg text-center font-mono font-bold text-sm tracking-wider border" style="background-color: #fde68a !important; color: #000000 !important; border-color: #f59e0b !important;">
-                                        {{ \App\Models\User::DEFAULT_SISWA_PASSWORD }}
-                                    </div>
                                     <p class="text-slate-600 dark:text-gray-300">
                                         {{ __('Agar akun dan karya portofolio Anda tidak disalahgunakan oleh orang lain, silakan segera mengganti password Anda sekarang.') }}
                                     </p>

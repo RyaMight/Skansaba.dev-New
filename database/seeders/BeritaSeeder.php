@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Berita;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class BeritaSeeder extends Seeder
 {
@@ -19,12 +20,12 @@ class BeritaSeeder extends Seeder
 
         $admin = User::where('role', 'admin')->first();
 
-        if (!$admin) {
+        if (! $admin) {
             $admin = User::firstOrCreate(
-                ['email' => 'admin@rpl.sch.id'],
+                ['email' => config('auth.seed.admin_email', 'admin@rpl.sch.id')],
                 [
                     'name' => 'Administrator',
-                    'password' => \Hash::make(User::DEFAULT_ADMIN_PASSWORD),
+                    'password' => \Hash::make(config('auth.seed.admin_password') ?: Str::password(16)),
                     'role' => 'admin',
                     'status' => 'active',
                 ]
@@ -72,7 +73,7 @@ class BeritaSeeder extends Seeder
 
         foreach ($berita as $item) {
             // Lewati thumbnail jika file tidak ada (misal setelah fresh clone)
-            if ($item['thumbnail'] && !\Storage::disk('public')->exists($item['thumbnail'])) {
+            if ($item['thumbnail'] && ! \Storage::disk('public')->exists($item['thumbnail'])) {
                 $this->command->warn("Thumbnail tidak ditemukan: {$item['thumbnail']}");
                 $item['thumbnail'] = null;
             }
@@ -80,6 +81,6 @@ class BeritaSeeder extends Seeder
             Berita::create($item);
         }
 
-        $this->command->info('✓ Berita seeded successfully (' . count($berita) . ' records) - data skansaba.dev');
+        $this->command->info('✓ Berita seeded successfully ('.count($berita).' records) - data skansaba.dev');
     }
 }

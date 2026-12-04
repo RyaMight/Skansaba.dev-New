@@ -80,7 +80,7 @@ class KaryaSiswaPublic extends Component
         // 1. Karya Siswa Asli (Published di Database — karya terbaru yang di-publish muncul paling atas)
         $karyas = KaryaSiswa::query()
             ->with([
-                'user' => fn ($q) => $q->select('id', 'name', 'username', 'nisn', 'kelas', 'photo', 'photo_frame', 'keahlian', 'verified_tags', 'role', 'is_moderator', 'status'),
+                'user' => fn ($q) => $q->select('id', 'name', 'username', 'kelas', 'photo', 'photo_frame', 'keahlian', 'verified_tags', 'role', 'is_moderator', 'status'),
                 'members' => fn ($q) => $q->select('users.id', 'users.name', 'users.username', 'users.kelas', 'users.photo', 'users.photo_frame', 'users.role', 'users.is_moderator'),
             ])
             ->withCount(['likes', 'members'])
@@ -131,7 +131,7 @@ class KaryaSiswaPublic extends Component
                 'karyaSiswas as published_owner_count' => fn ($q) => $q->where('status', 'published'),
                 'teamKaryaSiswas as published_team_count' => fn ($q) => $q->where('status', 'published'),
             ])
-            ->get(['id', 'name', 'username', 'nisn', 'kelas', 'photo', 'keahlian', 'verified_tags', 'role', 'is_moderator', 'status'])
+            ->get(['id', 'name', 'username', 'kelas', 'photo', 'keahlian', 'verified_tags', 'role', 'is_moderator', 'status'])
             ->each(function (User $u): void {
                 $u->published_karya_count = (int) $u->published_owner_count + (int) $u->published_team_count;
             });
@@ -165,7 +165,6 @@ class KaryaSiswaPublic extends Component
                 $query->where(function ($q) use ($like) {
                     $q->where('name', 'like', $like)
                         ->orWhere('username', 'like', $like)
-                        ->orWhere('nisn', 'like', $like)
                         ->orWhere('keahlian', 'like', $like)
                         ->orWhere('verified_tags', 'like', $like)
                         ->orWhere('bio', 'like', $like)

@@ -27,7 +27,7 @@
             <div>
                 <h3 class="type-card-title-xs" style="color: #000000 !important;">{{ __('Password Anda Masih Default') }}</h3>
                 <p class="text-xs mt-0.5 leading-relaxed" style="color: #000000 !important;">
-                    {!! __('Demi keamanan akun dan portofolio karya Anda, segera ganti password bawaan sekolah (:code) menggunakan formulir di bawah ini.', ['code' => '<code class="px-1.5 py-0.5 rounded font-mono font-bold border" style="background-color: #fde68a !important; color: #000000 !important; border-color: #f59e0b !important;">' . \App\Models\User::DEFAULT_SISWA_PASSWORD . '</code>']) !!}
+                    {{ __('Demi keamanan akun dan portofolio karya Anda, segera ganti password bawaan sekolah menggunakan formulir di bawah ini.') }}
                 </p>
             </div>
         </div>

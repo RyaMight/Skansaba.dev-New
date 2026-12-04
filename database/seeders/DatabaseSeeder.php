@@ -6,6 +6,7 @@ use App\Models\LoginAudit;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -28,10 +29,15 @@ class DatabaseSeeder extends Seeder
         User::withTrashed()->forceDelete();
         LoginAudit::truncate();
 
+        $adminEmail = config('auth.seed.admin_email', 'admin@rpl.sch.id');
+        $adminPassword = config('auth.seed.admin_password') ?: Str::password(16);
+        $guruEmail = config('auth.seed.guru_email', 'guru@rpl.sch.id');
+        $guruPassword = config('auth.seed.guru_password') ?: Str::password(16);
+
         $admin = User::create([
             'name' => 'Administrator',
-            'email' => 'admin@rpl.sch.id',
-            'password' => Hash::make(User::DEFAULT_ADMIN_PASSWORD),
+            'email' => $adminEmail,
+            'password' => Hash::make($adminPassword),
             'role' => 'admin',
             'status' => 'active',
             'email_verified_at' => now(),
@@ -39,8 +45,8 @@ class DatabaseSeeder extends Seeder
 
         $guru = User::create([
             'name' => 'Guru RPL',
-            'email' => 'guru@rpl.sch.id',
-            'password' => Hash::make(User::DEFAULT_GURU_PASSWORD),
+            'email' => $guruEmail,
+            'password' => Hash::make($guruPassword),
             'role' => 'guru',
             'status' => 'active',
             'email_verified_at' => now(),
@@ -53,9 +59,9 @@ class DatabaseSeeder extends Seeder
         User::query()->update(['deleted_at' => null]);
 
         $this->command->info('✓ Users created (Admin, Guru + 35 Siswa RPL)');
-        $this->command->info('  ├─ Admin: admin@rpl.sch.id / '.User::DEFAULT_ADMIN_PASSWORD);
-        $this->command->info('  ├─ Guru:  guru@rpl.sch.id / '.User::DEFAULT_GURU_PASSWORD);
-        $this->command->info('  └─ Siswa: NIS (18332-18367) / '.User::DEFAULT_SISWA_PASSWORD);
+        $this->command->info('  ├─ Admin: '.$adminEmail.' (password dari .env SEED_ADMIN_PASSWORD)');
+        $this->command->info('  ├─ Guru:  '.$guruEmail.' (password dari .env SEED_GURU_PASSWORD)');
+        $this->command->info('  └─ Siswa: 35 akun RPL (password dari .env SEED_SISWA_PASSWORD)');
         $this->command->newLine();
 
         // 2. Seed all content tables

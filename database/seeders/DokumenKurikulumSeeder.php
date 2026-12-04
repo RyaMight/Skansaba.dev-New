@@ -3,7 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\DokumenKurikulum;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DokumenKurikulumSeeder extends Seeder
 {
@@ -16,14 +18,14 @@ class DokumenKurikulumSeeder extends Seeder
     {
         DokumenKurikulum::truncate();
 
-        $admin = \App\Models\User::where('role', 'admin')->first();
+        $admin = User::where('role', 'admin')->first();
 
-        if (!$admin) {
-            $admin = \App\Models\User::firstOrCreate(
-                ['email' => 'admin@rpl.sch.id'],
+        if (! $admin) {
+            $admin = User::firstOrCreate(
+                ['email' => config('auth.seed.admin_email', 'admin@rpl.sch.id')],
                 [
                     'name' => 'Administrator',
-                    'password' => \Hash::make(\App\Models\User::DEFAULT_ADMIN_PASSWORD),
+                    'password' => \Hash::make(config('auth.seed.admin_password') ?: Str::password(16)),
                     'role' => 'admin',
                     'status' => 'active',
                 ]
@@ -41,8 +43,9 @@ class DokumenKurikulumSeeder extends Seeder
         ];
 
         foreach ($dokumen as $data) {
-            if ($data['file'] && !\Storage::disk('public')->exists($data['file'])) {
+            if ($data['file'] && ! \Storage::disk('public')->exists($data['file'])) {
                 $this->command->warn("File tidak ditemukan, lewati: {$data['file']}");
+
                 continue;
             }
 
@@ -58,6 +61,6 @@ class DokumenKurikulumSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('✓ Dokumen Kurikulum seeded successfully (' . count($dokumen) . ' records) - data skansaba.dev');
+        $this->command->info('✓ Dokumen Kurikulum seeded successfully ('.count($dokumen).' records) - data skansaba.dev');
     }
 }

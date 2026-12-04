@@ -15,7 +15,9 @@ class Settings extends Component
 {
     // Change password form
     public string $current_password = '';
+
     public string $password = '';
+
     public string $password_confirmation = '';
 
     public function updateUserPassword(): void
@@ -28,16 +30,6 @@ class Settings extends Component
                 'min:8',
                 'confirmed',
                 'different:current_password',
-                function (string $attribute, mixed $value, \Closure $fail) {
-                    $defaultPasswords = [
-                        strtoupper(User::DEFAULT_SISWA_PASSWORD),
-                        strtoupper(User::DEFAULT_ADMIN_PASSWORD),
-                        strtoupper(User::DEFAULT_GURU_PASSWORD),
-                    ];
-                    if (in_array(strtoupper(trim((string) $value)), $defaultPasswords, true)) {
-                        $fail('Password baru tidak boleh menggunakan password default bawaan.');
-                    }
-                },
             ],
         ], [
             'current_password.required' => 'Password saat ini wajib diisi.',
@@ -51,6 +43,7 @@ class Settings extends Component
         /** @var User $user */
         $user = Auth::user();
         $user->password = Hash::make($this->password);
+        $user->must_change_password = false;
         $user->save();
 
         // Bersihkan status password default di session
@@ -59,7 +52,7 @@ class Settings extends Component
         // Sinkronkan hash password di session agar tidak ter-logout otomatis
         if (request()->hasSession()) {
             request()->session()->put([
-                'password_hash_' . Auth::getDefaultDriver() => $user->getAuthPassword(),
+                'password_hash_'.Auth::getDefaultDriver() => $user->getAuthPassword(),
             ]);
         }
         Auth::setUser($user->fresh());

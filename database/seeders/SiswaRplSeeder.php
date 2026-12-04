@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 class SiswaRplSeeder extends Seeder
 {
     /**
-     * Data 35 akun siswa RPL beserta NIS/NISN dan password default SKANSABAJAYA321.
+     * Data 35 akun siswa RPL beserta NIS/NISN (password diambil dari .env).
      * Idempotent: aman dijalankan berulang kali dengan:
      *   php artisan db:seed --class=SiswaRplSeeder
      * atau melalui:
@@ -62,15 +62,20 @@ class SiswaRplSeeder extends Seeder
             ->orWhere('email', 'siswa@rpl.sch.id')
             ->forceDelete();
 
-        // Sinkronkan password default Admin & Guru jika dijalankan via SiswaRplSeeder
-        User::where('email', 'admin@rpl.sch.id')->update([
-            'password' => Hash::make(User::DEFAULT_ADMIN_PASSWORD),
-        ]);
-        User::where('email', 'guru@rpl.sch.id')->update([
-            'password' => Hash::make(User::DEFAULT_GURU_PASSWORD),
-        ]);
+        // Sinkronkan password Admin & Guru dari .env jika dikonfigurasi
+        if ($adminPassword = config('auth.seed.admin_password')) {
+            User::where('email', config('auth.seed.admin_email', 'admin@rpl.sch.id'))->update([
+                'password' => Hash::make($adminPassword),
+            ]);
+        }
+        if ($guruPassword = config('auth.seed.guru_password')) {
+            User::where('email', config('auth.seed.guru_email', 'guru@rpl.sch.id'))->update([
+                'password' => Hash::make($guruPassword),
+            ]);
+        }
 
-        $defaultPasswordHash = Hash::make(User::DEFAULT_SISWA_PASSWORD);
+        $siswaPassword = config('auth.seed.siswa_password') ?: Str::password(16);
+        $defaultPasswordHash = Hash::make($siswaPassword);
 
         foreach (self::SISWA_LIST as $item) {
             $nisn = $item['nisn'];
@@ -108,6 +113,7 @@ class SiswaRplSeeder extends Seeder
                     'username' => $username,
                     'email' => $defaultEmail,
                     'password' => $defaultPasswordHash,
+                    'must_change_password' => true,
                     'role' => 'siswa',
                     'status' => 'active',
                     'email_verified_at' => now(),
@@ -116,7 +122,7 @@ class SiswaRplSeeder extends Seeder
         }
 
         if ($this->command) {
-            $this->command->info('✓ Siswa RPL seeded ('.count(self::SISWA_LIST).' akun siswa, default password: '.User::DEFAULT_SISWA_PASSWORD.')');
+            $this->command->info('✓ Siswa RPL seeded ('.count(self::SISWA_LIST).' akun siswa)');
         }
     }
 }

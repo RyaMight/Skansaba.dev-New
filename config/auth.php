@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+
 return [
 
     /*
@@ -62,7 +64,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => env('AUTH_MODEL', User::class),
         ],
 
         // 'users' => [
@@ -111,5 +113,23 @@ return [
     */
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Initial Seeder Accounts
+    |--------------------------------------------------------------------------
+    |
+    | Credentials used only when seeding initial accounts. Keep actual
+    | passwords in the untracked .env file, never committed in source code.
+    |
+    */
+
+    'seed' => [
+        'admin_email' => env('SEED_ADMIN_EMAIL', 'admin@rpl.sch.id'),
+        'admin_password' => env('SEED_ADMIN_PASSWORD'),
+        'guru_email' => env('SEED_GURU_EMAIL', 'guru@rpl.sch.id'),
+        'guru_password' => env('SEED_GURU_PASSWORD'),
+        'siswa_password' => env('SEED_SISWA_PASSWORD'),
+    ],
 
 ];

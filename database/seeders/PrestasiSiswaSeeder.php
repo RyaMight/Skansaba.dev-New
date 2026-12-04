@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PrestasiSiswaSeeder extends Seeder
 {
@@ -23,10 +24,10 @@ class PrestasiSiswaSeeder extends Seeder
 
         if (! $admin) {
             $admin = User::firstOrCreate(
-                ['email' => 'admin@rpl.sch.id'],
+                ['email' => config('auth.seed.admin_email', 'admin@rpl.sch.id')],
                 [
                     'name' => 'Administrator',
-                    'password' => Hash::make(User::DEFAULT_ADMIN_PASSWORD),
+                    'password' => Hash::make(config('auth.seed.admin_password') ?: Str::password(16)),
                     'role' => 'admin',
                     'status' => 'active',
                 ]

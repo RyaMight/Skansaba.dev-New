@@ -133,7 +133,7 @@ class Login extends Component
                 $user->updateQuietly(['last_login_at' => now()]);
 
                 if ($user->isSiswa()) {
-                    $isDefault = $this->password === User::DEFAULT_SISWA_PASSWORD;
+                    $isDefault = (bool) $user->must_change_password;
                     session([
                         'using_default_password_'.$user->id => $isDefault,
                         'default_password_modal_dismissed_'.$user->id => false,

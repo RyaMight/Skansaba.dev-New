@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -21,12 +20,6 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
-
-    public const DEFAULT_ADMIN_PASSWORD = 'RPLskansabaselalujaya';
-
-    public const DEFAULT_GURU_PASSWORD = 'GURURPLJAYA';
-
-    public const DEFAULT_SISWA_PASSWORD = 'SKANSABAJAYA321';
 
     public const MAX_TECH_STACK = 5;
 
@@ -99,6 +92,7 @@ class User extends Authenticatable
         'saluran_kontak',
         'email',
         'password',
+        'must_change_password',
         'role',
         'is_moderator',
         'status',
@@ -131,6 +125,7 @@ class User extends Authenticatable
             'username_changed_at' => 'datetime',
             'saluran_kontak' => 'array',
             'is_moderator' => 'boolean',
+            'must_change_password' => 'boolean',
         ];
     }
 
@@ -541,8 +536,8 @@ class User extends Authenticatable
     }
 
     /**
-     * Periksa apakah akun siswa masih menggunakan password default bawaan.
-     * Hasil disimpan di session per user_id agar tidak membebani bcrypt di tiap request.
+     * Periksa apakah akun siswa masih wajib mengganti password default bawaan.
+     * Hasil disimpan di session per user_id.
      */
     public function isUsingDefaultPassword(): bool
     {
@@ -556,7 +551,7 @@ class User extends Authenticatable
             return (bool) session($sessionKey);
         }
 
-        $isDefault = Hash::check(self::DEFAULT_SISWA_PASSWORD, $this->password);
+        $isDefault = (bool) $this->must_change_password;
 
         session([$sessionKey => $isDefault]);
 
