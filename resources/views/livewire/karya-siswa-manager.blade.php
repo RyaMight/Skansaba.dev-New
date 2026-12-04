@@ -2096,7 +2096,6 @@
                                     </div>
                                     <div class="flex-1 min-w-0 text-center sm:text-left">
                                         <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold {{ $cover_image ? 'bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300' : 'bg-slate-100 dark:bg-gray-700 text-slate-700 dark:text-gray-300' }} mb-1">
-                                            <span class="w-1.5 h-1.5 rounded-full {{ $cover_image ? 'bg-sky-500' : 'bg-emerald-500' }}"></span>
                                             <span>{{ $cover_image ? __('Cover Baru Terpilih') : __('Cover Tersimpan') }}</span>
                                         </div>
                                         <p class="text-xs text-slate-700 dark:text-gray-200 font-medium">{{ __('Gambar Sampul Proyek') }}</p>

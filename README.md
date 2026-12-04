@@ -370,6 +370,15 @@ Application key belum di-generate:
 php artisan key:generate
 ```
 
+### `419 Page Expired` saat login
+
+CSRF token di halaman login sudah tidak cocok dengan session. Muat ulang halaman login
+(hard refresh), lalu coba lagi. Jika baru saja menjalankan `php artisan key:generate`,
+hapus cookie situs atau buka dalam mode incognito.
+
+Session login sekarang berlaku 120 menit, sedangkan pengguna yang sudah login tetap
+otomatis logout setelah 30 menit tanpa aktivitas (`SESSION_IDLE_TIMEOUT`).
+
 ### Setelah composer update gagal di `post-update-cmd`
 
 Script `php artisan boost:update` butuh koneksi database. Pastikan MySQL jalan sebelum `composer update`.

@@ -449,8 +449,7 @@
                     {{-- Fitur Pilihan Template Siap Pakai --}}
                     <div class="p-3.5 bg-slate-50 dark:bg-gray-800 border border-slate-200/80 dark:border-gray-700 rounded-xl space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-semibold text-slate-800 dark:text-gray-200 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                            <span class="text-xs font-semibold text-slate-800 dark:text-gray-200">
                                 <span>{{ __('Pilihan Template Instan (Cocok untuk Pemula):') }}</span>
                             </span>
                             <span class="text-[10px] text-slate-400">{{ __('Klik untuk memuat format otomatis') }}</span>

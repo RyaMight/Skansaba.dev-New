@@ -35,7 +35,7 @@
                     @if($galeri->kategori)
                         <div class="mb-4">
                             <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
-                                <span class="h-1.5 w-1.5 rounded-full bg-cyan-500"></span>{{ $galeri->kategori }}
+                                {{ $galeri->kategori }}
                             </span>
                         </div>
                     @endif

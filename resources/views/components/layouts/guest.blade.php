@@ -110,6 +110,9 @@
 
     <livewire:components.footer />
 
+    {{-- Spacer: beri ruang untuk bottom dock di mobile (fixed). --}}
+    <div class="h-24 lg:hidden" aria-hidden="true"></div>
+
     {{-- Livewire Scripts --}}
     @livewireScripts
 

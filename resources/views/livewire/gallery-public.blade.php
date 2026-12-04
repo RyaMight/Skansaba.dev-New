@@ -1,12 +1,12 @@
 <div class="min-h-screen bg-slate-100 dark:bg-gray-950">
     {{-- Header --}}
     <section class="bg-slate-100 dark:bg-gray-950">
-        <div class="site-container text-center py-8 lg:py-11">
+        <div class="site-container py-8 lg:py-11">
             
             <h1 class="type-page-title text-gray-900 dark:text-gray-50 leading-tight mb-3">
                 <span style="color: {{ $globalSettings->primary_color_style }}">{{ __('Galeri') }}</span> {{ __('Kegiatan') }}
             </h1>
-            <p class="type-lead text-gray-600 dark:text-gray-300 max-w-4xl mx-auto">{{ __('Dokumentasi kegiatan dan momen Jurusan RPL') }}</p>
+            <p class="type-lead text-gray-600 dark:text-gray-300 max-w-4xl">{{ __('Dokumentasi kegiatan dan momen Jurusan RPL') }}</p>
         </div>
     </section>
 
@@ -151,7 +151,7 @@
                                         <div class="flex items-center gap-1">
                                             @if($gallery->kategori)
                                                 <span class="inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
-                                                    <span class="h-1.5 w-1.5 rounded-full bg-cyan-500"></span>{{ $gallery->kategori }}
+                                                    {{ $gallery->kategori }}
                                                 </span>
                                             @endif
                                             <button

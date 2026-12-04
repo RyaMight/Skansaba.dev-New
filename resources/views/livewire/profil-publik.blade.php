@@ -19,43 +19,25 @@
 
             {{-- Sidebar: Avatar & Info --}}
             <div class="space-y-5">
-                <div class="bg-white dark:bg-gray-900 rounded-2xl p-6 shadow-xs border border-gray-100 dark:border-gray-800 text-center md:text-left">
-                    <div class="w-32 h-32 mx-auto md:mx-0 {{ $profileUser->photoFrameClass() }} overflow-hidden bg-slate-100 dark:bg-gray-800 border border-slate-200 dark:border-gray-700 shadow-xs">
-                        @if($profileUser->photo_url)
-                            <img src="{{ $profileUser->photo_url }}" alt="{{ $profileUser->name }}" class="w-full h-full object-cover">
-                        @else
-                            <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-3xl font-bold">
-                                {{ $profileUser->initials() }}
-                            </div>
-                        @endif
-                    </div>
+                <x-profile-card
+                    :name="$profileUser->name"
+                    :username="$profileUser->username ?: $profileUser->id"
+                    :initials="$profileUser->initials()"
+                    :avatar-url="$profileUser->photo_url"
+                    :photo-frame="$profileUser->photo_frame"
+                    :bio="$profileUser->bio"
+                    :verified="$profileUser->isModerator() || count($profileUser->verified_tags_list) > 0"
+                    :verified-label="$profileUser->isModerator() ? __('Moderator') : __('Terverifikasi')"
+                    :karya-count="$karyaTotal"
+                    :prestasi-count="$prestasiTotal"
+                    :action-url="auth()->check() && auth()->id() === $profileUser->id ? route('siswa.profil-publik') : null"
+                    action-label="{{ __('Edit Profil') }}"
+                />
 
-                    <div class="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-2">
-                        <h1 class="type-subsection-title text-gray-900 dark:text-gray-50">{{ $profileUser->name }}</h1>
-                        @if($profileUser->isModerator())
-                            <x-moderator-badge size="sm" />
-                        @endif
-                    </div>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ '@' . ($profileUser->username ?: $profileUser->id) }}</p>
-
-                    @if(auth()->check() && auth()->id() === $profileUser->id)
-                        <a
-                            href="{{ route('siswa.profil-publik') }}"
-                            class="mt-4 inline-flex w-full items-center justify-center gap-1.5 px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold shadow-xs transition"
-                        >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                            </svg>
-                            <span>{{ __('Edit Profil') }}</span>
-                        </a>
-                    @endif
-
-                    @if($profileUser->bio)
-                        <p class="type-body-xs text-gray-500 dark:text-gray-400 mt-2">{{ $profileUser->bio }}</p>
-                    @endif
-
+                {{-- Info pelengkap: email, sekolah, tech stack, saluran kontak --}}
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-6">
                     {{-- Info sekolah --}}
-                    <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 space-y-2 text-xs text-gray-600 dark:text-gray-300">
+                    <div class="space-y-2 text-xs text-gray-600 dark:text-gray-300">
                         @if($showEmail)
                             <p class="flex items-center gap-2">
                                 <svg class="w-3.5 h-3.5 text-gray-400 dark:text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -72,7 +54,7 @@
                         </p>
                     </div>
 
-                    {{-- Role Terverifikasi Admin (jika ada) --}}
+                    {{-- Role Terverifikasi (tag dari Admin/Guru) --}}
                     @if(count($profileUser->verified_tags_list) > 0)
                         <div class="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800">
                             <p class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-2">{{ __('Role Terverifikasi') }}</p>
@@ -186,50 +168,14 @@
                     @else
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             @foreach($karya as $item)
-                                <a href="{{ route('karya.detail', $item->id) }}" class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden hover:shadow-md hover:border-sky-200 transition group">
-                                    <div class="aspect-video bg-slate-100 overflow-hidden flex items-center justify-center">
-                                        @if($item->gambar_url)
-                                            <img src="{{ $item->gambar_url }}" alt="{{ $item->judul }}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300">
-                                        @else
-                                            <svg class="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
-                                            </svg>
-                                        @endif
-                                    </div>
-                                    <div class="p-4">
-                                        <div class="flex items-start justify-between gap-2">
-                                            <h3 class="type-card-title-xs text-gray-900 dark:text-gray-50 truncate group-hover:text-sky-600 transition">{{ $item->judul }}</h3>
-                                            @if($item->isTeam())
-                                                <span class="px-2 py-0.5 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30 rounded-full text-[10px] font-bold shrink-0">{{ __('Team') }}</span>
-                                            @endif
-                                        </div>
-                                        @if($item->isTeam())
-                                            @php
-                                                $roleInTeam = $item->user_id === $profileUser->id
-                                                    ? ($item->peran_pembuat ?: __('Uploader'))
-                                                    : ($item->members->firstWhere('id', $profileUser->id)?->pivot?->peran ?: __('Anggota Tim'));
-                                            @endphp
-                                            <p class="text-[11px] text-sky-700 dark:text-sky-300 font-medium mt-0.5 truncate">
-                                                {{ $roleInTeam }}{{ $item->nama_tim ? ' · ' . $item->nama_tim : '' }}
-                                            </p>
-                                        @endif
-                                        @if(count($item->tags ?? []))
-                                            <div class="flex flex-wrap gap-1 mt-1.5">
-                                                @foreach(array_slice($item->tags, 0, 3) as $tag)
-                                                    <span class="px-1.5 py-0.5 bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-100 dark:border-sky-500/30 rounded text-[10px] font-bold">{{ $tag }}</span>
-                                                @endforeach
-                                            </div>
-                                        @endif
-                                        <p class="type-body-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">{{ $item->deskripsi_singkat ?: $item->deskripsi_excerpt }}</p>
-                                        @if($item->teknologi && is_array($item->teknologi) && count($item->teknologi))
-                                            <div class="flex flex-wrap gap-1 mt-2.5">
-                                                @foreach(array_slice($item->teknologi, 0, 4) as $tech)
-                                                    <span class="inline-flex px-2 py-0.5 bg-sky-50 dark:bg-sky-500/10 text-sky-700 border border-sky-200/60 rounded text-[10px] font-bold">{{ $tech }}</span>
-                                                @endforeach
-                                            </div>
-                                        @endif
-                                    </div>
-                                </a>
+                                @php
+                                    $roleInTeam = $item->isTeam()
+                                        ? ($item->user_id === $profileUser->id
+                                            ? ($item->peran_pembuat ?: __('Uploader'))
+                                            : ($item->members->firstWhere('id', $profileUser->id)?->pivot?->peran ?: __('Anggota Tim')))
+                                        : null;
+                                @endphp
+                                <x-karya-card :item="$item" :index="$loop->index" :role="$roleInTeam" />
                             @endforeach
                         </div>
                     @endif

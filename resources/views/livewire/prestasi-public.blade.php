@@ -26,7 +26,7 @@
                             spellcheck="false"
                             wire:model.live.debounce.300ms="search"
                             placeholder="{{ __('Cari judul, siswa, atau penyelenggara...') }}"
-                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:ring-2 focus:border-transparent transition-colors"
+                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-white dark:bg-gray-800 rounded-xl text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:ring-2 transition-colors"
                             style="--tw-ring-color: {{ $globalSettings->primary_color_style }}33"
                         >
                     </div>
@@ -39,13 +39,16 @@
     <section class="pb-12 lg:pb-16">
         <div class="site-container">
             @if($prestasis->count() > 0)
-                <div class="columns-1 sm:columns-2 lg:columns-3 gap-5">
+                <div
+                    class="prestasi-grid prestasi-deck-loading grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                    data-prestasi-deck
+                    wire:key="prestasi-grid-{{ $prestasis->currentPage() }}"
+                >
                     @foreach($prestasis as $prestasi)
-                        @php
-                            $coverAspect = $loop->index % 3 === 1 ? 'aspect-[4/3]' : 'aspect-[16/9]';
-                        @endphp
-
-                        <article class="group relative mb-5 break-inside-avoid overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition-colors duration-150 hover:border-sky-500/60 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-sky-500/50">
+                        <article
+                            data-prestasi-card
+                            class="shine-sweep group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-3 transition-colors duration-200 hover:border-sky-500/60 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-sky-500/50"
+                        >
                             {{-- Seluruh kartu bisa diklik tanpa link bersarang. --}}
                             <a
                                 href="{{ route('prestasi.detail', $prestasi->id) }}"
@@ -53,15 +56,16 @@
                                 aria-label="{{ __('Detail') }}: {{ $prestasi->judul }}"
                             ></a>
 
-                            <div class="relative {{ $coverAspect }} overflow-hidden bg-slate-100 dark:bg-[#0f1626]">
+                            <div class="relative aspect-video overflow-hidden rounded-2xl bg-slate-100 dark:bg-gray-800">
                                 @if($prestasi->gambar_url)
                                     <img
                                         src="{{ $prestasi->gambar_url }}"
-                                        alt=""
+                                        alt="{{ $prestasi->judul }}"
                                         width="800"
                                         height="500"
                                         loading="lazy"
-                                        class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 motion-reduce:transition-none group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
+                                        decoding="async"
+                                        class="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                                     >
                                     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
                                 @else
@@ -85,25 +89,42 @@
                                         </span>
                                     </div>
                                 @endif
-                            </div>
 
-                            <div class="border-t border-slate-100 p-4 dark:border-gray-800">
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-                                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
-                                        {{ __(ucfirst($prestasi->jenis)) }}
-                                    </span>
-                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>
+                                @if($prestasi->tingkat)
+                                    <span class="absolute left-3 top-3 z-[2] inline-flex items-center rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-gray-900 shadow-sm backdrop-blur dark:bg-gray-900/90 dark:text-gray-50">
                                         {{ __(ucfirst($prestasi->tingkat)) }}
                                     </span>
-                                </div>
+                                @endif
+                            </div>
 
-                                <h3 class="mt-2 line-clamp-2 text-base font-semibold tracking-tight text-balance text-slate-900 transition-colors group-hover:text-sky-600 dark:text-gray-50 dark:group-hover:text-sky-400">
+                            <div class="flex flex-1 flex-col px-2 pb-1 pt-4 lg:px-3 lg:pb-2 lg:pt-5">
+                                <h3 class="type-card-title-sm line-clamp-2 text-gray-900 transition-colors duration-200 group-hover:text-gray-600 dark:text-gray-50 dark:group-hover:text-gray-300">
                                     {{ $prestasi->judul }}
                                 </h3>
 
-                                <p class="mt-1 text-sm text-slate-500 dark:text-gray-400">{{ $prestasi->nama_siswa }}</p>
-                                <p class="mt-1 text-xs text-slate-400 dark:text-gray-500">{{ $prestasi->tanggal_prestasi->translatedFormat('d M Y') }}</p>
+                                <p class="mt-1 text-xs text-slate-500 dark:text-gray-400">{{ $prestasi->nama_siswa }}</p>
+
+                                @if($prestasi->deskripsi_excerpt)
+                                    <p class="type-body-sm mt-2 line-clamp-2 text-gray-600 dark:text-gray-300">
+                                        {{ html_entity_decode($prestasi->deskripsi_excerpt, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
+                                    </p>
+                                @endif
+
+                                <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-gray-400">
+                                    <span>{{ __(ucfirst($prestasi->jenis)) }}</span>
+                                    <span>{{ $prestasi->tanggal_prestasi->translatedFormat('d M Y') }}</span>
+                                </div>
+
+                                <div class="mt-2 flex h-9 items-center justify-end">
+                                    <span class="inline-flex opacity-100 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-1 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none">
+                                        <span class="btn-morph btn-morph--primary inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
+                                            {{ __('Lihat Detail') }}
+                                            <svg class="btn-morph__icon h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
+                                            </svg>
+                                        </span>
+                                    </span>
+                                </div>
                             </div>
                         </article>
                     @endforeach

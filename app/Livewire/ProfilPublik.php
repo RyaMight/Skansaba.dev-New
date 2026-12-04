@@ -18,6 +18,10 @@ class ProfilPublik extends Component
 
     public $prestasi;
 
+    public int $karyaTotal = 0;
+
+    public int $prestasiTotal = 0;
+
     public function mount(string $slug)
     {
         $user = User::resolveProfile($slug);
@@ -30,7 +34,8 @@ class ProfilPublik extends Component
         $this->profileUser = $user;
 
         $this->karya = KaryaSiswa::forContributor($user->id)
-            ->with('members:id,name')
+            ->with(['user', 'members'])
+            ->withCount('members')
             ->published()
             ->latest('published_at')
             ->take(6)
@@ -41,6 +46,10 @@ class ProfilPublik extends Component
             ->latest('tanggal_prestasi')
             ->take(6)
             ->get();
+
+        // Hitungan penuh untuk statistik kartu profil (daftar di atas dibatasi 6).
+        $this->karyaTotal = KaryaSiswa::forContributor($user->id)->published()->count();
+        $this->prestasiTotal = Prestasi::where('user_id', $user->id)->published()->count();
     }
 
     public function render()

@@ -23,7 +23,7 @@
                             type="search"
                             wire:model.live.debounce.300ms="search"
                             placeholder="{{ __('Cari berita...') }}"
-                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:ring-2 focus:border-transparent transition-colors"
+                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-white dark:bg-gray-800 rounded-xl text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:bg-white dark:focus:bg-gray-900 focus:ring-2 transition-colors"
                             style="--tw-ring-color: {{ $globalSettings->primary_color_style }}33"
                         >
                     </div>
