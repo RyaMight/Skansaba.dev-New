@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\LoginAudit;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -25,7 +26,7 @@ class DatabaseSeeder extends Seeder
         // Hard delete semua user (termasuk yang soft-deleted) supaya tidak ada
         // user "hantu" yang membuat login gagal setelah re-seed.
         User::withTrashed()->forceDelete();
-        \App\Models\LoginAudit::truncate();
+        LoginAudit::truncate();
 
         $admin = User::create([
             'name' => 'Administrator',
@@ -52,20 +53,19 @@ class DatabaseSeeder extends Seeder
         User::query()->update(['deleted_at' => null]);
 
         $this->command->info('✓ Users created (Admin, Guru + 35 Siswa RPL)');
-        $this->command->info('  ├─ Admin: admin@rpl.sch.id / ' . User::DEFAULT_ADMIN_PASSWORD);
-        $this->command->info('  ├─ Guru:  guru@rpl.sch.id / ' . User::DEFAULT_GURU_PASSWORD);
-        $this->command->info('  └─ Siswa: NIS (18332-18367) / ' . User::DEFAULT_SISWA_PASSWORD);
+        $this->command->info('  ├─ Admin: admin@rpl.sch.id / '.User::DEFAULT_ADMIN_PASSWORD);
+        $this->command->info('  ├─ Guru:  guru@rpl.sch.id / '.User::DEFAULT_GURU_PASSWORD);
+        $this->command->info('  └─ Siswa: NIS (18332-18367) / '.User::DEFAULT_SISWA_PASSWORD);
         $this->command->newLine();
 
         // 2. Seed all content tables
         $this->command->info('📚 Seeding content tables...');
-        
+
         $this->call([
             GlobalSettingSeeder::class,
             LandingPageSliderSeeder::class,
             StrukturOrganisasiGuruSeeder::class,
             ProspekKarirSeeder::class,
-            KaryaSiswaSeeder::class,
             PrestasiSiswaSeeder::class,
             BeritaSeeder::class,
             GaleriSeeder::class,
@@ -73,8 +73,7 @@ class DatabaseSeeder extends Seeder
             MitraSeeder::class,
             DokumenKurikulumSeeder::class,
         ]);
-        
-            
+
         // Re-enable foreign key checks (works on MySQL & SQLite)
         \Schema::enableForeignKeyConstraints();
 
@@ -87,7 +86,7 @@ class DatabaseSeeder extends Seeder
         $this->command->info('  ├─ Landing Page Sliders: 8 records');
         $this->command->info('  ├─ Struktur Organisasi RPL: 6 records');
         $this->command->info('  ├─ Prospek Karir: 7 records');
-        $this->command->info('  ├─ Karya Siswa: 8 records');
+        $this->command->info('  ├─ Karya Siswa: 0 records');
         $this->command->info('  ├─ Prestasi Siswa: 8 records');
         $this->command->info('  ├─ Berita: 3 records');
         $this->command->info('  ├─ Galeri: 0 records');

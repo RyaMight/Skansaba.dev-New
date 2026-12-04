@@ -6,7 +6,6 @@ use App\Livewire\KaryaSiswaVerifikasi;
 use App\Models\KaryaSiswa;
 use App\Models\User;
 use Database\Seeders\GlobalSettingSeeder;
-use Database\Seeders\KaryaSiswaSeeder;
 use Database\Seeders\SiswaRplSeeder;
 use Livewire\Livewire;
 
@@ -128,7 +127,6 @@ test('non admin or guru cannot access siswa rpl manager', function () {
 test('public karya siswa page displays real 35 siswa profiles and strictly real published karya from database', function () {
     $this->seed(GlobalSettingSeeder::class);
     $this->seed(SiswaRplSeeder::class);
-    $this->seed(KaryaSiswaSeeder::class);
 
     $kalis = User::where('nisn', '18346')->firstOrFail();
 
@@ -156,9 +154,8 @@ test('public karya siswa page displays real 35 siswa profiles and strictly real 
         // NISN should not be displayed in karya / profil siswa public view
         ->assertDontSee($kalis->nisn)
         ->set('activeTab', 'karya')
-        // Real published karya (seeded + newly published) appear in Karya Siswa
+        // Real published karya appear in Karya Siswa
         ->assertSee('Skansaba DevOps Monitor')
-        ->assertSee('Kelas Angkasa')
         ->assertSee(route('karya.detail', $newKarya->id))
         // No hardcoded dummy data should appear
         ->assertDontSee('Sistem Informasi Perpustakaan');
