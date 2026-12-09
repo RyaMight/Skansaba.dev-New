@@ -201,14 +201,14 @@ test('seo opengraph meta tags, sitemap xml, custom 404 page, and unit produksi s
         ->assertNotFound()
         ->assertSee('Halaman Tidak Ditemukan');
 
-    // Sidebar Unit Produksi memakai route resmi, bukan '#'
+    // Sidebar Unit Produksi memakai halaman kelola (CMS), bukan halaman publik
     $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
     Livewire::actingAs($admin)
         ->test(SidebarMenu::class)
         ->assertViewHas('menuItems', function (array $items): bool {
             $unit = collect($items)->firstWhere('key', 'unit_produksi');
 
-            return $unit && ($unit['route'] ?? null) === 'unit-produksi' && empty($unit['url']);
+            return $unit && ($unit['route'] ?? null) === 'unit-produksi.index' && empty($unit['url']);
         });
 });
 

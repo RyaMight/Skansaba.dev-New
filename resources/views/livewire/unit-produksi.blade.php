@@ -15,43 +15,14 @@
         <div class="site-container">
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 items-start">
 
-                @php
-                    $paket = [
-                        [
-                            'nama' => 'UMKM', 'harga' => '499.000', 'halaman' => '3 ' . __('halaman'),
-                            'waktu' => '7 ' . __('hari kerja'), 'disk' => '1 GB', 'email' => '2',
-                            'subdomain' => 3, 'database' => 3, 'setup' => 'Rp99.000',
-                            'highlight' => false,
-                        ],
-                        [
-                            'nama' => 'Basic', 'harga' => '750.000', 'halaman' => '5 ' . __('halaman'),
-                            'waktu' => '14 ' . __('hari kerja'), 'disk' => '1 GB', 'email' => '2',
-                            'subdomain' => 3, 'database' => 3, 'setup' => 'Rp99.000',
-                            'highlight' => false,
-                        ],
-                        [
-                            'nama' => 'Pro', 'harga' => '1.500.000', 'halaman' => '10 ' . __('halaman'),
-                            'waktu' => '21 ' . __('hari kerja'), 'disk' => '5 GB', 'email' => '7',
-                            'subdomain' => 5, 'database' => 5, 'setup' => 'Rp198.000',
-                            'highlight' => true,
-                        ],
-                        [
-                            'nama' => 'Business', 'harga' => '2.250.000', 'halaman' => '15 ' . __('halaman'),
-                            'waktu' => '30 ' . __('hari kerja'), 'disk' => '10 GB', 'email' => '20',
-                            'subdomain' => 7, 'database' => 7, 'setup' => 'Rp297.000',
-                            'highlight' => false,
-                        ],
-                    ];
-                @endphp
-
-                @foreach($paket as $p)
+                @foreach($pakets as $p)
                     <div class="group relative bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-xs overflow-hidden flex flex-col transition-colors duration-150">
                         {{-- Ring highlight primary: muncul saat kartu di-hover --}}
                         <div class="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-inset opacity-0 group-hover:opacity-100 transition-opacity duration-150"
                              style="--tw-ring-color: {{ $globalSettings->primary_color_style }}"></div>
                         {{-- Header paket --}}
                         <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-800">
-                            <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50">{{ $p['nama'] }}</h3>
+                            <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50">{{ $p->nama }}</h3>
                             <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ __('Mulai Dari') }}</p>
                         </div>
 
@@ -59,7 +30,7 @@
                         <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-800">
                             <p class="flex items-baseline gap-1">
                                 <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Rp</span>
-                                <span class="type-stat text-gray-900 dark:text-gray-50">{{ $p['harga'] }}</span>
+                                <span class="type-stat text-gray-900 dark:text-gray-50">{{ number_format((int) $p->harga, 0, ',', '.') }}</span>
                                 <span class="text-xs text-gray-500 dark:text-gray-400">/{{ __('thn') }}</span>
                             </p>
                             <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">*{{ __('Minimal kontrak 1 Tahun') }}</p>
@@ -71,30 +42,30 @@
                                 <svg class="w-4 h-4 mt-0.5 flex-shrink-0" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                 </svg>
-                                <span class="text-gray-700 dark:text-gray-200">{{ __('Pembuatan Halaman Website:') }} <strong class="font-semibold">{{ $p['halaman'] }}</strong></span>
+                                <span class="text-gray-700 dark:text-gray-200">{{ __('Pembuatan Halaman Website:') }} <strong class="font-semibold">{{ $p->halaman . ' ' . __('halaman') }}</strong></span>
                             </li>
                             <li class="flex items-start gap-2.5">
                                 <svg class="w-4 h-4 mt-0.5 flex-shrink-0" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                 </svg>
-                                <span class="text-gray-700 dark:text-gray-200">{{ __('Waktu Pengerjaan:') }} <strong class="font-semibold">{{ $p['waktu'] }}</strong></span>
+                                <span class="text-gray-700 dark:text-gray-200">{{ __('Waktu Pengerjaan:') }} <strong class="font-semibold">{{ $p->waktu . ' ' . __('hari kerja') }}</strong></span>
                             </li>
                             <li class="flex items-start gap-2.5">
                                 <svg class="w-4 h-4 mt-0.5 flex-shrink-0" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                 </svg>
-                                <span class="text-gray-700 dark:text-gray-200">{{ __('Hosting:') }} <strong class="font-semibold">{{ $p['disk'] }}</strong> Disk Space</span>
+                                <span class="text-gray-700 dark:text-gray-200">{{ __('Hosting:') }} <strong class="font-semibold">{{ $p->disk }}</strong> Disk Space</span>
                             </li>
                             <li class="flex items-start gap-2.5">
                                 <svg class="w-4 h-4 mt-0.5 flex-shrink-0" style="color: {{ $globalSettings->primary_color_style }}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                                 </svg>
                                 <div class="text-gray-700 dark:text-gray-200">
-                                    <strong class="font-semibold">{{ $p['email'] }} Email</strong>
+                                    <strong class="font-semibold">{{ $p->email }} Email</strong>
                                     <ul class="mt-1.5 space-y-1 text-xs text-gray-500 dark:text-gray-400">
                                         <li>- Domain: 1</li>
-                                        <li>- Subdomain: {{ $p['subdomain'] }}</li>
-                                        <li>- Database: {{ $p['database'] }}</li>
+                                        <li>- Subdomain: {{ $p->subdomain }}</li>
+                                        <li>- Database: {{ $p->database }}</li>
                                         <li>- Bandwidth: Unlimited</li>
                                         <li>- Anti DDOS Protection</li>
                                     </ul>
@@ -136,7 +107,7 @@
                         <div class="px-6 pb-6">
                             @php
                                 $waUrl = $globalSettings->whatsapp_url ?? 'https://wa.me/6285111345644';
-                                $pesanPaket = urlencode(__('Halo Skansaba.Dev, saya tertarik dengan paket :paket. Mohon informasi lebih lanjut.', ['paket' => $p['nama']]));
+                                $pesanPaket = urlencode(__('Halo Skansaba.Dev, saya tertarik dengan paket :paket. Mohon informasi lebih lanjut.', ['paket' => $p->nama]));
                                 $paketHref = $waUrl . (str_contains($waUrl, '?') ? '&' : '?') . 'text=' . $pesanPaket;
                             @endphp
                             <a
@@ -149,7 +120,7 @@
                                 {{ __('Hubungi Kami') }}
                             </a>
                             <p class="mt-3 text-center text-xs text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 rounded-lg py-2">
-                                {{ __('Biaya Setup:') }} {{ $p['setup'] }}
+                                {{ __('Biaya Setup:') }} {{ 'Rp' . number_format((int) $p->setup, 0, ',', '.') }}
                             </p>
                         </div>
                     </div>

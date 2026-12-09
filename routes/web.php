@@ -41,6 +41,7 @@ use App\Livewire\StrukturOrganisasiDetail;
 use App\Livewire\StrukturOrganisasiPublic;
 use App\Livewire\StrukturOrganisasiRplManager;
 use App\Livewire\UnitProduksi;
+use App\Livewire\UnitProduksiPaketManager;
 use App\Livewire\UserManager;
 use App\Models\Berita;
 use App\Models\KaryaSiswa;
@@ -205,6 +206,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/struktur-organisasi-rpl', StrukturOrganisasiRplManager::class)->name('struktur-organisasi-rpl.index');
         Route::get('/admin/prestasi', PrestasiManager::class)->name('prestasi.index');
         Route::get('/admin/galeri', GaleriManager::class)->name('galeri.index');
+        Route::get('/admin/unit-produksi', UnitProduksiPaketManager::class)->name('unit-produksi.index');
         Route::get('/admin/verifikasi-karya', KaryaSiswaVerifikasi::class)->name('karya-siswa.verifikasi');
     });
 

@@ -175,7 +175,7 @@ class SidebarMenu extends Component
             [
                 'key' => 'unit_produksi',
                 'label' => 'Unit Produksi',
-                'route' => 'unit-produksi',
+                'route' => 'unit-produksi.index',
                 'icon' => 'shopping-bag',
                 'access' => ['admin', 'guru'],
             ],

@@ -11,6 +11,7 @@ use App\Models\Mitra;
 use App\Models\Prestasi;
 use App\Models\ProspekKarir;
 use App\Models\StrukturOrganisasiRpl;
+use App\Models\UnitProduksiPaket;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -103,6 +104,7 @@ class DatabaseSeeder extends Seeder
             AlumniSeeder::class,
             MitraSeeder::class,
             DokumenKurikulumSeeder::class,
+            UnitProduksiPaketSeeder::class,
         ]);
 
         Schema::enableForeignKeyConstraints();
@@ -120,6 +122,7 @@ class DatabaseSeeder extends Seeder
         $this->command?->info('  ├─ Alumni: '.Alumni::count().' records');
         $this->command?->info('  ├─ Dokumen Kurikulum: '.DokumenKurikulum::count().' record');
         $this->command?->info('  ├─ Mitra: '.Mitra::count().' records');
+        $this->command?->info('  ├─ Paket Unit Produksi: '.UnitProduksiPaket::count().' records');
         $this->command?->info('  └─ Karya Siswa / Galeri / Fasilitas: 0 records (bersih dari data dummy)');
         $this->command?->newLine();
     }
