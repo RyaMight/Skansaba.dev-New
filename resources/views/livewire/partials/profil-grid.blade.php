@@ -1,4 +1,4 @@
-{{-- Grid Profil Siswa SMKN 1 Bantul (Aktif & Nonaktif tetap tampil secara publik) --}}
+{{-- Grid Profil Siswa SMKN 1 Bantul (Pagination Server-Side, Aktif & Nonaktif tampil secara publik) --}}
 <div class="space-y-6">
     {{-- Filter Bar Profil Siswa --}}
     <div class="flex flex-wrap items-center justify-start gap-2">
@@ -20,6 +20,19 @@
             </button>
         @endif
 
+        @if(isset($availableKelas) && $availableKelas->count() > 1)
+            <select
+                wire:model.live="filterKelas"
+                aria-label="{{ __('Filter berdasarkan kelas') }}"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-slate-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-sky-500/40 cursor-pointer"
+            >
+                <option value="">{{ __('Semua Kelas') }}</option>
+                @foreach($availableKelas as $kelasItem)
+                    <option value="{{ $kelasItem }}">{{ $kelasItem }}</option>
+                @endforeach
+            </select>
+        @endif
+
         @foreach($availableSkills as $skill)
             <button
                 type="button"
@@ -30,7 +43,7 @@
             </button>
         @endforeach
 
-        @if($search !== '' || $filterProfil !== '')
+        @if($search !== '' || $filterProfil !== '' || $filterKelas !== '')
             <button
                 type="button"
                 wire:click="resetFilters"
@@ -44,7 +57,7 @@
         @endif
     </div>
 
-    @if($siswas->isEmpty())
+    @if(! $siswas || $siswas->isEmpty())
         <div class="bg-white dark:bg-gray-900 rounded-xl border border-slate-200 dark:border-gray-800 p-12 text-center">
             <div class="w-11 h-11 rounded-lg bg-slate-100 dark:bg-gray-800 text-slate-500 dark:text-gray-400 flex items-center justify-center mx-auto mb-3">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -52,7 +65,7 @@
                 </svg>
             </div>
             <h3 class="type-card-title-xs text-slate-900 dark:text-gray-100">{{ __('Tidak ada profil siswa yang cocok') }}</h3>
-            <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">{{ __('Coba cari dengan nama siswa, keahlian, atau kata kunci lain.') }}</p>
+            <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">{{ __('Coba cari dengan nama siswa, kelas, keahlian, atau kata kunci lain.') }}</p>
             <button
                 type="button"
                 wire:click="resetFilters"
@@ -62,140 +75,94 @@
             </button>
         </div>
     @else
-        @php
-            $profilPerFrame = 8;
-            $profilFrames = $siswas->chunk($profilPerFrame);
-            $profilTotal = $siswas->count();
-        @endphp
+        <div class="space-y-6">
+            <div class="grid grid-cols-1 gap-4 text-left sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
+                @foreach($siswas as $siswa)
+                    @php
+                        // Judul spesialisasi: tag terverifikasi (dari admin/guru),
+                        // fallback ke kategori karya terbaru, lalu nama jurusan/kelas siswa.
+                        $title = $siswa->verified_tags_list[0]
+                            ?? $siswa->karyaSiswas->first()?->kategori
+                            ?? $siswa->teamKaryaSiswas->first()?->kategori
+                            ?? $siswa->jurusan_name;
 
-        <div
-            x-data="{ frame: 0, totalFrames: {{ $profilFrames->count() }} }"
-            wire:key="profil-frames-{{ md5($search.'|'.$filterProfil.'|'.$profilTotal) }}"
-            class="space-y-5"
-        >
-            @foreach($profilFrames as $frameIndex => $frameSiswas)
-                <div
-                    x-show="frame === {{ $frameIndex }}"
-                    @if(!$loop->first) style="display: none" @endif
-                    x-transition:enter="transition ease-out duration-200"
-                    x-transition:enter-start="opacity-0 translate-x-2"
-                    x-transition:enter-end="opacity-100 translate-x-0"
-                    class="grid grid-cols-1 gap-4 text-left sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4"
-                >
-                    @foreach($frameSiswas as $siswa)
-                @php
-                    // Judul spesialisasi: tag terverifikasi (dari admin/guru),
-                    // fallback ke kategori karya terbaru, lalu nama jurusan/kelas siswa.
-                    $title = $siswa->verified_tags_list[0]
-                        ?? $siswa->karyaSiswas->first()?->kategori
-                        ?? $siswa->teamKaryaSiswas->first()?->kategori
-                        ?? $siswa->jurusan_name;
+                        // Skill saat hover: pakai tech stack, fallback ke teknologi karya.
+                        $skills = array_slice($siswa->keahlian_list, 0, 5);
+                        if (count($skills) === 0) {
+                            $skills = $siswa->karyaSiswas
+                                ->flatMap(fn ($k) => is_array($k->teknologi) ? $k->teknologi : [])
+                                ->unique()
+                                ->take(5)
+                                ->values()
+                                ->all();
+                        }
+                    @endphp
 
-                    // Skill saat hover: pakai tech stack, fallback ke teknologi karya.
-                    $skills = array_slice($siswa->keahlian_list, 0, 5);
-                    if (count($skills) === 0) {
-                        $skills = $siswa->karyaSiswas
-                            ->flatMap(fn ($k) => is_array($k->teknologi) ? $k->teknologi : [])
-                            ->unique()
-                            ->take(5)
-                            ->values()
-                            ->all();
-                    }
-                @endphp
-
-                <a
-                    href="{{ $siswa->profil_url }}"
-                    class="card-profile group relative flex h-auto w-full max-w-none flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] px-4 py-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:focus-visible:ring-offset-gray-950 sm:h-[300px] sm:max-w-[250px] sm:py-0"
-                    aria-label="{{ __('Lihat profil') }} {{ $siswa->name }}"
-                >
-                    @if($siswa->isModerator())
-                        <x-moderator-badge size="xs" class="absolute right-2 top-2 z-20" />
-                    @endif
-
-                    {{-- Foto Profil: lingkaran di atas nama, membesar saat foto di-hover (animasi terpisah dari reveal kartu) --}}
-                    <div class="card-photo">
-                        @if($siswa->photo_url)
-                            <img
-                                src="{{ $siswa->photo_url }}"
-                                alt="{{ $siswa->name }}"
-                                width="250"
-                                height="250"
-                                class="h-full w-full object-cover"
-                                loading="lazy"
-                            >
-                        @else
-                            {{ $siswa->initials() }}
+                    <a
+                        wire:key="profil-card-{{ $siswa->id }}"
+                        href="{{ $siswa->profil_url }}"
+                        class="card-profile group relative flex h-auto w-full max-w-none flex-col items-center justify-center justify-self-center overflow-hidden rounded-[5px] px-4 py-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-100 dark:focus-visible:ring-offset-gray-950 sm:h-[300px] sm:max-w-[250px] sm:py-0"
+                        aria-label="{{ __('Lihat profil') }} {{ $siswa->name }}"
+                    >
+                        @if($siswa->isModerator())
+                            <x-moderator-badge size="xs" class="absolute right-2 top-2 z-20" />
                         @endif
-                    </div>
 
-                    {{-- Nama akun (bukan username) --}}
-                    <h3 class="card-title relative z-[2] line-clamp-1 w-full" title="{{ $siswa->name }}">
-                        {{ $siswa->name }}
-                    </h3>
+                        {{-- Foto Profil --}}
+                        <div class="card-photo">
+                            @if($siswa->photo_url)
+                                <img
+                                    src="{{ $siswa->photo_url }}"
+                                    alt="{{ $siswa->name }}"
+                                    width="250"
+                                    height="250"
+                                    class="h-full w-full object-cover"
+                                    loading="lazy"
+                                >
+                            @else
+                                {{ $siswa->initials() }}
+                            @endif
+                        </div>
 
-                    {{-- Judul spesialisasi (mis. Web Development / Game & Simulasi) --}}
-                    <p class="relative z-[2] mt-1 line-clamp-1 w-full text-sm font-medium text-slate-500 dark:text-gray-400" title="{{ $title }}">
-                        {{ $title }}
+                        {{-- Nama akun --}}
+                        <h3 class="card-title relative z-[2] line-clamp-1 w-full" title="{{ $siswa->name }}">
+                            {{ $siswa->name }}
+                        </h3>
+
+                        {{-- Judul spesialisasi --}}
+                        <p class="relative z-[2] mt-1 line-clamp-1 w-full text-sm font-medium text-slate-500 dark:text-gray-400" title="{{ $title }}">
+                            {{ $title }}
+                        </p>
+
+                        {{-- Reveal saat hover: skill (tech stack) + Lihat Profil --}}
+                        <div class="relative z-[2] mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-40 group-hover:opacity-100">
+                            @if(count($skills) > 0)
+                                <div class="flex flex-wrap justify-center gap-1.5">
+                                    @foreach($skills as $skill)
+                                        <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-gray-800 dark:text-gray-300">
+                                            {{ $skill }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
+                            <span class="btn-morph btn-morph--primary mt-2 inline-flex items-center gap-1.5 text-xs font-bold">
+                                {{ __('Lihat Profil') }}
+                                <svg class="btn-morph__icon h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
+                                </svg>
+                            </span>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+
+            @if($siswas->hasPages())
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                    <p class="text-xs text-slate-500 dark:text-gray-400">
+                        {{ __('Menampilkan') }} {{ $siswas->firstItem() }}–{{ $siswas->lastItem() }} {{ __('dari') }} {{ $siswas->total() }} {{ __('siswa') }}
                     </p>
-
-                    {{-- Reveal saat hover: skill (tech stack) + Lihat Profil --}}
-                    <div class="relative z-[2] mt-0 flex max-h-0 w-full flex-col items-center overflow-hidden opacity-0 transition-all duration-300 group-hover:mt-3 group-hover:max-h-40 group-hover:opacity-100">
-                        @if(count($skills) > 0)
-                            <div class="flex flex-wrap justify-center gap-1.5">
-                                @foreach($skills as $skill)
-                                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-gray-800 dark:text-gray-300">
-                                        {{ $skill }}
-                                    </span>
-                                @endforeach
-                            </div>
-                        @endif
-                        <span class="btn-morph btn-morph--primary mt-2 inline-flex items-center gap-1.5 text-xs font-bold">
-                            {{ __('Lihat Profil') }}
-                            <svg class="btn-morph__icon h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12l-7.5 7.5M21 12H3"/>
-                            </svg>
-                        </span>
-                    </div>
-                </a>
-                    @endforeach
-                </div>
-            @endforeach
-
-            @if($profilFrames->count() > 1)
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
-                    <p class="text-[11px] text-slate-500 dark:text-gray-400">
-                        {{ __('Menampilkan') }}
-                        <span x-text="(frame * {{ $profilPerFrame }}) + 1"></span>–<span x-text="Math.min((frame + 1) * {{ $profilPerFrame }}, {{ $profilTotal }})"></span>
-                        {{ __('dari') }} {{ $profilTotal }} {{ __('siswa') }}
-                    </p>
-                    <div class="flex items-center gap-2">
-                        <button
-                            type="button"
-                            @click="frame = Math.max(0, frame - 1)"
-                            :disabled="frame === 0"
-                            class="btn-morph inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer disabled:pointer-events-none disabled:opacity-40"
-                            aria-label="{{ __('Geser ke kiri') }}"
-                        >
-                            <svg class="btn-morph__icon--back h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                            </svg>
-                            <span>{{ __('Sebelumnya') }}</span>
-                        </button>
-
-                        <span class="min-w-14 text-center text-xs font-semibold text-slate-600 dark:text-gray-300 tabular-nums" x-text="`${frame + 1} / ${totalFrames}`"></span>
-
-                        <button
-                            type="button"
-                            @click="frame = Math.min(totalFrames - 1, frame + 1)"
-                            :disabled="frame === totalFrames - 1"
-                            class="btn-morph inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer disabled:pointer-events-none disabled:opacity-40"
-                            aria-label="{{ __('Geser ke kanan') }}"
-                        >
-                            <span>{{ __('Berikutnya') }}</span>
-                            <svg class="btn-morph__icon h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </button>
+                    <div>
+                        {{ $siswas->onEachSide(1)->links() }}
                     </div>
                 </div>
             @endif

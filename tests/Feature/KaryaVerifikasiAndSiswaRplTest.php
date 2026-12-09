@@ -146,13 +146,15 @@ test('public karya siswa page displays real 35 siswa profiles and strictly real 
 
     Livewire::test(KaryaSiswaPublic::class)
         ->set('activeTab', 'profil')
-        // Real 35 students appear in Profil Siswa
-        ->assertSee('Alief Saktiawan Prananda')
+        // Real seeded students appear in paginated Profil Siswa (Kalis sorted #1 because of published karya)
         ->assertSee('Kalis Lintang Pradipta')
-        ->assertSee('Zakian Akbar Maulana')
         ->assertSee($kalis->profil_url)
         // NISN should not be displayed in karya / profil siswa public view
         ->assertDontSee($kalis->nisn)
+        // Searching finds students on later pages cleanly
+        ->set('search', 'Zakian Akbar Maulana')
+        ->assertSee('Zakian Akbar Maulana')
+        ->set('search', '')
         ->set('activeTab', 'karya')
         // Real published karya appear in Karya Siswa
         ->assertSee('Skansaba DevOps Monitor')

@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\KaryaSiswa;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -19,6 +20,8 @@ class KaryaSiswaPublic extends Component
 
     public string $filterProfil = '';
 
+    public string $filterKelas = '';
+
     public string $activeTab = 'karya';
 
     public string $sort = 'terpopuler';
@@ -28,6 +31,7 @@ class KaryaSiswaPublic extends Component
         'filterKategori' => ['except' => ''],
         'filterTipe' => ['except' => ''],
         'filterProfil' => ['except' => ''],
+        'filterKelas' => ['except' => ''],
         'activeTab' => ['except' => 'karya', 'as' => 'tab'],
         'sort' => ['except' => 'terpopuler'],
     ];
@@ -52,6 +56,11 @@ class KaryaSiswaPublic extends Component
         $this->resetPage();
     }
 
+    public function updatingFilterKelas(): void
+    {
+        $this->resetPage();
+    }
+
     public function updatingSort(): void
     {
         $this->resetPage();
@@ -70,6 +79,7 @@ class KaryaSiswaPublic extends Component
         $this->filterKategori = '';
         $this->filterTipe = '';
         $this->filterProfil = '';
+        $this->filterKelas = '';
         $this->resetPage();
     }
 
@@ -77,129 +87,164 @@ class KaryaSiswaPublic extends Component
     {
         $searchTerm = trim($this->search);
 
-        // 1. Karya Siswa Asli (Published di Database — karya terbaru yang di-publish muncul paling atas)
-        $karyas = KaryaSiswa::query()
-            ->with([
-                'user' => fn ($q) => $q->select('id', 'name', 'username', 'kelas', 'photo', 'photo_frame', 'keahlian', 'verified_tags', 'role', 'is_moderator', 'status'),
-                'members' => fn ($q) => $q->select('users.id', 'users.name', 'users.username', 'users.kelas', 'users.photo', 'users.photo_frame', 'users.role', 'users.is_moderator'),
-            ])
-            ->withCount(['likes', 'members'])
-            ->where('status', 'published')
-            ->when($searchTerm !== '', function ($query) use ($searchTerm) {
-                $like = '%'.$searchTerm.'%';
-                $query->where(function ($q) use ($like) {
-                    $q->where('judul', 'like', $like)
-                        ->orWhere('nama_siswa', 'like', $like)
-                        ->orWhere('nama_tim', 'like', $like)
-                        ->orWhere('deskripsi', 'like', $like)
-                        ->orWhere('deskripsi_singkat', 'like', $like)
-                        ->orWhere('kategori', 'like', $like)
-                        ->orWhere('teknologi', 'like', $like)
-                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $like)->orWhere('username', 'like', $like))
-                        ->orWhereHas('members', fn ($m) => $m->where('users.name', 'like', $like)->orWhere('users.username', 'like', $like));
-                });
-            })
-            ->when(in_array($this->filterTipe, [KaryaSiswa::TIPE_PERSONAL, KaryaSiswa::TIPE_TEAM], true), fn ($q) => $q->where('tipe_karya', $this->filterTipe))
-            ->when($this->filterKategori !== '', fn ($q) => $q->where('kategori', $this->filterKategori))
-            ->when(
-                $this->sort === 'terbaru',
-                fn ($q) => $q->orderByDesc('published_at')->orderByDesc('id'),
-                fn ($q) => $q->orderByDesc('likes_count')->orderByDesc('published_at')->orderByDesc('id')
-            )
-            ->get();
+        // 1. Karya Siswa Published (hanya dimuat penuh jika tab karya aktif)
+        $karyas = collect();
+        $publishedTipeCounts = ['all' => 0, 'personal' => 0, 'team' => 0];
+        $categories = collect();
 
-        $publishedTipeCounts = [
-            'all' => KaryaSiswa::where('status', 'published')->count(),
-            'personal' => KaryaSiswa::where('status', 'published')->where('tipe_karya', KaryaSiswa::TIPE_PERSONAL)->count(),
-            'team' => KaryaSiswa::where('status', 'published')->where('tipe_karya', KaryaSiswa::TIPE_TEAM)->count(),
-        ];
-
-        // Kategori karya siswa yang tersedia di database untuk filter
-        $categories = KaryaSiswa::where('status', 'published')
-            ->whereNotNull('kategori')
-            ->where('kategori', '!=', '')
-            ->distinct()
-            ->pluck('kategori')
-            ->sort()
-            ->values();
-
-        // 2. Data Seluruh Akun Siswa (termasuk yang belum aktif/nonaktif tetap terlihat di publik secara read-only)
-        $allPublicSiswas = User::query()
-            ->where('role', 'siswa')
-            ->withCount([
-                'karyaSiswas as published_owner_count' => fn ($q) => $q->where('status', 'published'),
-                'teamKaryaSiswas as published_team_count' => fn ($q) => $q->where('status', 'published'),
-            ])
-            ->get(['id', 'name', 'username', 'kelas', 'photo', 'keahlian', 'verified_tags', 'role', 'is_moderator', 'status'])
-            ->each(function (User $u): void {
-                $u->published_karya_count = (int) $u->published_owner_count + (int) $u->published_team_count;
-            });
-
-        $totalSiswasCount = $allPublicSiswas->count();
-        $siswaWithKaryaCount = $allPublicSiswas->where('published_karya_count', '>', 0)->count();
-
-        $availableSkills = $allPublicSiswas
-            ->flatMap(fn (User $u) => $u->verified_tags_list)
-            ->unique()
-            ->sort()
-            ->values();
-
-        $siswas = User::query()
-            ->where('role', 'siswa')
-            ->withCount([
-                'karyaSiswas as published_owner_count' => fn ($q) => $q->where('status', 'published'),
-                'teamKaryaSiswas as published_team_count' => fn ($q) => $q->where('status', 'published'),
-            ])
-            ->with([
-                'karyaSiswas' => fn ($q) => $q->where('status', 'published')
-                    ->select('id', 'user_id', 'judul', 'kategori', 'teknologi', 'published_at')
-                    ->latest('published_at'),
-                'teamKaryaSiswas' => fn ($q) => $q->where('status', 'published')
-                    ->select('karya_siswas.id', 'karya_siswas.user_id', 'karya_siswas.judul', 'karya_siswas.kategori', 'karya_siswas.teknologi', 'karya_siswas.published_at')
-                    ->latest('published_at'),
-            ])
-            ->when($searchTerm !== '', function ($query) use ($searchTerm) {
-                $like = '%'.$searchTerm.'%';
-                $query->where(function ($q) use ($like) {
-                    $q->where('name', 'like', $like)
-                        ->orWhere('username', 'like', $like)
-                        ->orWhere('keahlian', 'like', $like)
-                        ->orWhere('verified_tags', 'like', $like)
-                        ->orWhere('bio', 'like', $like)
-                        ->orWhere('kelas', 'like', $like)
-                        ->orWhereHas('karyaSiswas', fn ($k) => $k->where('status', 'published')->where('judul', 'like', $like))
-                        ->orWhereHas('teamKaryaSiswas', fn ($k) => $k->where('status', 'published')->where('judul', 'like', $like));
-                });
-            })
-            ->when($this->filterProfil !== '', function ($query) {
-                if ($this->filterProfil === 'with_karya') {
-                    $query->where(function ($q): void {
-                        $q->whereHas('karyaSiswas', fn ($k) => $k->where('status', 'published'))
-                            ->orWhereHas('teamKaryaSiswas', fn ($k) => $k->where('status', 'published'));
+        if ($this->activeTab !== 'profil') {
+            $karyas = KaryaSiswa::query()
+                ->with([
+                    'user' => fn ($q) => $q->select('id', 'name', 'username', 'kelas', 'photo', 'photo_frame', 'keahlian', 'verified_tags', 'role', 'is_moderator', 'status'),
+                    'members' => fn ($q) => $q->select('users.id', 'users.name', 'users.username', 'users.kelas', 'users.photo', 'users.photo_frame', 'users.role', 'users.is_moderator'),
+                ])
+                ->withCount(['likes', 'members'])
+                ->where('status', 'published')
+                ->when($searchTerm !== '', function ($query) use ($searchTerm) {
+                    $like = '%'.$searchTerm.'%';
+                    $query->where(function ($q) use ($like) {
+                        $q->where('judul', 'like', $like)
+                            ->orWhere('nama_siswa', 'like', $like)
+                            ->orWhere('nama_tim', 'like', $like)
+                            ->orWhere('deskripsi', 'like', $like)
+                            ->orWhere('deskripsi_singkat', 'like', $like)
+                            ->orWhere('kategori', 'like', $like)
+                            ->orWhere('teknologi', 'like', $like)
+                            ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $like)->orWhere('username', 'like', $like))
+                            ->orWhereHas('members', fn ($m) => $m->where('users.name', 'like', $like)->orWhere('users.username', 'like', $like));
                     });
-                } else {
-                    $query->where(function ($q) {
-                        $q->where('verified_tags', 'like', '%'.$this->filterProfil.'%')
-                            ->orWhere('keahlian', 'like', '%'.$this->filterProfil.'%');
+                })
+                ->when(in_array($this->filterTipe, [KaryaSiswa::TIPE_PERSONAL, KaryaSiswa::TIPE_TEAM], true), fn ($q) => $q->where('tipe_karya', $this->filterTipe))
+                ->when($this->filterKategori !== '', fn ($q) => $q->where('kategori', $this->filterKategori))
+                ->when(
+                    $this->sort === 'terbaru',
+                    fn ($q) => $q->orderByDesc('published_at')->orderByDesc('id'),
+                    fn ($q) => $q->orderByDesc('likes_count')->orderByDesc('published_at')->orderByDesc('id')
+                )
+                ->get();
+
+            $publishedTipeCounts = [
+                'all' => KaryaSiswa::where('status', 'published')->count(),
+                'personal' => KaryaSiswa::where('status', 'published')->where('tipe_karya', KaryaSiswa::TIPE_PERSONAL)->count(),
+                'team' => KaryaSiswa::where('status', 'published')->where('tipe_karya', KaryaSiswa::TIPE_TEAM)->count(),
+            ];
+
+            $categories = KaryaSiswa::where('status', 'published')
+                ->whereNotNull('kategori')
+                ->where('kategori', '!=', '')
+                ->distinct()
+                ->pluck('kategori')
+                ->sort()
+                ->values();
+        }
+
+        // 2. Profil Siswa — pagination server-side agar tetap ringan hingga 1.500+ siswa
+        $totalSiswasCount = 0;
+        $siswaWithKaryaCount = 0;
+        $availableSkills = collect();
+        $availableKelas = collect();
+        $siswas = null;
+
+        if ($this->activeTab === 'profil') {
+            $totalSiswasCount = User::where('role', 'siswa')->count();
+
+            $siswaWithKaryaCount = User::where('role', 'siswa')
+                ->where(function ($q): void {
+                    $q->whereHas('karyaSiswas', fn ($k) => $k->where('status', 'published'))
+                        ->orWhereHas('teamKaryaSiswas', fn ($k) => $k->where('status', 'published'));
+                })
+                ->count();
+
+            $availableSkills = User::where('role', 'siswa')
+                ->whereNotNull('verified_tags')
+                ->where('verified_tags', '!=', '')
+                ->pluck('verified_tags')
+                ->flatMap(fn (?string $raw) => User::parseCommaList($raw))
+                ->unique()
+                ->sort()
+                ->values();
+
+            $availableKelas = User::where('role', 'siswa')
+                ->whereNotNull('kelas')
+                ->where('kelas', '!=', '')
+                ->distinct()
+                ->orderBy('kelas')
+                ->pluck('kelas');
+
+            $publishedCountSql = '(SELECT COUNT(*) FROM karya_siswas WHERE karya_siswas.user_id = users.id AND karya_siswas.status = \'published\' AND karya_siswas.deleted_at IS NULL)'
+                .' + (SELECT COUNT(*) FROM karya_siswa_members INNER JOIN karya_siswas ON karya_siswas.id = karya_siswa_members.karya_siswa_id WHERE karya_siswa_members.user_id = users.id AND karya_siswas.status = \'published\' AND karya_siswas.deleted_at IS NULL)';
+
+            $siswas = User::query()
+                ->where('role', 'siswa')
+                ->select([
+                    'users.id',
+                    'users.name',
+                    'users.username',
+                    'users.kelas',
+                    'users.photo',
+                    'users.photo_frame',
+                    'users.keahlian',
+                    'users.verified_tags',
+                    'users.role',
+                    'users.is_moderator',
+                    'users.status',
+                    DB::raw("({$publishedCountSql}) as published_karya_count"),
+                ])
+                ->with([
+                    'karyaSiswas' => fn ($q) => $q->where('status', 'published')
+                        ->select('id', 'user_id', 'judul', 'kategori', 'teknologi', 'published_at')
+                        ->latest('published_at'),
+                    'teamKaryaSiswas' => fn ($q) => $q->where('status', 'published')
+                        ->select('karya_siswas.id', 'karya_siswas.user_id', 'karya_siswas.judul', 'karya_siswas.kategori', 'karya_siswas.teknologi', 'karya_siswas.published_at')
+                        ->latest('published_at'),
+                ])
+                ->when($searchTerm !== '', function ($query) use ($searchTerm) {
+                    $like = '%'.$searchTerm.'%';
+                    $query->where(function ($q) use ($like) {
+                        $q->where('name', 'like', $like)
+                            ->orWhere('username', 'like', $like)
+                            ->orWhere('keahlian', 'like', $like)
+                            ->orWhere('verified_tags', 'like', $like)
+                            ->orWhere('bio', 'like', $like)
+                            ->orWhere('kelas', 'like', $like)
+                            ->orWhereHas('karyaSiswas', fn ($k) => $k->where('status', 'published')->where('judul', 'like', $like))
+                            ->orWhereHas('teamKaryaSiswas', fn ($k) => $k->where('status', 'published')->where('judul', 'like', $like));
                     });
-                }
-            })
-            ->get()
-            ->each(function (User $u): void {
-                $u->published_karya_count = (int) $u->published_owner_count + (int) $u->published_team_count;
+                })
+                ->when($this->filterKelas !== '', fn ($query) => $query->where('kelas', $this->filterKelas))
+                ->when($this->filterProfil !== '', function ($query) {
+                    if ($this->filterProfil === 'with_karya') {
+                        $query->where(function ($q): void {
+                            $q->whereHas('karyaSiswas', fn ($k) => $k->where('status', 'published'))
+                                ->orWhereHas('teamKaryaSiswas', fn ($k) => $k->where('status', 'published'));
+                        });
+                    } else {
+                        $query->where(function ($q) {
+                            $q->where('verified_tags', 'like', '%'.$this->filterProfil.'%')
+                                ->orWhere('keahlian', 'like', '%'.$this->filterProfil.'%');
+                        });
+                    }
+                })
+                ->orderByDesc('published_karya_count')
+                ->orderBy('name')
+                ->paginate(12);
+
+            $siswas->getCollection()->transform(function (User $u): User {
+                $u->published_karya_count = (int) $u->published_karya_count;
                 $u->setRelation(
                     'karyaSiswas',
                     $u->karyaSiswas->concat($u->teamKaryaSiswas)->unique('id')->sortByDesc('published_at')->values()
                 );
-            })
-            ->sortBy([
-                ['published_karya_count', 'desc'],
-                ['name', 'asc'],
-            ])
-            ->values();
+
+                return $u;
+            });
+        }
 
         return view('livewire.karya-siswa-public', [
             'title' => ($this->activeTab === 'profil' ? 'Profil Siswa' : 'Karya Siswa').' - SMKN 1 Bantul',
+            'metaDescription' => $this->activeTab === 'profil'
+                ? 'Jelajahi profil dan portofolio siswa SMKN 1 Bantul di Skansaba.dev.'
+                : 'Kumpulan karya, aplikasi, dan proyek teknologi siswa SMKN 1 Bantul di Skansaba.dev.',
             'karyas' => $karyas,
             'totalKaryaCount' => $karyas->count(),
             'publishedTipeCounts' => $publishedTipeCounts,
@@ -208,6 +253,7 @@ class KaryaSiswaPublic extends Component
             'totalSiswasCount' => $totalSiswasCount,
             'siswaWithKaryaCount' => $siswaWithKaryaCount,
             'availableSkills' => $availableSkills,
+            'availableKelas' => $availableKelas,
         ])->layout('components.layouts.guest');
     }
 }

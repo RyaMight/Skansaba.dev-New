@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreKaryaSiswaRequest;
-use App\Http\Requests\UpdateKaryaSiswaRequest;
 use App\Models\KaryaSiswa;
 use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
@@ -44,11 +43,14 @@ class KaryaSiswaController extends Controller
      *             }
      *         }
      *     },
+     *
      *     @OA\Response(
      *         response=201,
      *         description="Karya siswa berhasil dibuat",
+     *
      *         @OA\JsonContent(
      *             type="object",
+     *
      *             @OA\Property(property="message", type="string", example="Karya siswa berhasil dibuat"),
      *             @OA\Property(property="data", type="object",
      *                 @OA\Property(property="id", type="integer"),
@@ -67,6 +69,7 @@ class KaryaSiswaController extends Controller
      *             )
      *         )
      *     ),
+     *
      *     @OA\Response(
      *         response=422,
      *         description="Validasi gagal"
@@ -79,12 +82,19 @@ class KaryaSiswaController extends Controller
      */
     public function store(StoreKaryaSiswaRequest $request): JsonResponse
     {
+        $user = Auth::user();
+        if (! $user || ! $user->isActive()) {
+            return response()->json([
+                'message' => 'Akun Anda berstatus nonaktif.',
+            ], 403);
+        }
+
         try {
             $data = $request->validated();
-            $data['user_id'] = Auth::id();
+            $data['user_id'] = $user->id;
 
             // Siswa submits for approval: cannot self-publish
-            if (Auth::user()->role === 'siswa') {
+            if ($user->role === 'siswa') {
                 $data['status'] = 'review';
                 unset($data['published_at']);
             }
@@ -110,10 +120,14 @@ class KaryaSiswaController extends Controller
                 'data' => $karya->load('user'),
             ], 201);
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            logger()->error('Gagal membuat karya siswa via API', [
+                'user_id' => $user->id,
+                'exception' => $e->getMessage(),
+            ]);
+
             return response()->json([
-                'message' => 'Gagal membuat karya siswa',
-                'error' => $e->getMessage(),
+                'message' => 'Gagal membuat karya siswa. Silakan coba lagi.',
             ], 500);
         }
     }
@@ -125,35 +139,46 @@ class KaryaSiswaController extends Controller
      *     description="Get published student works for public display (limit 6)",
      *     operationId="getPublishedKaryaSiswa",
      *     tags={"Karya Siswa - Public"},
+     *
      *     @OA\Parameter(
      *         name="limit",
      *         in="query",
      *         description="Jumlah data yang ditampilkan (default: 6)",
      *         required=false,
+     *
      *         @OA\Schema(type="integer", default=6)
      *     ),
+     *
      *     @OA\Parameter(
      *         name="kategori",
      *         in="query",
      *         description="Filter berdasarkan kategori",
      *         required=false,
+     *
      *         @OA\Schema(type="string", enum={"web", "mobile", "desktop", "game", "iot", "lainnya"})
      *     ),
+     *
      *     @OA\Parameter(
      *         name="tahun",
      *         in="query",
      *         description="Filter berdasarkan tahun",
      *         required=false,
+     *
      *         @OA\Schema(type="integer")
      *     ),
+     *
      *     @OA\Response(
      *         response=200,
      *         description="Daftar karya siswa",
+     *
      *         @OA\JsonContent(
      *             type="object",
+     *
      *             @OA\Property(property="data", type="array",
+     *
      *                 @OA\Items(
      *                     type="object",
+     *
      *                     @OA\Property(property="id", type="integer"),
      *                     @OA\Property(property="judul", type="string"),
      *                     @OA\Property(property="deskripsi_excerpt", type="string"),
@@ -175,7 +200,7 @@ class KaryaSiswaController extends Controller
      */
     public function getPublished(Request $request): JsonResponse
     {
-        $limit = $request->input('limit', 6);
+        $limit = max(1, min(50, (int) $request->input('limit', 6)));
         $kategori = $request->input('kategori');
         $tahun = $request->input('tahun');
 
@@ -193,7 +218,7 @@ class KaryaSiswaController extends Controller
         $karyas = $query->limit($limit)->get();
 
         return response()->json([
-            'data' => $karyas->map(fn($k) => [
+            'data' => $karyas->map(fn ($k) => [
                 'id' => $k->id,
                 'judul' => $k->judul,
                 'deskripsi_excerpt' => $k->deskripsi_excerpt,

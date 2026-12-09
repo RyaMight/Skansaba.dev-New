@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /login
+Disallow: /dashboard
+Disallow: /siswa
+Disallow: /settings
+Disallow: /kelola
+
+Sitemap: /sitemap.xml

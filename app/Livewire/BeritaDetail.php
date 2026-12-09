@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Berita;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class BeritaDetail extends Component
@@ -27,8 +28,20 @@ class BeritaDetail extends Component
             ->take(3)
             ->get();
 
+        $title = $this->berita->title.' - Berita Skansaba.dev';
+        $description = Str::limit(
+            strip_tags((string) ($this->berita->excerpt ?: $this->berita->content_md)),
+            155
+        );
+        $ogImage = $this->berita->thumbnail_url ? url($this->berita->thumbnail_url) : null;
+
         return view('livewire.berita-detail', [
             'relatedBeritas' => $relatedBeritas,
-        ])->layout('components.layouts.guest');
+        ])->layout('components.layouts.guest', [
+            'title' => $title,
+            'metaDescription' => $description,
+            'ogImage' => $ogImage,
+            'ogType' => 'article',
+        ]);
     }
 }

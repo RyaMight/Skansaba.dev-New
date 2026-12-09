@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\GlobalSetting;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Cache;
 
 class GlobalSettingSeeder extends Seeder
 {
@@ -13,8 +14,9 @@ class GlobalSettingSeeder extends Seeder
      */
     public function run(): void
     {
-        // Truncate table for idempotency
+        // Truncate table for idempotency & clear cached singleton
         GlobalSetting::truncate();
+        Cache::forget('global_settings');
 
         GlobalSetting::create([
             'site_name' => 'SKANSABA.DEV',

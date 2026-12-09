@@ -8,7 +8,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
-    <title>{{ $title ?? $globalSettings->site_name ?? 'CMS Jurusan RPL' }}</title>
+    @php
+        $seoTitle = $title ?? ($globalSettings->site_name ?? 'SKANSABA.DEV');
+        $seoDescription = trim((string) ($metaDescription ?? ($globalSettings->site_tagline ?? 'Portal Karya & Profil Siswa SMKN 1 Bantul')));
+        $seoCanonical = $canonicalUrl ?? url()->current();
+        $seoImage = $ogImage ?? ($globalSettings->logo_primary_url ? url($globalSettings->logo_primary_url) : null);
+        $seoType = $ogType ?? 'website';
+    @endphp
+
+    <title>{{ $seoTitle }}</title>
 
     {{-- Favicon --}}
     @if($globalSettings->favicon_url)
@@ -18,9 +26,25 @@
     <link rel="alternate icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=2">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
     
-    {{-- SEO Meta Tags --}}
-    <meta name="description" content="{{ $globalSettings->site_tagline ?? 'Sistem Manajemen Konten Jurusan RPL' }}">
-    <meta name="author" content="{{ $globalSettings->site_name ?? 'SMK RPL' }}">
+    {{-- SEO & Social Preview Meta Tags --}}
+    <link rel="canonical" href="{{ $seoCanonical }}">
+    <meta name="description" content="{{ $seoDescription }}">
+    <meta name="author" content="{{ $globalSettings->site_name ?? 'SKANSABA.DEV' }}">
+    <meta property="og:site_name" content="{{ $globalSettings->site_name ?? 'SKANSABA.DEV' }}">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:type" content="{{ $seoType }}">
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    @if($seoImage)
+        <meta property="og:image" content="{{ $seoImage }}">
+    @endif
+    <meta name="twitter:card" content="{{ $seoImage ? 'summary_large_image' : 'summary' }}">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+    @if($seoImage)
+        <meta name="twitter:image" content="{{ $seoImage }}">
+    @endif
 
     {{-- Fonts (Google Fonts: Plus Jakarta Sans, weights 400-700) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">

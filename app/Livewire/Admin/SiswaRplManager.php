@@ -32,6 +32,15 @@ class SiswaRplManager extends Component
 
     public string $filterModerator = '';
 
+    /**
+     * Pilihan checkbox aksi massal (aktivasi/nonaktifkan beberapa akun sekaligus).
+     *
+     * @var list<int|string>
+     */
+    public array $selectedStudentIds = [];
+
+    public bool $selectPage = false;
+
     // Modal state: Detail Siswa
     public ?int $viewingStudentId = null;
 
@@ -86,33 +95,126 @@ class SiswaRplManager extends Component
 
     public function updatingSearch(): void
     {
+        $this->clearSelection();
         $this->resetPage();
     }
 
     public function updatingFilterJurusan(): void
     {
         $this->filterKelas = '';
+        $this->clearSelection();
         $this->resetPage();
     }
 
     public function updatingFilterKelas(): void
     {
+        $this->clearSelection();
         $this->resetPage();
     }
 
     public function updatingFilterKeahlian(): void
     {
+        $this->clearSelection();
         $this->resetPage();
     }
 
     public function updatingFilterStatus(): void
     {
+        $this->clearSelection();
         $this->resetPage();
     }
 
     public function updatingFilterModerator(): void
     {
+        $this->clearSelection();
         $this->resetPage();
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selectedStudentIds = [];
+        $this->selectPage = false;
+    }
+
+    public function toggleSelectPage(array $visibleIds): void
+    {
+        $this->ensureCanManageStudentAccounts();
+
+        $normalized = array_values(array_unique(array_map('intval', $visibleIds)));
+
+        if ($this->selectPage) {
+            $this->selectedStudentIds = $normalized;
+        } else {
+            $this->selectedStudentIds = [];
+        }
+    }
+
+    public function updatedSelectedStudentIds(): void
+    {
+        $this->selectedStudentIds = array_values(array_unique(array_map('intval', $this->selectedStudentIds)));
+        if (count($this->selectedStudentIds) === 0) {
+            $this->selectPage = false;
+        }
+    }
+
+    /**
+     * Aktifkan atau nonaktifkan beberapa akun siswa terpilih sekaligus.
+     */
+    public function bulkSetStatus(string $targetStatus): void
+    {
+        $this->ensureCanManageStudentAccounts();
+
+        if (! in_array($targetStatus, ['active', 'inactive'], true)) {
+            return;
+        }
+
+        $ids = array_values(array_unique(array_map('intval', $this->selectedStudentIds)));
+        if (count($ids) === 0) {
+            return;
+        }
+
+        $isAdmin = Auth::user()?->isAdmin() ?? false;
+        $students = User::where('role', 'siswa')
+            ->whereIn('id', $ids)
+            ->get();
+
+        $updatedCount = 0;
+        foreach ($students as $student) {
+            if ($student->isModerator() && ! $isAdmin) {
+                continue;
+            }
+
+            if ($student->status === $targetStatus) {
+                continue;
+            }
+
+            $student->update(['status' => $targetStatus]);
+
+            if ($targetStatus === 'inactive') {
+                $student->terminateActiveSessions();
+            } else {
+                $this->clearStudentLoginLocks($student);
+            }
+
+            $updatedCount++;
+        }
+
+        if ($updatedCount > 0) {
+            ModerationLog::record(
+                actorId: Auth::id(),
+                action: $targetStatus === 'active' ? 'account.bulk_activated' : 'account.bulk_deactivated',
+                description: $targetStatus === 'active'
+                    ? "Aktivasi massal terhadap {$updatedCount} akun siswa."
+                    : "Penonaktifan massal terhadap {$updatedCount} akun siswa.",
+            );
+
+            $label = $targetStatus === 'active' ? 'diaktifkan' : 'dinonaktifkan';
+            session()->flash('message', "{$updatedCount} akun siswa berhasil {$label}.");
+        } else {
+            session()->flash('message', 'Tidak ada perubahan status pada akun yang dipilih.');
+        }
+
+        $this->clearSelection();
     }
 
     public function updatedTingkat(): void

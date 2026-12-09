@@ -407,6 +407,12 @@
                         @enderror
 
                         <form wire:submit="submitMessage" class="space-y-6">
+                            {{-- Honeypot field (hidden from real users, traps spam bots) --}}
+                            <div class="sr-only" aria-hidden="true">
+                                <label for="contact-website">Website</label>
+                                <input type="text" id="contact-website" wire:model="website" tabindex="-1" autocomplete="off">
+                            </div>
+
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 {{-- Nama --}}
                                 <div>

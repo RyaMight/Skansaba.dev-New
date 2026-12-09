@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class GlobalSetting extends Model
@@ -30,22 +31,24 @@ class GlobalSetting extends Model
     ];
 
     /**
-     * Get the singleton settings record.
+     * Get the singleton settings record (cached for 5 minutes, invalidated on save/delete).
      * Creates one if it doesn't exist.
      */
-    public static function instance()
+    public static function instance(): self
     {
-        $settings = self::first();
-        
-        if (!$settings) {
-            $settings = self::create([
-                'site_name' => 'SMK RPL',
-                'primary_color' => 'rgb(18,180,224)',
-                'secondary_color' => 'rgb(255,255,255)',
-            ]);
-        }
-        
-        return $settings;
+        return Cache::remember('global_settings', 300, function (): self {
+            $settings = self::first();
+
+            if (! $settings) {
+                $settings = self::create([
+                    'site_name' => 'SMK RPL',
+                    'primary_color' => 'rgb(18,180,224)',
+                    'secondary_color' => 'rgb(255,255,255)',
+                ]);
+            }
+
+            return $settings;
+        });
     }
 
     /**
@@ -110,8 +113,9 @@ class GlobalSetting extends Model
         $raw = $this->whatsapp ?: $this->contact_phone ?: '6285111345644';
         $digits = preg_replace('/[^0-9]/', '', $raw);
         if (str_starts_with($digits, '0')) {
-            $digits = '62' . substr($digits, 1);
+            $digits = '62'.substr($digits, 1);
         }
+
         return $digits ?: '6285111345644';
     }
 
@@ -120,20 +124,20 @@ class GlobalSetting extends Model
      */
     public function getWhatsappUrlAttribute()
     {
-        return 'https://wa.me/' . $this->whatsapp_digits;
+        return 'https://wa.me/'.$this->whatsapp_digits;
     }
 
     /**
      * Clear cache when settings are updated
      */
-    protected static function booted()
+    protected static function booted(): void
     {
         static::saved(function () {
-            \Illuminate\Support\Facades\Cache::forget('global_settings');
+            Cache::forget('global_settings');
         });
 
         static::deleted(function () {
-            \Illuminate\Support\Facades\Cache::forget('global_settings');
+            Cache::forget('global_settings');
         });
     }
 }

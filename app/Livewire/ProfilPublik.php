@@ -6,6 +6,7 @@ use App\Models\KaryaSiswa;
 use App\Models\Prestasi;
 use App\Models\User;
 use App\Services\MarkdownService;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -56,11 +57,22 @@ class ProfilPublik extends Component
     {
         $saluran = $this->profileUser->saluran_kontak ?? [];
 
+        $pageTitle = ($this->profileUser->name ?? 'Profil').' - Profil Siswa SMKN 1 Bantul';
+        $metaDescription = $this->profileUser->bio
+            ? Str::limit(strip_tags($this->profileUser->bio), 155)
+            : 'Profil dan portofolio karya '.$this->profileUser->name.' ('.($this->profileUser->kelas ?: 'SMKN 1 Bantul').') di Skansaba.dev.';
+        $ogImage = $this->profileUser->photo_url ? url($this->profileUser->photo_url) : null;
+
         return view('livewire.profil-publik', [
-            'title' => ($this->profileUser->name ?? 'Profil').' - Profil Siswa SMKN 1 Bantul',
+            'title' => $pageTitle,
             'readmeHtml' => app(MarkdownService::class)->parseReadme($this->profileUser->profil_readme),
             'saluran' => $saluran,
             'showEmail' => ! empty($saluran['email']['active']) && ! empty($this->profileUser->email),
+        ])->layout('components.layouts.guest', [
+            'title' => $pageTitle,
+            'metaDescription' => $metaDescription,
+            'ogImage' => $ogImage,
+            'ogType' => 'profile',
         ]);
     }
 }

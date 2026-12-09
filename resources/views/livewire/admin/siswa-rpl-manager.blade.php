@@ -167,12 +167,65 @@
             </div>
         </div>
 
+        {{-- Bulk Action Bar (muncul saat ada akun siswa dicentang) --}}
+        @if($canManageAccounts && count($selectedStudentIds) > 0)
+            <div class="mb-4 px-4 py-3 rounded-xl bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="font-semibold text-sky-900 dark:text-sky-200">
+                    {{ count($selectedStudentIds) }} akun siswa dipilih
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        wire:click="bulkSetStatus('active')"
+                        wire:confirm="Aktifkan {{ count($selectedStudentIds) }} akun siswa yang dipilih?"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+                    >
+                        Aktifkan Terpilih
+                    </button>
+                    <button
+                        type="button"
+                        wire:click="bulkSetStatus('inactive')"
+                        wire:confirm="Nonaktifkan {{ count($selectedStudentIds) }} akun siswa yang dipilih? Sesi aktif mereka akan diputus."
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold bg-amber-600 hover:bg-amber-700 text-white transition cursor-pointer"
+                    >
+                        Nonaktifkan Terpilih
+                    </button>
+                    <button
+                        type="button"
+                        wire:click="clearSelection"
+                        class="px-3 py-1.5 rounded-lg font-semibold border border-slate-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-slate-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-gray-800 transition cursor-pointer"
+                    >
+                        Batal
+                    </button>
+                </div>
+            </div>
+        @endif
+
         {{-- Table Akun Siswa --}}
+        @php
+            $selectablePageIds = $students
+                ->getCollection()
+                ->filter(fn ($s) => ! $s->isModerator() || $canManageModerator)
+                ->pluck('id')
+                ->values()
+                ->all();
+        @endphp
         <div class="bg-white dark:bg-gray-900 rounded-2xl border border-slate-200/90 dark:border-gray-800 overflow-hidden shadow-xs">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-50 dark:bg-gray-800/70 border-b border-slate-200 dark:border-gray-800 text-slate-500 dark:text-gray-400 font-semibold uppercase tracking-wider">
                         <tr>
+                            @if($canManageAccounts)
+                                <th class="py-3 pl-4 pr-2 w-8">
+                                    <input
+                                        type="checkbox"
+                                        wire:model="selectPage"
+                                        wire:change="toggleSelectPage(@js($selectablePageIds))"
+                                        aria-label="Pilih semua siswa di halaman ini"
+                                        class="rounded border-slate-300 dark:border-gray-600 text-sky-600 focus:ring-sky-500 cursor-pointer"
+                                    >
+                                </th>
+                            @endif
                             <th class="py-3 px-4">Siswa</th>
                             <th class="py-3 px-4">Kelas / NIS</th>
                             <th class="py-3 px-4">Tag Verified (Role)</th>
@@ -185,6 +238,19 @@
                     <tbody class="divide-y divide-slate-100 dark:divide-gray-800">
                         @forelse($students as $student)
                             <tr wire:key="student-row-{{ $student->id }}" class="hover:bg-slate-50/70 dark:hover:bg-gray-800/50 transition">
+                                @if($canManageAccounts)
+                                    <td class="py-3.5 pl-4 pr-2">
+                                        @if(! $student->isModerator() || $canManageModerator)
+                                            <input
+                                                type="checkbox"
+                                                value="{{ $student->id }}"
+                                                wire:model.live="selectedStudentIds"
+                                                aria-label="Pilih {{ $student->name }}"
+                                                class="rounded border-slate-300 dark:border-gray-600 text-sky-600 focus:ring-sky-500 cursor-pointer"
+                                            >
+                                        @endif
+                                    </td>
+                                @endif
                                 <td class="py-3.5 px-4">
                                     <div class="flex items-center gap-3">
                                         @if($student->photo_url)
@@ -409,7 +475,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="py-12 text-center text-slate-400 dark:text-gray-500">
+                                <td colspan="{{ $canManageAccounts ? 8 : 7 }}" class="py-12 text-center text-slate-400 dark:text-gray-500">
                                     Tidak ada data siswa yang cocok dengan pencarian / filter.
                                 </td>
                             </tr>

@@ -5,14 +5,18 @@ namespace App\Livewire;
 use App\Models\KaryaLike;
 use App\Models\KaryaSiswa;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
 class KaryaLikeButton extends Component
 {
     public int $karyaId;
+
     public int $count = 0;
+
     public bool $liked = false;
+
     public bool $overlay = false;
 
     public function mount(int $karyaId, bool $overlay = false): void
@@ -24,9 +28,18 @@ class KaryaLikeButton extends Component
 
     public function toggle(): void
     {
+        $ip = request()->ip();
+
+        // Batasi burst klik like per IP (maks 30 aksi/menit)
+        $burstKey = 'karya-like:burst:'.$ip;
+        if (RateLimiter::tooManyAttempts($burstKey, 30)) {
+            return;
+        }
+        RateLimiter::hit($burstKey, 60);
+
         $karya = KaryaSiswa::where('status', 'published')->find($this->karyaId);
 
-        if (!$karya) {
+        if (! $karya) {
             return;
         }
 
@@ -36,6 +49,15 @@ class KaryaLikeButton extends Component
             $existing->delete();
             $this->refreshState();
         } else {
+            // Untuk tamu (non-login), cegah spam hapus cookie berulang dari IP yang sama pada karya yang sama
+            if (! auth()->check()) {
+                $guestIpKey = 'karya-like:guest:'.$this->karyaId.':'.$ip;
+                if (RateLimiter::tooManyAttempts($guestIpKey, 3)) {
+                    return;
+                }
+                RateLimiter::hit($guestIpKey, 3600);
+            }
+
             $guestToken = auth()->check() ? null : $this->guestToken(true);
 
             KaryaLike::create([
@@ -71,7 +93,7 @@ class KaryaLikeButton extends Component
     {
         $token = request()->cookie('karya_guest');
 
-        if (!$token && $create) {
+        if (! $token && $create) {
             $token = Str::random(40);
             Cookie::queue(Cookie::forever('karya_guest', $token));
         }

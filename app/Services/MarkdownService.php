@@ -2,11 +2,10 @@
 
 namespace App\Services;
 
-use League\CommonMark\CommonMarkConverter;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
-use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
+use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\Extension\TaskList\TaskListExtension;
 use League\CommonMark\MarkdownConverter;
 
@@ -61,10 +60,10 @@ class MarkdownService
         ];
 
         $environment = new Environment($config);
-        $environment->addExtension(new CommonMarkCoreExtension());
-        $environment->addExtension(new TableExtension());
-        $environment->addExtension(new StrikethroughExtension());
-        $environment->addExtension(new TaskListExtension());
+        $environment->addExtension(new CommonMarkCoreExtension);
+        $environment->addExtension(new TableExtension);
+        $environment->addExtension(new StrikethroughExtension);
+        $environment->addExtension(new TaskListExtension);
 
         $this->converter = new MarkdownConverter($environment);
 
@@ -74,20 +73,16 @@ class MarkdownService
             'allow_unsafe_links' => false,
             'max_nesting_level' => 10,
         ]);
-        $readmeEnvironment->addExtension(new CommonMarkCoreExtension());
-        $readmeEnvironment->addExtension(new TableExtension());
-        $readmeEnvironment->addExtension(new StrikethroughExtension());
-        $readmeEnvironment->addExtension(new TaskListExtension());
+        $readmeEnvironment->addExtension(new CommonMarkCoreExtension);
+        $readmeEnvironment->addExtension(new TableExtension);
+        $readmeEnvironment->addExtension(new StrikethroughExtension);
+        $readmeEnvironment->addExtension(new TaskListExtension);
 
         $this->readmeConverter = new MarkdownConverter($readmeEnvironment);
     }
 
     /**
      * Parse markdown to safe HTML for institutional content
-     *
-     * @param string|null $markdown
-     * @param array $options
-     * @return string
      */
     public function parse(?string $markdown, array $options = []): string
     {
@@ -111,9 +106,6 @@ class MarkdownService
 
     /**
      * Parse markdown for kurikulum (curriculum) content
-     *
-     * @param string|null $markdown
-     * @return string
      */
     public function parseKurikulum(?string $markdown): string
     {
@@ -122,9 +114,6 @@ class MarkdownService
 
     /**
      * Parse markdown for dokumen (document) content
-     *
-     * @param string|null $markdown
-     * @return string
      */
     public function parseDokumen(?string $markdown): string
     {
@@ -133,9 +122,6 @@ class MarkdownService
 
     /**
      * Parse markdown for deskripsi (description) content
-     *
-     * @param string|null $markdown
-     * @return string
      */
     public function parseDeskripsi(?string $markdown): string
     {
@@ -147,9 +133,6 @@ class MarkdownService
      *
      * Allows safe raw HTML commonly used in GitHub READMEs — <p align>, <a>, <img> —
      * while still sanitizing scripts, event handlers, and dangerous URLs.
-     *
-     * @param string|null $markdown
-     * @return string
      */
     public function parseReadme(?string $markdown): string
     {
@@ -193,7 +176,8 @@ class MarkdownService
                     $value = strtolower($am[0][1]);
                     // Remove all align occurrences, then add exactly one
                     $cleaned = preg_replace('/\s*align\s*=\s*["\']?(center|left|right)["\']?/i', '', $attrs);
-                    return '<' . $tag . ' align="' . $value . '"' . rtrim($cleaned) . '>';
+
+                    return '<'.$tag.' align="'.$value.'"'.rtrim($cleaned).'>';
                 }
 
                 return $m[0];
@@ -203,42 +187,230 @@ class MarkdownService
     }
 
     /**
-     * Sanitize HTML output - remove scripts, dangerous attributes
+     * Sanitize HTML output using a strict DOMDocument allowlist.
+     * Blocks scripts, unquoted/quoted event handlers, inline styles, dangerous tags,
+     * and non-http(s) URLs (including HTML-entity obfuscated javascript:/data:/vbscript:).
      *
-     * @param string $html
-     * @param array|null $allowedTags null = default institutional whitelist
-     * @return string
+     * @param  array<int, string>|null  $allowedTags  null = default institutional whitelist
      */
     protected function sanitize(string $html, ?array $allowedTags = null): string
     {
-        $allowedTags = $allowedTags ?? $this->allowedTags;
+        if (trim($html) === '') {
+            return '';
+        }
 
-        // Remove any script tags that might have slipped through
-        $html = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $html);
+        $allowedTags = array_map('strtolower', $allowedTags ?? $this->allowedTags);
 
-        // Remove event handlers (onclick, onerror, etc.)
-        $html = preg_replace('/\s*on\w+\s*=\s*["\'][^"\']*["\']/i', '', $html);
+        $forbiddenSubtreeTags = [
+            'script', 'style', 'iframe', 'object', 'embed', 'applet',
+            'form', 'input', 'button', 'textarea', 'select', 'option',
+            'svg', 'math', 'meta', 'link', 'base', 'template', 'noscript',
+        ];
 
-        // Remove style attributes (inline styles not allowed)
-        $html = preg_replace('/\s*style\s*=\s*["\'][^"\']*["\']/i', '', $html);
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $previousErrors = libxml_use_internal_errors(true);
 
-        // Remove javascript: and data: protocols from links
-        $html = preg_replace('/href\s*=\s*["\'](?:javascript|data):[^"\']*["\']/i', 'href="#"', $html);
+        $wrapped = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body><div id="__md_root">'.$html.'</div></body></html>';
+        $dom->loadHTML($wrapped, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousErrors);
 
-        // Remove javascript: and data: protocols from image sources
-        $html = preg_replace('/src\s*=\s*["\'](?:javascript|data):[^"\']*["\']/i', 'src=""', $html);
+        $root = $dom->getElementById('__md_root');
+        if (! $root) {
+            return '';
+        }
 
-        // Strip tags not in allowed list
-        $html = strip_tags($html, '<' . implode('><', $allowedTags) . '>');
+        $this->sanitizeNode($root, $allowedTags, $forbiddenSubtreeTags);
 
-        return $html;
+        $output = '';
+        foreach ($root->childNodes as $child) {
+            $output .= $dom->saveHTML($child);
+        }
+
+        return $output;
+    }
+
+    /**
+     * Recursively sanitize DOM nodes in place.
+     *
+     * @param  list<string>  $allowedTags
+     * @param  list<string>  $forbiddenSubtreeTags
+     */
+    protected function sanitizeNode(\DOMNode $node, array $allowedTags, array $forbiddenSubtreeTags): void
+    {
+        $children = [];
+        foreach ($node->childNodes as $child) {
+            $children[] = $child;
+        }
+
+        foreach ($children as $child) {
+            if ($child instanceof \DOMComment) {
+                $node->removeChild($child);
+
+                continue;
+            }
+
+            if (! ($child instanceof \DOMElement)) {
+                continue;
+            }
+
+            $tag = strtolower($child->tagName);
+
+            // Hapus seluruh subtree untuk tag berbahaya (script, style, svg, iframe, dll.)
+            if (in_array($tag, $forbiddenSubtreeTags, true)) {
+                $node->removeChild($child);
+
+                continue;
+            }
+
+            // Sanitasi anak terlebih dahulu
+            $this->sanitizeNode($child, $allowedTags, $forbiddenSubtreeTags);
+
+            // Jika tag tidak ada di whitelist, unwrap (pertahankan konten teks/anak aman)
+            if (! in_array($tag, $allowedTags, true)) {
+                while ($child->firstChild) {
+                    $node->insertBefore($child->firstChild, $child);
+                }
+                $node->removeChild($child);
+
+                continue;
+            }
+
+            // Sanitasi atribut sesuai allowlist per tag
+            $this->sanitizeElementAttributes($child, $tag);
+        }
+    }
+
+    /**
+     * Filter attributes of an allowed DOM element strictly by allowlist.
+     */
+    protected function sanitizeElementAttributes(\DOMElement $element, string $tag): void
+    {
+        $allowedAttributes = match ($tag) {
+            'a' => ['href', 'title', 'target', 'rel'],
+            'img' => ['src', 'alt', 'title', 'width', 'height', 'align', 'loading'],
+            'p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'tr' => ['align'],
+            'td', 'th' => ['align', 'colspan', 'rowspan'],
+            'code' => ['class'],
+            default => [],
+        };
+
+        $toRemove = [];
+        foreach ($element->attributes as $attr) {
+            $attrName = strtolower($attr->name);
+            if (! in_array($attrName, $allowedAttributes, true)) {
+                $toRemove[] = $attr->name;
+            }
+        }
+
+        foreach ($toRemove as $name) {
+            $element->removeAttribute($name);
+        }
+
+        if ($tag === 'a') {
+            if ($element->hasAttribute('href')) {
+                $href = $this->sanitizeUrl($element->getAttribute('href'), allowMailto: true, allowFragment: true);
+                if ($href === null) {
+                    $element->setAttribute('href', '#');
+                } else {
+                    $element->setAttribute('href', $href);
+                }
+            }
+
+            if ($element->hasAttribute('target')) {
+                $target = strtolower(trim($element->getAttribute('target')));
+                if ($target === '_blank') {
+                    $element->setAttribute('target', '_blank');
+                    $element->setAttribute('rel', 'noopener noreferrer');
+                } else {
+                    $element->removeAttribute('target');
+                    $element->removeAttribute('rel');
+                }
+            }
+        }
+
+        if ($tag === 'img') {
+            if ($element->hasAttribute('src')) {
+                $src = $this->sanitizeUrl($element->getAttribute('src'), allowMailto: false, allowFragment: false);
+                if ($src === null) {
+                    $element->setAttribute('src', '');
+                } else {
+                    $element->setAttribute('src', $src);
+                }
+            }
+
+            foreach (['width', 'height'] as $dim) {
+                if ($element->hasAttribute($dim)) {
+                    $val = trim($element->getAttribute($dim));
+                    if (! preg_match('/^\d{1,4}(?:%|px)?$/i', $val)) {
+                        $element->removeAttribute($dim);
+                    }
+                }
+            }
+
+            $element->setAttribute('loading', 'lazy');
+        }
+
+        if ($element->hasAttribute('align')) {
+            $align = strtolower(trim($element->getAttribute('align')));
+            if (! in_array($align, ['left', 'center', 'right'], true)) {
+                $element->removeAttribute('align');
+            } else {
+                $element->setAttribute('align', $align);
+            }
+        }
+
+        foreach (['colspan', 'rowspan'] as $span) {
+            if ($element->hasAttribute($span) && ! ctype_digit(trim($element->getAttribute($span)))) {
+                $element->removeAttribute($span);
+            }
+        }
+
+        if ($tag === 'code' && $element->hasAttribute('class')) {
+            $class = trim($element->getAttribute('class'));
+            if (! preg_match('/^language-[a-z0-9_-]{1,30}$/i', $class)) {
+                $element->removeAttribute('class');
+            }
+        }
+    }
+
+    /**
+     * Validate URL scheme after stripping whitespace, control characters, and entities.
+     */
+    protected function sanitizeUrl(string $rawUrl, bool $allowMailto = false, bool $allowFragment = false): ?string
+    {
+        $decoded = html_entity_decode($rawUrl, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        // Hapus karakter kontrol dan whitespace tersembunyi (mis. java\tscript:)
+        $compact = preg_replace('/[\x00-\x20\x7F]+/', '', trim($decoded));
+
+        if ($compact === null || $compact === '') {
+            return null;
+        }
+
+        if ($allowFragment && str_starts_with($compact, '#')) {
+            return trim($decoded);
+        }
+
+        // Relative path aman (/profil/..., bukan protocol-relative //evil.com)
+        if (str_starts_with($compact, '/') && ! str_starts_with($compact, '//')) {
+            return trim($decoded);
+        }
+
+        $scheme = strtolower((string) parse_url($compact, PHP_URL_SCHEME));
+        $allowedSchemes = ['http', 'https'];
+        if ($allowMailto) {
+            $allowedSchemes[] = 'mailto';
+        }
+
+        if ($scheme === '' || ! in_array($scheme, $allowedSchemes, true)) {
+            return null;
+        }
+
+        return trim($decoded);
     }
 
     /**
      * Apply institutional styling classes to HTML elements
-     *
-     * @param string $html
-     * @return string
      */
     protected function applyInstitutionalStyling(string $html): string
     {
@@ -251,32 +423,32 @@ class MarkdownService
             '<h4>' => '<h4 class="text-lg font-semibold text-gray-700 mb-2 mt-3">',
             '<h5>' => '<h5 class="text-base font-semibold text-gray-700 mb-2 mt-3">',
             '<h6>' => '<h6 class="text-sm font-semibold text-gray-600 mb-2 mt-2">',
-            
+
             // Paragraphs
             '<p>' => '<p class="text-gray-700 leading-relaxed mb-4">',
-            
+
             // Lists
             '<ul>' => '<ul class="list-disc list-inside space-y-2 mb-4 text-gray-700">',
             '<ol>' => '<ol class="list-decimal list-inside space-y-2 mb-4 text-gray-700">',
             '<li>' => '<li class="ml-4">',
-            
+
             // Blockquote
             '<blockquote>' => '<blockquote class="border-l-4 border-blue-600 pl-4 py-2 mb-4 italic text-gray-600 bg-gray-50">',
-            
+
             // Links
             '<a ' => '<a class="text-blue-700 hover:text-blue-900 underline font-medium" ',
-            
+
             // Tables
             '<table>' => '<table class="min-w-full border-collapse border border-gray-300 mb-4">',
             '<thead>' => '<thead class="bg-gray-100">',
             '<th>' => '<th class="border border-gray-300 px-4 py-2 text-left font-semibold text-gray-800">',
             '<td>' => '<td class="border border-gray-300 px-4 py-2 text-gray-700">',
-            
+
             // Code
             '<code>' => '<code class="bg-gray-100 text-red-600 px-1 rounded text-sm font-mono">',
             '<pre>' => '<pre class="bg-gray-100 p-4 rounded-lg overflow-x-auto mb-4"><code class="text-sm font-mono text-gray-800">',
             '</pre>' => '</code></pre>',
-            
+
             // Horizontal rule
             '<hr>' => '<hr class="my-6 border-gray-300">',
             '<hr/>' => '<hr class="my-6 border-gray-300"/>',
@@ -291,18 +463,15 @@ class MarkdownService
 
     /**
      * Convert HTML back to markdown (for editing)
-     *
-     * @param string $html
-     * @return string
      */
     public function toMarkdown(string $html): string
     {
         // Strip styling classes before conversion
         $html = preg_replace('/\s*class\s*=\s*["\'][^"\']*["\']/i', '', $html);
-        
+
         // Basic HTML to markdown conversion
         $markdown = $html;
-        
+
         // This is a simple implementation
         // For complex HTML to Markdown, consider using league/html-to-markdown
         return $markdown;
@@ -310,9 +479,6 @@ class MarkdownService
 
     /**
      * Validate markdown content
-     *
-     * @param string|null $markdown
-     * @return bool
      */
     public function isValid(?string $markdown): bool
     {
@@ -322,6 +488,7 @@ class MarkdownService
 
         try {
             $this->converter->convert($markdown);
+
             return true;
         } catch (\Exception $e) {
             return false;
@@ -330,8 +497,6 @@ class MarkdownService
 
     /**
      * Get allowed HTML tags
-     *
-     * @return array
      */
     public function getAllowedTags(): array
     {
@@ -342,7 +507,6 @@ class MarkdownService
      * Normalize markdown content before saving
      * MANDATORY: Call this method before saving markdown to database in all CRUD forms
      *
-     * @param string|null $markdown
      * @return string Normalized markdown
      */
     public function normalize(?string $markdown): string
@@ -384,7 +548,7 @@ class MarkdownService
         $normalized = rtrim($normalized);
 
         // 8. Ensure single newline at end of document
-        $normalized = $normalized . "\n";
+        $normalized = $normalized."\n";
 
         return $normalized;
     }
@@ -392,9 +556,7 @@ class MarkdownService
     /**
      * Extract plain text from markdown (no HTML)
      *
-     * @param string|null $markdown
-     * @param int|null $limit Character limit
-     * @return string
+     * @param  int|null  $limit  Character limit
      */
     public function toPlainText(?string $markdown, ?int $limit = null): string
     {
@@ -404,17 +566,17 @@ class MarkdownService
 
         // Convert to HTML first
         $html = (string) $this->converter->convert($markdown);
-        
+
         // Strip all tags
         $text = strip_tags($html);
-        
+
         // Remove extra whitespace
         $text = preg_replace('/\s+/', ' ', $text);
         $text = trim($text);
 
         // Apply character limit if specified
         if ($limit && strlen($text) > $limit) {
-            $text = substr($text, 0, $limit) . '...';
+            $text = substr($text, 0, $limit).'...';
         }
 
         return $text;
@@ -423,9 +585,7 @@ class MarkdownService
     /**
      * Generate excerpt from markdown
      *
-     * @param string|null $markdown
-     * @param int $words Word limit (default: 30)
-     * @return string
+     * @param  int  $words  Word limit (default: 30)
      */
     public function excerpt(?string $markdown, int $words = 30): string
     {
@@ -440,6 +600,6 @@ class MarkdownService
             return $plainText;
         }
 
-        return implode(' ', array_slice($wordsArray, 0, $words)) . '...';
+        return implode(' ', array_slice($wordsArray, 0, $words)).'...';
     }
 }

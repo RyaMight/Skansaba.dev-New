@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\KaryaSiswa;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class KaryaSiswaDetail extends Component
@@ -48,7 +49,19 @@ class KaryaSiswaDetail extends Component
 
     public function render()
     {
+        $title = $this->karya->judul.' - Karya Siswa Skansaba.dev';
+        $description = Str::limit(
+            strip_tags((string) ($this->karya->deskripsi_singkat ?: $this->karya->deskripsi)),
+            155
+        );
+        $ogImage = $this->karya->image_url ? url($this->karya->image_url) : null;
+
         return view('livewire.karya-siswa-detail')
-            ->layout('components.layouts.guest');
+            ->layout('components.layouts.guest', [
+                'title' => $title,
+                'metaDescription' => $description,
+                'ogImage' => $ogImage,
+                'ogType' => 'article',
+            ]);
     }
 }

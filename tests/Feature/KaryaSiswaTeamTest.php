@@ -307,11 +307,13 @@ test('team karya appears on teammate public profile, profil tab, and dashboard s
         ->assertSee('Team')
         ->assertSee('2 kontributor');
 
-    // Tab Profil Siswa di /karya?tab=profil menghitung karya tim anggota
+    // Tab Profil Siswa di /karya?tab=profil menghitung karya tim anggota & dapat dicari via judul karya tim
     Livewire::test(KaryaSiswaPublic::class, ['activeTab' => 'profil'])
         ->set('filterProfil', 'with_karya')
+        ->assertSee('Memiliki Karya (2)')
         ->assertSee('Kalis Lintang')
-        ->assertSee('Aplikasi Kantin Tim');
+        ->set('search', 'Aplikasi Kantin Tim')
+        ->assertSee('Kalis Lintang');
 
     // Dashboard siswa anggota ikut menghitung karya tim
     Livewire::actingAs($member)
