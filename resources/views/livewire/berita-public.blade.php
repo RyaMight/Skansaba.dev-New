@@ -60,7 +60,7 @@
                                     {{ $berita->excerpt ?? Str::limit(strip_tags($berita->content_md), 120) }}
                                 </p>
                                 <div class="type-meta mt-auto flex items-center justify-between text-gray-500 dark:text-gray-400 pt-3 border-t border-gray-100 dark:border-gray-800">
-                                    <span class="truncate">{{ $berita->author->name }}</span>
+                                    <span class="truncate notranslate" translate="no">{{ $berita->author->name }}</span>
                                     <span class="shrink-0">{{ $berita->views }} {{ __('views') }}</span>
                                 </div>
                             </div>

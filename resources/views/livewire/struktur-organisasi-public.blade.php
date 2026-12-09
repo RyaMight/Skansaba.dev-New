@@ -34,7 +34,7 @@
                                                 class="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
                                             >
                                         @else
-                                            <div class="w-full h-full flex items-center justify-center text-white text-6xl font-bold" style="background: linear-gradient(135deg, {{ $globalSettings->primary_color_style }} 0%, {{ $globalSettings->primary_color_style }}cc 100%)">
+                                            <div class="w-full h-full flex items-center justify-center text-white text-6xl font-bold notranslate" translate="no" style="background: linear-gradient(135deg, {{ $globalSettings->primary_color_style }} 0%, {{ $globalSettings->primary_color_style }}cc 100%)">
                                                 {{ strtoupper(substr($member->nama, 0, 2)) }}
                                             </div>
                                         @endif
@@ -56,7 +56,7 @@
                                 @endif
 
                                 <a href="/struktur-organisasi/{{ $member->id }}" class="group/name block">
-                                    <h2 class="type-subsection-title text-gray-900 dark:text-gray-50 mb-4 transition-all duration-300 group-hover/name:translate-x-1.5 group-hover/name:text-gray-600 dark:group-hover/name:text-gray-300">
+                                    <h2 class="type-subsection-title text-gray-900 dark:text-gray-50 mb-4 transition-all duration-300 group-hover/name:translate-x-1.5 group-hover/name:text-gray-600 dark:group-hover/name:text-gray-300 notranslate" translate="no">
                                         {{ $member->nama }}
                                     </h2>
                                 </a>

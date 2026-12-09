@@ -102,7 +102,7 @@
                                     {{ $prestasi->judul }}
                                 </h3>
 
-                                <p class="mt-1 text-xs text-slate-500 dark:text-gray-400">{{ $prestasi->nama_siswa }}</p>
+                                <p class="mt-1 text-xs text-slate-500 dark:text-gray-400 notranslate" translate="no">{{ $prestasi->nama_siswa }}</p>
 
                                 @if($prestasi->deskripsi_excerpt)
                                     <p class="type-body-sm mt-2 line-clamp-2 text-gray-600 dark:text-gray-300">

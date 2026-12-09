@@ -58,7 +58,7 @@
             @if ($avatarUrl)
                 <img src="{{ $avatarUrl }}" alt="{{ $name }}" class="h-full w-full object-cover">
             @else
-                <div class="flex h-full w-full items-center justify-center text-2xl font-bold text-slate-500 dark:text-gray-300">
+                <div class="flex h-full w-full items-center justify-center text-2xl font-bold text-slate-500 dark:text-gray-300 notranslate" translate="no">
                     {{ $initials }}
                 </div>
             @endif
@@ -86,7 +86,7 @@
     {{-- Identitas --}}
     <div class="px-5 pt-3">
         <div class="flex min-w-0 items-center gap-1.5">
-            <h1 class="truncate text-lg font-bold leading-tight text-gray-900 dark:text-gray-50">{{ $name }}</h1>
+            <h1 class="truncate text-lg font-bold leading-tight text-gray-900 dark:text-gray-50 notranslate" translate="no">{{ $name }}</h1>
 
             @if ($verified)
                 <span
@@ -108,7 +108,7 @@
             @endif
         </div>
 
-        <p class="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">&#64;{{ ltrim($username, '@') }}</p>
+        <p class="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400 notranslate" translate="no">&#64;{{ ltrim($username, '@') }}</p>
 
         @if (filled($bio))
             <p class="mt-3 text-xs leading-relaxed text-gray-600 dark:text-gray-300">{{ $bio }}</p>

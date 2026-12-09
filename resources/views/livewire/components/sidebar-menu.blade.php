@@ -196,7 +196,7 @@
                     <div x-show="!collapsed" x-transition class="ml-3 flex-1 min-w-0">
                         @auth
                             @php($sidebarUser = $currentUser ?? auth()->user())
-                            <p class="text-sm font-medium text-gray-900 dark:text-gray-50 truncate">{{ $sidebarUser->name }}</p>
+                            <p class="text-sm font-medium text-gray-900 dark:text-gray-50 truncate notranslate" translate="no">{{ $sidebarUser->name }}</p>
                             <p class="text-xs text-gray-500 dark:text-gray-400 truncate capitalize">{{ $sidebarUser->display_role_label }}</p>
                         @else
                             <p class="text-sm font-medium text-gray-900 dark:text-gray-50 truncate">Guest</p>
@@ -370,7 +370,7 @@
                 <div class="ml-3 flex-1 min-w-0">
                     @auth
                         @php($sidebarUser = $currentUser ?? auth()->user())
-                        <p class="text-sm font-medium text-gray-900 dark:text-gray-50 truncate">{{ $sidebarUser->name }}</p>
+                        <p class="text-sm font-medium text-gray-900 dark:text-gray-50 truncate notranslate" translate="no">{{ $sidebarUser->name }}</p>
                         <p class="text-xs text-gray-500 dark:text-gray-400 truncate capitalize">{{ $sidebarUser->display_role_label }}</p>
                     @else
                         <p class="text-sm font-medium text-gray-900 dark:text-gray-50 truncate">Guest</p>

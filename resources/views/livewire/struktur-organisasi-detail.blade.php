@@ -34,7 +34,7 @@
 
                         {{-- Info --}}
                         <div class="md:w-2/3">
-                            <h1 class="type-page-title text-gray-900 dark:text-gray-50 mb-2">{{ $member->nama }}</h1>
+                            <h1 class="type-page-title text-gray-900 dark:text-gray-50 mb-2 notranslate" translate="no">{{ $member->nama }}</h1>
                             <p class="type-lead font-medium mb-6" style="color: {{ $globalSettings->primary_color_style }}">{{ $member->jabatan }}</p>
 
                             {{-- Description --}}
@@ -63,7 +63,7 @@
                                     </div>
                                 @endif
                                 <div class="p-4">
-                                    <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50 mb-1">{{ $related->nama }}</h3>
+                                    <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50 mb-1 notranslate" translate="no">{{ $related->nama }}</h3>
                                     <p class="type-body-sm" style="color: {{ $globalSettings->primary_color_style }}">{{ $related->jabatan }}</p>
                                 </div>
                             </a>

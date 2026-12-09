@@ -337,7 +337,7 @@
                                     rel="noopener noreferrer"
                                     class="group flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200/90 dark:border-gray-800 bg-white dark:bg-gray-800/60 hover:border-emerald-500/70 dark:hover:border-emerald-500/50 hover:bg-emerald-50/40 dark:hover:bg-emerald-500/10 transition-colors"
                                 >
-                                    <div class="min-w-0">
+                                    <div class="min-w-0 notranslate" translate="no">
                                         <p class="text-xs font-semibold text-slate-900 dark:text-gray-100 truncate">
                                             {{ $admin['name'] }}
                                         </p>

@@ -98,7 +98,7 @@
                                                 <rect width="100%" height="100%" fill="url(#alumni-dots-{{ $alumni->id }})"/>
                                             </svg>
                                             <div class="relative flex h-full flex-col items-center justify-center gap-2.5 px-4 text-center">
-                                                <span class="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200/90 bg-white text-lg font-bold text-sky-600 shadow-xs dark:border-gray-700 dark:bg-gray-900 dark:text-sky-400">
+                                                <span class="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200/90 bg-white text-lg font-bold text-sky-600 shadow-xs dark:border-gray-700 dark:bg-gray-900 dark:text-sky-400 notranslate" translate="no">
                                                     {{ strtoupper(substr($alumni->nama, 0, 2)) }}
                                                 </span>
                                                 <span class="max-w-full truncate font-mono text-[11px] text-slate-400 dark:text-gray-500">
@@ -126,7 +126,7 @@
                                             </div>
                                         @endif
 
-                                        <h3 class="mt-2 line-clamp-2 text-base font-semibold tracking-tight text-balance text-slate-900 transition-colors group-hover:text-sky-600 dark:text-gray-50 dark:group-hover:text-sky-400">
+                                        <h3 class="mt-2 line-clamp-2 text-base font-semibold tracking-tight text-balance text-slate-900 transition-colors group-hover:text-sky-600 dark:text-gray-50 dark:group-hover:text-sky-400 notranslate" translate="no">
                                             {{ $alumni->nama }}
                                         </h3>
 

@@ -581,7 +581,7 @@
                                     <h3 class="type-card-title-sm text-gray-950 dark:text-white">{{ $item->judul }}</h3>
                                     @if($item->nama_siswa)
                                         <p class="type-meta text-slate-600 dark:text-white/80 mt-1 min-h-8 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 sm:translate-y-1 sm:group-hover:translate-y-0 transition-all duration-300">
-                                            {{ $item->isTeam() ? ($item->nama_tim ?: $item->nama_siswa . ' · Team') : $item->nama_siswa }}{{ $item->kategori ? ' · ' . $item->kategori : '' }}
+                                            <span class="notranslate" translate="no">{{ $item->isTeam() ? ($item->nama_tim ?: $item->nama_siswa) : $item->nama_siswa }}</span>{{ $item->isTeam() && ! $item->nama_tim ? ' · Team' : '' }}{{ $item->kategori ? ' · ' . $item->kategori : '' }}
                                         </p>
                                     @else
                                         {{-- Penyeimbang: kartu tanpa nama tetap punya dua baris

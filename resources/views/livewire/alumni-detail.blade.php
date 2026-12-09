@@ -34,7 +34,7 @@
 
                         {{-- Info --}}
                         <div class="md:w-2/3">
-                            <h1 class="type-page-title text-gray-900 dark:text-gray-50 mb-4">{{ $alumni->nama }}</h1>
+                            <h1 class="type-page-title text-gray-900 dark:text-gray-50 mb-4 notranslate" translate="no">{{ $alumni->nama }}</h1>
 
                             <div class="space-y-3 mb-6">
                                 <div class="flex items-start gap-3">
@@ -116,7 +116,7 @@
                                     </div>
                                 @endif
                                 <div class="p-4">
-                                    <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50 mb-1">{{ $related->nama }}</h3>
+                                    <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50 mb-1 notranslate" translate="no">{{ $related->nama }}</h3>
                                     <p class="type-body-sm text-gray-600 dark:text-gray-300">{{ $related->tahun_lulus }} • {{ $related->status_alumni }}</p>
                                 </div>
                             </a>

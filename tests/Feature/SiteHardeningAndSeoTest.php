@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Admin\SiswaRplManager;
+use App\Livewire\Auth\Login;
 use App\Livewire\Components\SidebarMenu;
 use App\Livewire\HubungiKami;
 use App\Livewire\KaryaLikeButton;
@@ -204,4 +205,33 @@ test('seo opengraph meta tags, sitemap xml, custom 404 page, and unit produksi s
 
             return $unit && ($unit['route'] ?? null) === 'unit-produksi' && empty($unit['url']);
         });
+});
+
+test('student and admin names are protected with notranslate and translate=no attributes', function () {
+    $siswa = User::factory()->create([
+        'role' => 'siswa',
+        'status' => 'inactive',
+        'name' => 'Cahya Putra Agung',
+        'username' => 'cahya-putra-agung',
+        'kelas' => 'X RPL 1',
+    ]);
+
+    // Kartu profil siswa di /karya?tab=profil
+    Livewire::test(KaryaSiswaPublic::class, ['activeTab' => 'profil'])
+        ->assertSeeHtml('notranslate" translate="no" title="Cahya Putra Agung"');
+
+    // Halaman profil publik (/profil/{slug})
+    $this->get(route('profil.public', $siswa->username))
+        ->assertOk()
+        ->assertSeeHtml('notranslate" translate="no">Cahya Putra Agung</h1>')
+        ->assertSeeHtml('notranslate" translate="no">&#64;cahya-putra-agung</p>');
+
+    // Nama admin di modal Help halaman login
+    Livewire::test(Login::class)
+        ->call('openHelp', 'activation')
+        ->assertSeeHtml('class="min-w-0 notranslate" translate="no"')
+        ->assertSee('Kalis')
+        ->assertSee('Azka')
+        ->assertSee('Arya')
+        ->assertSee('Rishafy');
 });

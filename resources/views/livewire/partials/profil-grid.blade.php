@@ -109,7 +109,7 @@
                         @endif
 
                         {{-- Foto Profil --}}
-                        <div class="card-photo">
+                        <div class="card-photo notranslate" translate="no">
                             @if($siswa->photo_url)
                                 <img
                                     src="{{ $siswa->photo_url }}"
@@ -125,7 +125,7 @@
                         </div>
 
                         {{-- Nama akun --}}
-                        <h3 class="card-title relative z-[2] line-clamp-1 w-full" title="{{ $siswa->name }}">
+                        <h3 class="card-title relative z-[2] line-clamp-1 w-full notranslate" translate="no" title="{{ $siswa->name }}">
                             {{ $siswa->name }}
                         </h3>
 

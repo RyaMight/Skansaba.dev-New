@@ -111,7 +111,7 @@
                 <div class="flex items-center gap-2 min-w-0">
                     <div class="flex -space-x-1.5 shrink-0">
                         @foreach($cardContributors->take(4) as $cUser)
-                            <span class="w-5 h-5 rounded-full ring-2 ring-white dark:ring-gray-900 bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[9px] font-bold flex items-center justify-center overflow-hidden">
+                            <span class="w-5 h-5 rounded-full ring-2 ring-white dark:ring-gray-900 bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[9px] font-bold flex items-center justify-center overflow-hidden notranslate" translate="no">
                                 @if($cUser->photo_url)
                                     <img src="{{ $cUser->photo_url }}" alt="{{ $cUser->name }}" class="w-full h-full object-cover">
                                 @else
@@ -123,7 +123,7 @@
                     <span class="truncate">{{ $item->contributorsCount() }} {{ __('kontributor') }}</span>
                 </div>
                 @if($item->nama_tim)
-                    <span class="truncate font-medium text-slate-600 dark:text-gray-300">{{ $item->nama_tim }}</span>
+                    <span class="truncate font-medium text-slate-600 dark:text-gray-300 notranslate" translate="no">{{ $item->nama_tim }}</span>
                 @endif
             </div>
         @endif

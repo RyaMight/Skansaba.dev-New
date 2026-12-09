@@ -46,12 +46,12 @@
             @if($user->photo_url)
                 <img src="{{ $user->photo_url }}" alt="{{ $user->name }}" class="w-14 h-14 {{ $user->photoFrameClass() }} object-cover border-2 border-gray-200 dark:border-gray-700">
             @else
-                <div class="w-14 h-14 {{ $user->photoFrameClass() }} flex items-center justify-center text-white text-lg font-semibold" style="background-color: {{ $globalSettings->primary_color_style }}">
+                <div class="w-14 h-14 {{ $user->photoFrameClass() }} flex items-center justify-center text-white text-lg font-semibold notranslate" translate="no" style="background-color: {{ $globalSettings->primary_color_style }}">
                     {{ $user->initials() }}
                 </div>
             @endif
             <div class="min-w-0">
-                <p class="text-sm font-bold text-gray-900 dark:text-gray-50 truncate">{{ $user->name }}</p>
+                <p class="text-sm font-bold text-gray-900 dark:text-gray-50 truncate notranslate" translate="no">{{ $user->name }}</p>
                 @if($user->nisn)
                     <p class="text-xs text-gray-500 dark:text-gray-400 truncate">NIS: {{ $user->nisn }}</p>
                 @endif

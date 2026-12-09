@@ -34,7 +34,7 @@
     {{-- Page Header --}}
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h1 class="type-section-title text-gray-900 dark:text-gray-50">{{ __('Selamat datang, :name', ['name' => strtok($user->name ?? '', ' ')]) }}</h1>
+            <h1 class="type-section-title text-gray-900 dark:text-gray-50">{{ __('Selamat datang,') }} <span class="notranslate" translate="no">{{ strtok($user->name ?? '', ' ') }}</span></h1>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ __('Ringkasan aktivitas karya dan prestasi kamu.') }}</p>
         </div>
         <div class="flex items-center gap-2">
@@ -68,14 +68,14 @@
                 @if($user->photo_url)
                     <img src="{{ $user->photo_url }}" alt="{{ $user->name }}" class="w-full h-full object-cover">
                 @else
-                    <div class="w-full h-full bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-lg font-bold">
+                    <div class="w-full h-full bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white text-lg font-bold notranslate" translate="no">
                         {{ $user->initials() }}
                     </div>
                 @endif
             </div>
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="type-subsection-title text-gray-900 dark:text-gray-50 truncate">{{ $user->name }}</h2>
+                    <h2 class="type-subsection-title text-gray-900 dark:text-gray-50 truncate notranslate" translate="no">{{ $user->name }}</h2>
                     @if($isModerator)
                         <x-moderator-badge size="sm" />
                     @endif

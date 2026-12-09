@@ -140,7 +140,7 @@
                             <p class="text-xs font-semibold text-gray-800 dark:text-gray-100">{{ $log->action_label }}</p>
                             <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">{{ $log->description }}</p>
                             <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
-                                {{ $log->actor?->name ?? 'Sistem' }} · {{ $log->created_at?->diffForHumans() }}
+                                <span class="notranslate" translate="no">{{ $log->actor?->name ?? 'Sistem' }}</span> · {{ $log->created_at?->diffForHumans() }}
                             </p>
                         </div>
                     </div>
@@ -196,13 +196,13 @@
                                     @if($student->photo_url)
                                         <img src="{{ $student->photo_url }}" alt="{{ $student->name }}" class="w-8 h-8 {{ $student->photoFrameClass('rounded-lg') }} object-cover border border-gray-200 dark:border-gray-700 shrink-0">
                                     @else
-                                        <div class="w-8 h-8 {{ $student->photoFrameClass('rounded-lg') }} bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 font-bold flex items-center justify-center text-[11px] shrink-0">
+                                        <div class="w-8 h-8 {{ $student->photoFrameClass('rounded-lg') }} bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 font-bold flex items-center justify-center text-[11px] shrink-0 notranslate" translate="no">
                                             {{ $student->initials() }}
                                         </div>
                                     @endif
                                     <div class="min-w-0">
                                         <div class="flex items-center gap-1.5">
-                                            <p class="font-semibold text-gray-900 dark:text-gray-100 truncate">{{ $student->name }}</p>
+                                            <p class="font-semibold text-gray-900 dark:text-gray-100 truncate notranslate" translate="no">{{ $student->name }}</p>
                                             @if($student->isModerator())
                                                 <span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 shrink-0">Moderator</span>
                                             @endif
@@ -210,7 +210,7 @@
                                                 <span class="text-[10px] text-sky-600 dark:text-sky-400 font-semibold">(Anda)</span>
                                             @endif
                                         </div>
-                                        <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">{{ $student->email ?: '@'.($student->username ?: 'siswa-'.$student->id) }}</p>
+                                        <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate notranslate" translate="no">{{ $student->email ?: '@'.($student->username ?: 'siswa-'.$student->id) }}</p>
                                     </div>
                                 </div>
                             </td>

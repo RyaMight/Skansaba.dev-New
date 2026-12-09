@@ -256,20 +256,20 @@
                                         @if($student->photo_url)
                                             <img src="{{ $student->photo_url }}" alt="{{ $student->name }}" class="w-9 h-9 {{ $student->photoFrameClass('rounded-lg') }} object-cover border border-slate-200 dark:border-gray-700 flex-shrink-0">
                                         @else
-                                            <div class="w-9 h-9 {{ $student->photoFrameClass('rounded-lg') }} bg-slate-200 dark:bg-gray-800 text-slate-600 dark:text-gray-300 font-bold flex items-center justify-center text-xs flex-shrink-0">
+                                            <div class="w-9 h-9 {{ $student->photoFrameClass('rounded-lg') }} bg-slate-200 dark:bg-gray-800 text-slate-600 dark:text-gray-300 font-bold flex items-center justify-center text-xs flex-shrink-0 notranslate" translate="no">
                                                 {{ $student->initials() }}
                                             </div>
                                         @endif
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-1.5">
-                                                <p class="font-semibold text-slate-900 dark:text-gray-100 truncate">{{ $student->name }}</p>
+                                                <p class="font-semibold text-slate-900 dark:text-gray-100 truncate notranslate" translate="no">{{ $student->name }}</p>
                                                 @if($student->isModerator())
                                                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 shrink-0">
                                                         Moderator
                                                     </span>
                                                 @endif
                                             </div>
-                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate">
+                                            <p class="text-[11px] text-slate-500 dark:text-gray-400 truncate notranslate" translate="no">
                                                 {{ '@' . ($student->username ?: 'siswa-' . $student->id) }}
                                             </p>
                                         </div>
@@ -625,7 +625,7 @@
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-gray-800">
                     <div>
                         <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50">Reset Password Siswa</h3>
-                        <p class="text-xs text-slate-500 dark:text-gray-400">
+                        <p class="text-xs text-slate-500 dark:text-gray-400 notranslate" translate="no">
                             {{ $resetPasswordStudent->name }} · {{ $resetPasswordStudent->kelas ?: '-' }} (NIS: {{ $resetPasswordStudent->nisn ?: '-' }})
                         </p>
                     </div>
@@ -696,7 +696,7 @@
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-gray-800">
                     <div>
                         <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50">Kelola Tag Role Verified Siswa</h3>
-                        <p class="text-xs text-slate-500 dark:text-gray-400">Siswa: <strong class="text-slate-800 dark:text-gray-100">{{ $targetStudent?->name }}</strong> ({{ $targetStudent?->kelas ?: '-' }})</p>
+                        <p class="text-xs text-slate-500 dark:text-gray-400">Siswa: <strong class="text-slate-800 dark:text-gray-100 notranslate" translate="no">{{ $targetStudent?->name }}</strong> ({{ $targetStudent?->kelas ?: '-' }})</p>
                     </div>
                     <button type="button" wire:click="closeTagModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-gray-200">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -794,7 +794,7 @@
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-gray-800">
                     <div>
                         <h3 class="type-card-title-sm text-slate-900 dark:text-gray-50">Atur Tech Stack Siswa</h3>
-                        <p class="text-xs text-slate-500 dark:text-gray-400">Siswa: <strong class="text-slate-800 dark:text-gray-100">{{ $targetTechStudent?->name }}</strong> ({{ $targetTechStudent?->kelas ?? '-' }})</p>
+                        <p class="text-xs text-slate-500 dark:text-gray-400">Siswa: <strong class="text-slate-800 dark:text-gray-100 notranslate" translate="no">{{ $targetTechStudent?->name }}</strong> ({{ $targetTechStudent?->kelas ?? '-' }})</p>
                     </div>
                     <button type="button" wire:click="closeTechStackModal" class="text-slate-400 hover:text-slate-600 dark:hover:text-gray-200">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -894,7 +894,7 @@
                         @endif
                         <div class="flex-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
-                                <h4 class="type-card-title text-slate-900 dark:text-gray-50">{{ $viewingStudent->name }}</h4>
+                                <h4 class="type-card-title text-slate-900 dark:text-gray-50 notranslate" translate="no">{{ $viewingStudent->name }}</h4>
                                 <span @class([
                                     'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border',
                                     'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30' => $viewingStudent->status === 'active',

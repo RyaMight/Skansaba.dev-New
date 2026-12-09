@@ -164,7 +164,7 @@
 
                                 <div class="text-xs text-slate-700 dark:text-gray-200 leading-relaxed space-y-2 bg-slate-50 dark:bg-gray-800/60 p-4 rounded-xl border border-slate-200/90 dark:border-gray-800">
                                     <p>
-                                        {{ __('Halo') }} <strong class="text-slate-900 dark:text-white font-semibold">{{ auth()->user()->name }}</strong>, {{ __('sistem mendeteksi bahwa akun Anda masih menggunakan password bawaan sekolah.') }}
+                                        {{ __('Halo') }} <strong class="text-slate-900 dark:text-white font-semibold notranslate" translate="no">{{ auth()->user()->name }}</strong>, {{ __('sistem mendeteksi bahwa akun Anda masih menggunakan password bawaan sekolah.') }}
                                     </p>
                                     <p class="text-slate-600 dark:text-gray-300">
                                         {{ __('Agar akun dan karya portofolio Anda tidak disalahgunakan oleh orang lain, silakan segera mengganti password Anda sekarang.') }}

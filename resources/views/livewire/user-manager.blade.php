@@ -102,7 +102,7 @@
                                             </div>
                                         @endif
                                         <div class="ml-4">
-                                            <div class="text-sm font-medium text-gray-900 dark:text-gray-50">{{ $user->name }}</div>
+                                            <div class="text-sm font-medium text-gray-900 dark:text-gray-50 notranslate" translate="no">{{ $user->name }}</div>
                                             @if ($user->id === auth()->id())
                                                 <div class="text-xs text-blue-600 dark:text-blue-400">(Anda)</div>
                                             @endif
@@ -355,7 +355,7 @@
                                 {{ $selectedUser->initials() }}
                             </div>
                         @endif
-                        <h4 class="type-subsection-title mt-4 text-gray-900 dark:text-gray-50">{{ $selectedUser->name }}</h4>
+                        <h4 class="type-subsection-title mt-4 text-gray-900 dark:text-gray-50 notranslate" translate="no">{{ $selectedUser->name }}</h4>
                         <p class="text-gray-600 dark:text-gray-300">{{ $selectedUser->email }}</p>
                         <div class="flex gap-2 mt-3">
                             <span class="inline-flex px-3 py-1 text-sm font-medium rounded-full {{ $selectedUser->display_role_badge_color }}">
@@ -409,7 +409,7 @@
                     </div>
                     <h3 class="type-card-title text-center text-gray-900 dark:text-gray-50 mb-2">Konfirmasi Hapus</h3>
                     <p class="text-center text-gray-600 dark:text-gray-300 mb-6">
-                        Apakah Anda yakin ingin menghapus pengguna <strong>{{ $userToDelete->name }}</strong>? 
+                        Apakah Anda yakin ingin menghapus pengguna <strong class="notranslate" translate="no">{{ $userToDelete->name }}</strong>? 
                         Tindakan ini tidak dapat dibatalkan.
                     </p>
                     <div class="flex gap-3">

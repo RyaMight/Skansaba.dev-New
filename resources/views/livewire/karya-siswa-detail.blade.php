@@ -110,7 +110,7 @@
                                             @if($cUser->photo_url)
                                                 <img src="{{ $cUser->photo_url }}" alt="{{ $cUser->name }}" class="w-full h-full object-cover">
                                             @else
-                                                <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-xs font-bold">
+                                                <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-xs font-bold notranslate" translate="no">
                                                     {{ $cUser->initials() }}
                                                 </div>
                                             @endif
@@ -121,7 +121,7 @@
                                     <p class="font-bold text-gray-900 dark:text-gray-50 group-hover:text-sky-600 transition text-sm">
                                         {{ $karya->nama_tim ?: __('Proyek Kolaborasi Tim') }} • {{ $karya->contributorsCount() }} {{ __('Kontributor') }}
                                     </p>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate max-w-md">
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate max-w-md notranslate" translate="no">
                                         {{ $contributorsTop->pluck('name')->join(', ') }}
                                     </p>
                                 </div>
@@ -137,14 +137,14 @@
                                     @if($karya->user->photo_url)
                                         <img src="{{ $karya->user->photo_url }}" alt="{{ $karya->user->name }}" class="w-full h-full object-cover">
                                     @else
-                                        <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-sm font-bold">
+                                        <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-sm font-bold notranslate" translate="no">
                                             {{ $karya->user->initials() }}
                                         </div>
                                     @endif
                                 </div>
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <span class="font-bold text-gray-900 dark:text-gray-50 group-hover:text-sky-600 transition text-sm">{{ $karya->user->name }}</span>
+                                        <span class="font-bold text-gray-900 dark:text-gray-50 group-hover:text-sky-600 transition text-sm notranslate" translate="no">{{ $karya->user->name }}</span>
                                         @if($karya->user->isModerator())
                                             <x-moderator-badge size="xs" />
                                         @endif
@@ -161,7 +161,7 @@
                             <svg class="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
                             </svg>
-                            <span class="font-medium text-gray-900 dark:text-gray-50">{{ $karya->nama_siswa }}</span>
+                            <span class="font-medium text-gray-900 dark:text-gray-50 notranslate" translate="no">{{ $karya->nama_siswa }}</span>
                             <span class="text-gray-400">•</span>
                             <span class="text-gray-500 dark:text-gray-400">RPL</span>
                         </div>
@@ -306,14 +306,14 @@
                                                     @if($cUser->photo_url)
                                                         <img src="{{ $cUser->photo_url }}" alt="{{ $cUser->name }}" class="w-full h-full object-cover">
                                                     @else
-                                                        <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-sm font-bold">
+                                                        <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-sm font-bold notranslate" translate="no">
                                                             {{ $cUser->initials() }}
                                                         </div>
                                                     @endif
                                                 </div>
                                                 <div class="min-w-0">
                                                     <div class="flex flex-wrap items-center gap-1.5">
-                                                        <h4 class="font-bold text-sm text-gray-900 dark:text-gray-50 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition truncate">{{ $cUser->name }}</h4>
+                                                        <h4 class="font-bold text-sm text-gray-900 dark:text-gray-50 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition truncate notranslate" translate="no">{{ $cUser->name }}</h4>
                                                         @if($entry['is_lead'])
                                                             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-500/30">
                                                                 {{ __('Uploader') }}
@@ -326,8 +326,8 @@
                                                             <x-verified-tag-badge :tag="$vTag" />
                                                         @endforeach
                                                     </div>
-                                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
-                                                        {{ '@' . ($cUser->username ?: $cUser->id) }} • RPL
+                                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate notranslate" translate="no">
+                                                        {{ '@' . ($cUser->username ?: $cUser->id) }} • {{ $cUser->kelas ?: 'RPL' }}
                                                     </p>
                                                 </div>
                                             </div>
@@ -354,14 +354,14 @@
                                         @if($karya->user->photo_url)
                                             <img src="{{ $karya->user->photo_url }}" alt="{{ $karya->user->name }}" class="w-full h-full object-cover">
                                         @else
-                                            <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-base font-bold">
+                                            <div class="w-full h-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 flex items-center justify-center text-base font-bold notranslate" translate="no">
                                                 {{ $karya->user->initials() }}
                                             </div>
                                         @endif
                                     </div>
                                     <div class="min-w-0">
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <h4 class="type-card-title-sm text-gray-900 dark:text-gray-50 truncate">{{ $karya->user->name }}</h4>
+                                            <h4 class="type-card-title-sm text-gray-900 dark:text-gray-50 truncate notranslate" translate="no">{{ $karya->user->name }}</h4>
                                             @if($karya->user->isModerator())
                                                 <x-moderator-badge size="xs" />
                                             @endif
@@ -370,7 +370,7 @@
                                             @endforeach
                                         </div>
                                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                                            {{ '@' . ($karya->user->username ?: $karya->user->id) }}
+                                            <span class="notranslate" translate="no">{{ '@' . ($karya->user->username ?: $karya->user->id) }}</span>
                                             @if($karya->user->bio)
                                                 • {{ Str::limit($karya->user->bio, 80) }}
                                             @endif
@@ -433,7 +433,7 @@
                                         @endif
                                     </div>
                                     <p class="type-body-sm text-gray-600 dark:text-gray-300">
-                                        {{ $related->isTeam() ? ($related->nama_tim ?: $related->nama_siswa . ' · ' . $related->contributorsCount() . ' ' . __('kontributor')) : $related->nama_siswa }}
+                                        <span class="notranslate" translate="no">{{ $related->isTeam() ? ($related->nama_tim ?: $related->nama_siswa) : $related->nama_siswa }}</span>@if($related->isTeam() && ! $related->nama_tim) · {{ $related->contributorsCount() }} {{ __('kontributor') }}@endif
                                     </p>
                                 </div>
                             </a>
