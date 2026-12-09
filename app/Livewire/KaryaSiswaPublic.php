@@ -123,10 +123,9 @@ class KaryaSiswaPublic extends Component
             ->sort()
             ->values();
 
-        // 2. Data Asli 35 Akun Siswa RPL (untuk Tab "Profil Siswa" & relasi nama_siswa)
-        $allActiveSiswas = User::query()
+        // 2. Data Seluruh Akun Siswa (termasuk yang belum aktif/nonaktif tetap terlihat di publik secara read-only)
+        $allPublicSiswas = User::query()
             ->where('role', 'siswa')
-            ->where('status', 'active')
             ->withCount([
                 'karyaSiswas as published_owner_count' => fn ($q) => $q->where('status', 'published'),
                 'teamKaryaSiswas as published_team_count' => fn ($q) => $q->where('status', 'published'),
@@ -136,10 +135,10 @@ class KaryaSiswaPublic extends Component
                 $u->published_karya_count = (int) $u->published_owner_count + (int) $u->published_team_count;
             });
 
-        $totalSiswasCount = $allActiveSiswas->count();
-        $siswaWithKaryaCount = $allActiveSiswas->where('published_karya_count', '>', 0)->count();
+        $totalSiswasCount = $allPublicSiswas->count();
+        $siswaWithKaryaCount = $allPublicSiswas->where('published_karya_count', '>', 0)->count();
 
-        $availableSkills = $allActiveSiswas
+        $availableSkills = $allPublicSiswas
             ->flatMap(fn (User $u) => $u->verified_tags_list)
             ->unique()
             ->sort()
@@ -147,7 +146,6 @@ class KaryaSiswaPublic extends Component
 
         $siswas = User::query()
             ->where('role', 'siswa')
-            ->where('status', 'active')
             ->withCount([
                 'karyaSiswas as published_owner_count' => fn ($q) => $q->where('status', 'published'),
                 'teamKaryaSiswas as published_team_count' => fn ($q) => $q->where('status', 'published'),

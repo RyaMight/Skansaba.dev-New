@@ -64,6 +64,7 @@ class ModeratorKeamanan extends Component
         }
 
         $student->update(['status' => 'inactive']);
+        $student->terminateActiveSessions();
 
         ModerationLog::record(
             actorId: Auth::id(),

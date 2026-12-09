@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin;
 
 use App\Livewire\KaryaSiswaVerifikasi;
+use App\Models\LoginAudit;
 use App\Models\ModerationLog;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -14,12 +15,16 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('components.layouts.app')]
-#[Title('Manajemen Akun Siswa RPL')]
+#[Title('Manajemen Akun Siswa')]
 class SiswaRplManager extends Component
 {
     use WithPagination;
 
     public string $search = '';
+
+    public string $filterJurusan = '';
+
+    public string $filterKelas = '';
 
     public string $filterKeahlian = '';
 
@@ -40,48 +45,100 @@ class SiswaRplManager extends Component
 
     public string $techStack = '';
 
-    // Modal state: Tambah Akun Siswa Baru (Role strictly 'siswa')
+    // Modal state: Reset Password Siswa (admin, guru)
+    public ?int $resetPasswordStudentId = null;
+
+    public string $resetPassword = '';
+
+    public bool $showResetPasswordPlain = false;
+
+    // Modal state: Tambah Akun Siswa Baru (Role strictly 'siswa', semua jurusan SMKN 1 Bantul)
     public bool $showCreateModal = false;
 
     public string $name = '';
 
     public string $nisn = '';
 
-    public string $kelas = '';
+    public string $tingkat = 'X';
+
+    public string $jurusan = 'RPL';
+
+    public string $rombel = '1';
+
+    public string $kelas = 'X RPL 1';
 
     public string $email = '';
 
     public string $password = '';
 
-    public string $status = 'active';
+    public bool $showCreatePasswordPlain = false;
+
+    public string $status = 'inactive';
 
     public ?string $verified_tag = null;
 
-    public function mount()
+    public function mount(): void
     {
         if (! Auth::user()?->canManageTechStack()) {
             abort(403);
         }
     }
 
-    public function updatingSearch()
+    public function updatingSearch(): void
     {
         $this->resetPage();
     }
 
-    public function updatingFilterKeahlian()
+    public function updatingFilterJurusan(): void
+    {
+        $this->filterKelas = '';
+        $this->resetPage();
+    }
+
+    public function updatingFilterKelas(): void
     {
         $this->resetPage();
     }
 
-    public function updatingFilterStatus()
+    public function updatingFilterKeahlian(): void
     {
         $this->resetPage();
     }
 
-    public function updatingFilterModerator()
+    public function updatingFilterStatus(): void
     {
         $this->resetPage();
+    }
+
+    public function updatingFilterModerator(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedTingkat(): void
+    {
+        $this->syncComposedKelas();
+    }
+
+    public function updatedJurusan(): void
+    {
+        $this->syncComposedKelas();
+    }
+
+    public function updatedRombel(): void
+    {
+        $this->syncComposedKelas();
+    }
+
+    protected function syncComposedKelas(): void
+    {
+        $parts = array_filter([
+            trim($this->tingkat),
+            trim($this->jurusan),
+            trim($this->rombel),
+        ], fn (string $v): bool => $v !== '');
+
+        $this->kelas = implode(' ', $parts);
     }
 
     // --- Detail Modal ---
@@ -183,6 +240,74 @@ class SiswaRplManager extends Component
         $this->closeTechStackModal();
     }
 
+    // --- Reset Password Siswa (Pemulihan Lupa Password oleh Admin/Guru) ---
+    public function openResetPasswordModal(int $id): void
+    {
+        $this->ensureCanManageStudentAccounts();
+
+        $student = User::where('role', 'siswa')->findOrFail($id);
+        if ($student->isModerator() && ! Auth::user()?->isAdmin()) {
+            abort(403, 'Password akun moderator hanya dapat direset oleh administrator.');
+        }
+
+        $this->resetPasswordStudentId = $student->id;
+        $this->resetPassword = '';
+        $this->showResetPasswordPlain = true;
+        $this->resetErrorBag('resetPassword');
+    }
+
+    public function closeResetPasswordModal(): void
+    {
+        $this->resetPasswordStudentId = null;
+        $this->resetPassword = '';
+        $this->showResetPasswordPlain = false;
+        $this->resetErrorBag('resetPassword');
+    }
+
+    public function generateResetPassword(): void
+    {
+        $this->ensureCanManageStudentAccounts();
+        $this->resetPassword = Str::password(10, symbols: false);
+        $this->showResetPasswordPlain = true;
+    }
+
+    public function resetStudentPassword(): void
+    {
+        $this->ensureCanManageStudentAccounts();
+
+        $this->validate([
+            'resetPassword' => ['required', 'string', 'min:8', 'max:128'],
+        ], [
+            'resetPassword.required' => 'Password baru wajib diisi.',
+            'resetPassword.min' => 'Password baru minimal 8 karakter.',
+            'resetPassword.max' => 'Password baru maksimal 128 karakter.',
+        ]);
+
+        $student = User::where('role', 'siswa')->findOrFail($this->resetPasswordStudentId);
+        if ($student->isModerator() && ! Auth::user()?->isAdmin()) {
+            abort(403, 'Password akun moderator hanya dapat direset oleh administrator.');
+        }
+
+        $student->update([
+            'password' => Hash::make($this->resetPassword),
+            'must_change_password' => true,
+        ]);
+
+        // Putus sesi lama dan buka blokir login gagal sementara
+        $student->terminateActiveSessions();
+        $this->clearStudentLoginLocks($student);
+
+        ModerationLog::record(
+            actorId: Auth::id(),
+            action: 'password.reset',
+            description: "Admin/Guru mereset password akun siswa {$student->name} (NIS: {$student->nisn}).",
+            targetUserId: $student->id
+        );
+
+        session()->flash('message', "Password akun {$student->name} berhasil direset dan sesi lama telah diputus. Siswa wajib mengganti password setelah login.");
+        $this->closeResetPasswordModal();
+    }
+
     protected function ensureCanManageStudentAccounts(): void
     {
         if (! Auth::user()?->canManageStudentAccounts()) {
@@ -232,7 +357,6 @@ class SiswaRplManager extends Component
             targetUserId: $student->id
         );
 
-        // Status moderator dicabut; request berikutnya otomatis memakai akses siswa biasa.
         session()->flash('message', "Status moderator {$student->name} telah dicabut.");
     }
 
@@ -243,69 +367,104 @@ class SiswaRplManager extends Component
         }
     }
 
-    // --- Tambah Akun Siswa RPL ---
+    // --- Tambah Akun Siswa SMKN 1 Bantul (Semua Jurusan) ---
     public function openCreateModal(): void
     {
         $this->ensureCanManageStudentAccounts();
 
-        $this->reset(['name', 'nisn', 'kelas', 'email', 'password', 'status', 'verified_tag']);
-        $this->status = 'active';
+        $this->reset(['name', 'nisn', 'email', 'password', 'verified_tag', 'showCreatePasswordPlain']);
+        $this->tingkat = 'X';
+        $this->jurusan = 'RPL';
+        $this->rombel = '1';
+        $this->syncComposedKelas();
+        $this->status = 'inactive';
+        $this->resetErrorBag();
         $this->showCreateModal = true;
     }
 
     public function closeCreateModal(): void
     {
         $this->showCreateModal = false;
-        $this->reset(['name', 'nisn', 'kelas', 'email', 'password', 'status', 'verified_tag']);
+        $this->reset(['name', 'nisn', 'email', 'password', 'verified_tag', 'showCreatePasswordPlain']);
+        $this->tingkat = 'X';
+        $this->jurusan = 'RPL';
+        $this->rombel = '1';
+        $this->syncComposedKelas();
+        $this->status = 'inactive';
+        $this->resetErrorBag();
+    }
+
+    public function generateCreatePassword(): void
+    {
+        $this->ensureCanManageStudentAccounts();
+        $this->password = Str::password(10, symbols: false);
+        $this->showCreatePasswordPlain = true;
     }
 
     public function createStudent(): void
     {
         $this->ensureCanManageStudentAccounts();
 
-        $validated = $this->validate([
+        $this->nisn = trim($this->nisn);
+        $this->email = trim($this->email);
+        $this->kelas = preg_replace('/\s+/', ' ', trim($this->kelas));
+
+        $this->validate([
             'name' => ['required', 'string', 'max:100'],
-            'nisn' => ['nullable', 'required_without:email', 'string', 'max:20', 'unique:users,nisn'],
-            'email' => ['nullable', 'required_without:nisn', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
+            'nisn' => ['required', 'string', 'regex:/^\d{4,20}$/', 'unique:users,nisn'],
+            'kelas' => ['required', 'string', 'max:50'],
+            'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'max:128'],
             'status' => ['required', 'in:active,inactive'],
             'verified_tag' => ['nullable', 'string', 'max:255'],
         ], [
             'name.required' => 'Nama lengkap siswa wajib diisi.',
-            'nisn.required_without' => 'NIS atau Email wajib diisi salah satu.',
-            'email.required_without' => 'Email atau NIS wajib diisi salah satu.',
+            'nisn.required' => 'NIS wajib diisi karena siswa login menggunakan NIS.',
+            'nisn.regex' => 'NIS harus berupa angka (4 sampai 20 digit).',
+            'nisn.unique' => 'NIS sudah terdaftar pada akun lain.',
+            'kelas.required' => 'Kelas / Jurusan wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
-            'nisn.unique' => 'NIS sudah digunakan.',
             'password.required' => 'Password awal wajib diisi.',
-            'password.min' => 'Password minimal 6 karakter.',
+            'password.min' => 'Password minimal 8 karakter.',
         ]);
 
         // Auto-generate username dasar dari nama
-        $baseUsername = Str::slug($this->name);
+        $baseUsername = Str::slug($this->name) ?: 'siswa-'.$this->nisn;
         $username = $baseUsername;
         $i = 1;
-        while (User::where('username', $username)->exists()) {
+        while (User::withTrashed()->where('username', $username)->exists()) {
             $username = $baseUsername.'-'.$i++;
         }
 
         $user = User::create([
-            'name' => $this->name,
-            'nisn' => trim($this->nisn) !== '' ? trim($this->nisn) : null,
-            'kelas' => 'RPL',
+            'name' => trim($this->name),
+            'nisn' => $this->nisn,
+            'kelas' => $this->kelas,
             'username' => $username,
-            'email' => trim($this->email) !== '' ? trim($this->email) : null,
+            'email' => $this->email !== '' ? mb_strtolower($this->email) : null,
             'password' => Hash::make($this->password),
             'must_change_password' => true,
-            'role' => 'siswa', // Role selalu siswa
+            'role' => 'siswa',
             'status' => $this->status,
             'verified_tags' => $this->verified_tag ?: null,
         ]);
 
-        session()->flash('message', "Akun siswa \"{$user->name}\" berhasil ditambahkan.");
+        ModerationLog::record(
+            actorId: Auth::id(),
+            action: 'account.created',
+            description: "Akun siswa {$user->name} ({$user->kelas}, NIS: {$user->nisn}) ditambahkan dengan status {$user->status}.",
+            targetUserId: $user->id
+        );
+
+        session()->flash('message', "Akun siswa \"{$user->name}\" ({$user->kelas}) berhasil ditambahkan.");
         $this->closeCreateModal();
     }
 
+    /**
+     * Toggle status aktivasi akun siswa (Aktif <-> Nonaktif).
+     * Nonaktif: memutus sesi login & memblokir akses edit, namun profil tetap tampil di publik.
+     */
     public function toggleStatus(int $id): void
     {
         $this->ensureCanManageStudentAccounts();
@@ -319,7 +478,43 @@ class SiswaRplManager extends Component
         $newStatus = $student->status === 'active' ? 'inactive' : 'active';
         $student->update(['status' => $newStatus]);
 
-        session()->flash('message', "Status akun {$student->name} diubah menjadi: {$student->status_label}");
+        if ($newStatus === 'inactive') {
+            $student->terminateActiveSessions();
+
+            ModerationLog::record(
+                actorId: Auth::id(),
+                action: 'account.deactivated',
+                description: "Aktivasi akun siswa {$student->name} (NIS: {$student->nisn}) dinonaktifkan.",
+                targetUserId: $student->id
+            );
+
+            session()->flash('message', "Akun {$student->name} telah dinonaktifkan. Siswa tidak dapat login maupun mengedit, namun profil tetap terlihat di publik.");
+        } else {
+            $this->clearStudentLoginLocks($student);
+
+            ModerationLog::record(
+                actorId: Auth::id(),
+                action: 'account.activated',
+                description: "Akun siswa {$student->name} (NIS: {$student->nisn}) diaktifkan.",
+                targetUserId: $student->id
+            );
+
+            session()->flash('message', "Akun {$student->name} telah diaktifkan dan kini dapat digunakan untuk login dengan NIS.");
+        }
+    }
+
+    protected function clearStudentLoginLocks(User $student): void
+    {
+        $identifiers = array_values(array_filter([
+            $student->nisn,
+            $student->email,
+        ]));
+
+        if (count($identifiers) > 0) {
+            LoginAudit::failed()
+                ->whereIn('email', $identifiers)
+                ->delete();
+        }
     }
 
     public function render()
@@ -332,28 +527,58 @@ class SiswaRplManager extends Component
                 'karyaSiswas as pending_karya' => fn ($q) => $q->where('status', 'review'),
             ])
             ->when($this->search, function ($q) {
-                $q->where(function ($sub) {
-                    $sub->where('name', 'like', '%'.$this->search.'%')
-                        ->orWhere('nisn', 'like', '%'.$this->search.'%')
-                        ->orWhere('username', 'like', '%'.$this->search.'%')
-                        ->orWhere('email', 'like', '%'.$this->search.'%');
+                $like = '%'.trim($this->search).'%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('nisn', 'like', $like)
+                        ->orWhere('username', 'like', $like)
+                        ->orWhere('kelas', 'like', $like)
+                        ->orWhere('email', 'like', $like);
                 });
             })
+            ->when($this->filterJurusan, fn ($q) => $q->where('kelas', 'like', '%'.$this->filterJurusan.'%'))
+            ->when($this->filterKelas, fn ($q) => $q->where('kelas', $this->filterKelas))
             ->when($this->filterKeahlian, fn ($q) => $q->where('verified_tags', 'like', '%'.$this->filterKeahlian.'%'))
             ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
             ->when($this->filterModerator === 'yes', fn ($q) => $q->where('is_moderator', true))
             ->when($this->filterModerator === 'no', fn ($q) => $q->where('is_moderator', false))
-            ->latest('id')
+            ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+            ->orderBy('kelas')
+            ->orderBy('name')
             ->paginate(15);
+
+        $availableKelas = User::query()
+            ->where('role', 'siswa')
+            ->whereNotNull('kelas')
+            ->where('kelas', '!=', '')
+            ->when($this->filterJurusan, fn ($q) => $q->where('kelas', 'like', '%'.$this->filterJurusan.'%'))
+            ->distinct()
+            ->orderBy('kelas')
+            ->pluck('kelas');
+
+        $activationStats = [
+            'total' => User::where('role', 'siswa')->count(),
+            'active' => User::where('role', 'siswa')->where('status', 'active')->count(),
+            'inactive' => User::where('role', 'siswa')->where('status', 'inactive')->count(),
+        ];
 
         $viewingStudent = $this->viewingStudentId
             ? User::with(['karyaSiswas' => fn ($q) => $q->latest()])->find($this->viewingStudentId)
             : null;
 
+        $resetPasswordStudent = $this->resetPasswordStudentId
+            ? User::where('role', 'siswa')->find($this->resetPasswordStudentId)
+            : null;
+
         return view('livewire.admin.siswa-rpl-manager', [
             'students' => $students,
+            'availableKelas' => $availableKelas,
+            'jurusanMap' => User::JURUSAN_MAP,
+            'tingkatOptions' => User::TINGKAT_OPTIONS,
+            'activationStats' => $activationStats,
             'tagPresets' => KaryaSiswaVerifikasi::TAG_PRESETS,
             'viewingStudent' => $viewingStudent,
+            'resetPasswordStudent' => $resetPasswordStudent,
             'canManageModerator' => Auth::user()?->isAdmin() ?? false,
             'canManageAccounts' => Auth::user()?->canManageStudentAccounts() ?? false,
         ]);

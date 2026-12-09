@@ -137,7 +137,7 @@ test('moderator dapat mengatur tech stack siswa lain', function () {
 
     Livewire::actingAs($moderator)
         ->test(SiswaRplManager::class)
-        ->assertSee('Akun Siswa RPL')
+        ->assertSee('Akun Siswa SMKN 1 Bantul')
         ->call('openTechStackModal', $siswaLain->id)
         ->set('techStack', 'PHP, Laravel, MySQL')
         ->call('saveTechStack')

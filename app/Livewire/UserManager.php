@@ -2,47 +2,61 @@
 
 namespace App\Livewire;
 
-use App\Http\Requests\StoreUserRequest;
-use App\Http\Requests\UpdateUserRequest;
 use App\Models\ModerationLog;
 use App\Models\User;
 use App\Services\ImageService;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
 class UserManager extends Component
 {
     public $users;
-    
+
     // Form fields
     public $user_id;
+
     public $name;
+
     public $email;
+
     public $password;
+
     public $role = 'guru';
+
     public $is_moderator = false;
+
     public $status = 'active';
+
     public $photo;
+
     public $crop_data = null;
-    
+
     // Filters
     public $search = '';
+
     public $filterRole = '';
+
     public $filterStatus = '';
-    
+
     // Modal states
     public $showFormModal = false;
+
     public $showDetailModal = false;
+
     public $showDeleteModal = false;
+
     public $isEditing = false;
-    
+
     // Detail & delete
     public $selectedUser;
+
     public $userToDelete;
-    
+
     protected $imageService;
 
     public function boot(ImageService $imageService)
@@ -61,8 +75,8 @@ class UserManager extends Component
         $query = User::query()
             ->when($this->search, function ($q) {
                 $q->where(function ($query) {
-                    $query->where('name', 'like', '%' . $this->search . '%')
-                        ->orWhere('email', 'like', '%' . $this->search . '%');
+                    $query->where('name', 'like', '%'.$this->search.'%')
+                        ->orWhere('email', 'like', '%'.$this->search.'%');
                 });
             })
             ->when($this->filterRole, function ($q) {
@@ -72,7 +86,7 @@ class UserManager extends Component
                     $q->byRole($this->filterRole);
                 }
             })
-            ->when($this->filterStatus, fn($q) => $q->byStatus($this->filterStatus))
+            ->when($this->filterStatus, fn ($q) => $q->byStatus($this->filterStatus))
             ->orderBy('created_at', 'desc');
 
         $this->users = $query->get();
@@ -102,7 +116,7 @@ class UserManager extends Component
     public function openCreateModal()
     {
         $this->authorize('create', User::class);
-        
+
         $this->reset(['user_id', 'name', 'email', 'password', 'role', 'is_moderator', 'status', 'photo', 'crop_data']);
         $this->role = 'guru';
         $this->is_moderator = false;
@@ -116,7 +130,7 @@ class UserManager extends Component
     {
         $user = User::findOrFail($id);
         $this->authorize('update', $user);
-        
+
         $this->user_id = $user->id;
         $this->name = $user->name;
         $this->email = $user->email;
@@ -126,7 +140,7 @@ class UserManager extends Component
         $this->status = $user->status;
         $this->photo = null;
         $this->crop_data = null;
-        
+
         $this->isEditing = true;
         $this->showFormModal = true;
     }
@@ -158,24 +172,24 @@ class UserManager extends Component
 
     public function save()
     {
-        \Illuminate\Support\Facades\Log::info('Save method reached. isEditing: ' . ($this->isEditing ? 'yes' : 'no'));
+        Log::info('Save method reached. isEditing: '.($this->isEditing ? 'yes' : 'no'));
         try {
             if ($this->isEditing) {
                 $this->update();
             } else {
                 $this->store();
             }
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {
-            session()->flash('error', 'Terjadi kesalahan: ' . $e->getMessage());
-            \Illuminate\Support\Facades\Log::error('User Management Error: ' . $e->getMessage());
+            session()->flash('error', 'Terjadi kesalahan: '.$e->getMessage());
+            Log::error('User Management Error: '.$e->getMessage());
         }
     }
 
     public function store()
     {
-        \Illuminate\Support\Facades\Log::info('Store method reached');
+        Log::info('Store method reached');
         $this->authorize('create', User::class);
 
         $validated = $this->validate([
@@ -218,19 +232,19 @@ class UserManager extends Component
 
         $this->closeFormModal();
         $this->loadUsers();
-        
+
         session()->flash('message', 'User berhasil ditambahkan.');
     }
 
     public function update()
     {
-        \Illuminate\Support\Facades\Log::info('Update method reached for user ID: ' . $this->user_id);
+        Log::info('Update method reached for user ID: '.$this->user_id);
         $user = User::findOrFail($this->user_id);
         $this->authorize('update', $user);
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $this->user_id],
+            'email' => ['nullable', 'required_unless:role,siswa', 'email', 'max:255', 'unique:users,email,'.$this->user_id],
             'password' => ['nullable', 'string', 'min:8'],
             'role' => ['required', 'in:admin,guru,siswa'],
             'is_moderator' => ['boolean'],
@@ -238,7 +252,7 @@ class UserManager extends Component
         ], [
             'name.required' => 'Nama wajib diisi.',
             'name.max' => 'Nama maksimal 100 karakter.',
-            'email.required' => 'Email wajib diisi.',
+            'email.required_unless' => 'Email wajib diisi untuk akun admin dan guru.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
             'password.min' => 'Password minimal 8 karakter.',
@@ -248,6 +262,10 @@ class UserManager extends Component
             'status.in' => 'Status harus active atau inactive.',
         ]);
 
+        if (($validated['email'] ?? '') === '') {
+            $validated['email'] = null;
+        }
+
         // Status moderator hanya berlaku untuk akun siswa.
         $validated['is_moderator'] = $validated['role'] === 'siswa' && (bool) $this->is_moderator;
         $wasModerator = (bool) $user->is_moderator;
@@ -256,10 +274,12 @@ class UserManager extends Component
         if ($user->id === auth()->id()) {
             if ($validated['status'] !== 'active') {
                 $this->addError('status', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+
                 return;
             }
             if ($validated['role'] !== 'admin') {
                 $this->addError('role', 'Anda tidak dapat mengubah role akun Anda sendiri.');
+
                 return;
             }
         }
@@ -273,11 +293,11 @@ class UserManager extends Component
             // Per-account folder: users/u{id} — each account owns its own directory
             $validated['photo'] = $this->imageService->processBase64AndStore(
                 $this->photo,
-                'users/u' . $user->id,
+                'users/u'.$user->id,
                 ['width' => 500, 'height' => 500]
             );
 
-            if (!empty($validated['photo'])) {
+            if (! empty($validated['photo'])) {
                 $user->update(['photo' => $validated['photo']]);
 
                 // Delete the old photo file so it doesn't pile up as orphaned storage
@@ -285,20 +305,26 @@ class UserManager extends Component
                     $this->imageService->delete($oldPhotoPath);
                 }
             } else {
-                logger()->error('Gagal memproses foto profil untuk user ID: ' . $user->id);
+                logger()->error('Gagal memproses foto profil untuk user ID: '.$user->id);
             }
 
             unset($validated['photo']); // prevent double-update below
         }
 
+        $passwordChanged = ! empty($validated['password']);
+
         // Update password only if provided
-        if (!empty($validated['password'])) {
+        if ($passwordChanged) {
             $validated['password'] = Hash::make($validated['password']);
         } else {
             unset($validated['password']);
         }
 
         $user->update($validated);
+
+        if ($validated['status'] !== 'active' || ($passwordChanged && $user->id !== auth()->id())) {
+            $user->terminateActiveSessions();
+        }
 
         if ($wasModerator !== (bool) $validated['is_moderator']) {
             ModerationLog::record(
@@ -313,7 +339,7 @@ class UserManager extends Component
 
         $this->closeFormModal();
         $this->loadUsers();
-        
+
         session()->flash('message', 'User berhasil diperbarui.');
     }
 
@@ -321,19 +347,20 @@ class UserManager extends Component
     {
         $this->userToDelete = User::findOrFail($id);
         $this->authorize('delete', $this->userToDelete);
-        
+
         // Check if trying to delete self
         if ($this->userToDelete->id === auth()->id()) {
             session()->flash('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+
             return;
         }
-        
+
         $this->showDeleteModal = true;
     }
 
     public function delete()
     {
-        if (!$this->userToDelete) {
+        if (! $this->userToDelete) {
             return;
         }
 
@@ -345,7 +372,7 @@ class UserManager extends Component
         }
 
         // Remove the account's photo directory (per-account folder) so no orphaned files remain
-        $accountDir = 'users/u' . $this->userToDelete->id;
+        $accountDir = 'users/u'.$this->userToDelete->id;
         if (Storage::disk('public')->directoryExists($accountDir)) {
             Storage::disk('public')->deleteDirectory($accountDir);
         }
@@ -355,7 +382,7 @@ class UserManager extends Component
         $this->showDeleteModal = false;
         $this->userToDelete = null;
         $this->loadUsers();
-        
+
         session()->flash('message', 'User berhasil dihapus.');
     }
 

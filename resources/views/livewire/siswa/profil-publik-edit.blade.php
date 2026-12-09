@@ -91,7 +91,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <h1 class="type-section-title text-gray-900 dark:text-gray-50">{{ __('Hias Profil Publik') }}</h1>
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-200/70 dark:border-sky-500/20">
-                        {{ __('Siswa RPL') }}
+                        {{ $user->kelas ?: __('Siswa SMKN 1 Bantul') }}
                     </span>
                     @if($user->isModerator())
                         <x-moderator-badge size="sm" />
@@ -580,7 +580,7 @@
                             :previewSize="200"
                             :isAvatar="true"
                             :avatarName="$user->name"
-                            :avatarSubtitle="'Siswa RPL • @' . ($user->username ?: $user->id)"
+                            :avatarSubtitle="($user->kelas ?: 'Siswa SMKN 1 Bantul') . ' • @' . ($user->username ?: $user->id)"
                             :avatarSkills="$user->keahlian_list"
                             :defaultFrameShape="$user->photo_frame ?? 'circle'"
                         />

@@ -1,4 +1,4 @@
-{{-- Grid Profil Siswa Asli (35 Akun Siswa RPL dari Database) - Format 3 Kolom Sesuai Screenshot --}}
+{{-- Grid Profil Siswa SMKN 1 Bantul (Aktif & Nonaktif tetap tampil secara publik) --}}
 <div class="space-y-6">
     {{-- Filter Bar Profil Siswa --}}
     <div class="flex flex-wrap items-center justify-start gap-2">
@@ -85,11 +85,11 @@
                     @foreach($frameSiswas as $siswa)
                 @php
                     // Judul spesialisasi: tag terverifikasi (dari admin/guru),
-                    // fallback ke kategori karya terbaru, lalu default jurusan.
+                    // fallback ke kategori karya terbaru, lalu nama jurusan/kelas siswa.
                     $title = $siswa->verified_tags_list[0]
                         ?? $siswa->karyaSiswas->first()?->kategori
                         ?? $siswa->teamKaryaSiswas->first()?->kategori
-                        ?? __('Rekayasa Perangkat Lunak');
+                        ?? $siswa->jurusan_name;
 
                     // Skill saat hover: pakai tech stack, fallback ke teknologi karya.
                     $skills = array_slice($siswa->keahlian_list, 0, 5);

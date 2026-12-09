@@ -26,7 +26,7 @@ class ProfilPublik extends Component
     {
         $user = User::resolveProfile($slug);
 
-        // Tidak ditemukan / bukan siswa aktif -> 404
+        // Tidak ditemukan / bukan akun siswa -> 404 (siswa nonaktif tetap tampil publik secara read-only)
         if (! $user || ! $user->isSiswa()) {
             abort(404);
         }
@@ -57,7 +57,7 @@ class ProfilPublik extends Component
         $saluran = $this->profileUser->saluran_kontak ?? [];
 
         return view('livewire.profil-publik', [
-            'title' => ($this->profileUser->name ?? 'Profil').' - Profil Siswa RPL',
+            'title' => ($this->profileUser->name ?? 'Profil').' - Profil Siswa SMKN 1 Bantul',
             'readmeHtml' => app(MarkdownService::class)->parseReadme($this->profileUser->profil_readme),
             'saluran' => $saluran,
             'showEmail' => ! empty($saluran['email']['active']) && ! empty($this->profileUser->email),

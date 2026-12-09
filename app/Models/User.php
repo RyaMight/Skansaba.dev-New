@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -27,6 +28,29 @@ class User extends Authenticatable
      * @var list<string>
      */
     public const PHOTO_FRAMES = ['circle', 'squircle'];
+
+    /**
+     * Daftar jurusan resmi SMKN 1 Bantul.
+     *
+     * @var array<string, string>
+     */
+    public const JURUSAN_MAP = [
+        'RPL' => 'Rekayasa Perangkat Lunak',
+        'TKJ' => 'Teknik Komputer dan Jaringan',
+        'DKV' => 'Desain Komunikasi Visual',
+        'AK' => 'Akuntansi',
+        'LPS' => 'Layanan Perbankan Syariah',
+        'MP' => 'Manajemen Perkantoran',
+        'BR' => 'Bisnis Retail',
+        'BD' => 'Bisnis Digital',
+    ];
+
+    /**
+     * Daftar tingkat kelas.
+     *
+     * @var list<string>
+     */
+    public const TINGKAT_OPTIONS = ['X', 'XI', 'XII'];
 
     /**
      * Daftar nama role / prospek karir yang tidak boleh diisi sendiri oleh siswa
@@ -316,17 +340,76 @@ class User extends Authenticatable
     }
 
     /**
-     * Resolve a user by profile slug: numeric ID or custom username.
+     * Resolve a student user by profile slug: numeric ID or custom username.
+     * Akun siswa tetap dapat dilihat di halaman publik meskipun berstatus nonaktif/belum aktif.
      */
     public static function resolveProfile(string $slug): ?self
     {
-        $query = static::where('status', 'active');
+        $query = static::where('role', 'siswa');
 
         if (ctype_digit($slug)) {
             return $query->whereKey((int) $slug)->first();
         }
 
         return $query->where('username', $slug)->first();
+    }
+
+    /**
+     * Ekstrak kode jurusan (RPL, TKJ, DKV, dll.) dari kolom kelas.
+     */
+    public function getJurusanCodeAttribute(): ?string
+    {
+        $kelas = strtoupper(trim((string) $this->kelas));
+        if ($kelas === '') {
+            return null;
+        }
+
+        foreach (array_keys(self::JURUSAN_MAP) as $code) {
+            if (preg_match('/\b'.preg_quote($code, '/').'\b/', $kelas)) {
+                return $code;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Nama lengkap jurusan berdasarkan kelas siswa.
+     */
+    public function getJurusanNameAttribute(): string
+    {
+        $code = $this->jurusan_code;
+
+        return $code ? self::JURUSAN_MAP[$code] : ($this->kelas ?: 'SMKN 1 Bantul');
+    }
+
+    /**
+     * Periksa apakah akun dalam status aktif (dapat login & mengedit).
+     */
+    public function isActive(): bool
+    {
+        return $this->status === 'active';
+    }
+
+    /**
+     * Putus seluruh sesi aktif user di server dan bersihkan remember_token.
+     */
+    public function terminateActiveSessions(): void
+    {
+        if (config('session.driver') === 'database') {
+            $table = config('session.table', 'sessions');
+            try {
+                if (Schema::hasTable($table)) {
+                    DB::table($table)->where('user_id', $this->id)->delete();
+                }
+            } catch (\Throwable) {
+                // Abaikan jika tabel sessions tidak tersedia pada environment tertentu
+            }
+        }
+
+        if ($this->remember_token !== null) {
+            $this->forceFill(['remember_token' => null])->saveQuietly();
+        }
     }
 
     /**

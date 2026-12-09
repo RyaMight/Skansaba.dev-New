@@ -8,7 +8,7 @@
                         {{ $activeTab === 'profil' ? __('Profil Siswa') : __('Karya Siswa') }}
                     </h1>
                     <p class="type-lead text-gray-600 dark:text-gray-300">
-                        {{ $activeTab === 'profil' ? __('Kenali siswa dan keahlian Rekayasa Perangkat Lunak') : __('Kumpulan karya dan proyek siswa Rekayasa Perangkat Lunak') }}
+                        {{ $activeTab === 'profil' ? __('Kenali siswa dan keahlian SMKN 1 Bantul') : __('Kumpulan karya dan proyek siswa SMKN 1 Bantul') }}
                     </p>
                 </div>
 

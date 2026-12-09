@@ -78,7 +78,7 @@ test('siswa cannot change password to current password and can change to a new v
     expect($siswa->isUsingDefaultPassword())->toBeFalse();
 });
 
-test('SiswaRplSeeder seeds all 35 siswa accounts idempotently using env config and removes dummy siswa', function () {
+test('SiswaRplSeeder seeds all 211 siswa accounts idempotently as inactive defaults using env config and removes dummy siswa', function () {
     config([
         'auth.seed.admin_email' => 'admin@rpl.sch.id',
         'auth.seed.admin_password' => 'test-admin-secret-123',
@@ -123,18 +123,23 @@ test('SiswaRplSeeder seeds all 35 siswa accounts idempotently using env config a
     expect(Hash::check('test-admin-secret-123', $admin->fresh()->password))->toBeTrue();
     expect(Hash::check('test-guru-secret-123', $guru->fresh()->password))->toBeTrue();
 
-    expect(User::where('role', 'siswa')->whereIn('nisn', array_column(SiswaRplSeeder::SISWA_LIST, 'nisn'))->count())->toBe(35);
+    expect(User::where('role', 'siswa')->whereIn('nisn', array_column(SiswaRplSeeder::SISWA_LIST, 'nisn'))->count())->toBe(211);
 
     $alief = User::where('nisn', '18332')->first();
     expect($alief)->not->toBeNull();
     expect($alief->name)->toBe('Alief Saktiawan Prananda');
+    expect($alief->kelas)->toBe('XI RPL 1');
+    expect($alief->email)->toBeNull();
+    expect($alief->status)->toBe('inactive');
     expect(Hash::check('test-siswa-secret-123', $alief->password))->toBeTrue();
     expect($alief->must_change_password)->toBeTrue();
     expect($alief->isUsingDefaultPassword())->toBeTrue();
 
-    // Re-running seeder does not duplicate records
+    // Jika admin sudah mengaktifkan akun, re-running seeder tidak menonaktifkan ulang atau menduplikasi
+    $alief->update(['status' => 'active']);
     $this->seed(SiswaRplSeeder::class);
-    expect(User::where('role', 'siswa')->whereIn('nisn', array_column(SiswaRplSeeder::SISWA_LIST, 'nisn'))->count())->toBe(35);
+    expect(User::where('role', 'siswa')->whereIn('nisn', array_column(SiswaRplSeeder::SISWA_LIST, 'nisn'))->count())->toBe(211);
+    expect($alief->fresh()->status)->toBe('active');
 });
 
 test('inactive user is immediately logged out by role middleware', function () {

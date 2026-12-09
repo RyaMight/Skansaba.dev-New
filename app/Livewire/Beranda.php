@@ -84,10 +84,8 @@ class Beranda extends Component
 
         $globalSettings = GlobalSetting::first();
 
-        // --- Sekilas RPL: statistik ringkas ---
-        $totalSiswaAktif = User::where('role', 'siswa')
-            ->where('status', 'active')
-            ->count();
+        // --- Sekilas: statistik ringkas ---
+        $totalSiswaAktif = User::where('role', 'siswa')->count();
 
         $totalAlumni = Alumni::published()->count();
 
