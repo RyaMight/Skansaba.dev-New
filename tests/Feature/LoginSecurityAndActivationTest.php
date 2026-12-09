@@ -33,10 +33,11 @@ test('inactive student cannot login even with correct password and sees activati
         ->call('login')
         ->assertSet('showActivationNotice', true)
         ->assertSet('password', '')
-        ->assertSee('Akun Belum Diaktifkan')
-        ->assertSee('Buka Panduan Aktivasi (Help)')
+        ->assertSee('Akun Belum Aktif')
+        ->assertSee('Buka Help (Aktivasi Akun)')
         ->assertDontSee('Budi Rahasia')
-        ->assertDontSee('X RPL 1');
+        ->assertDontSee('X RPL 1')
+        ->assertDontSee('Email hanya');
 
     $this->assertGuest();
     expect(LoginAudit::failed()->where('email', '18999')->where('failure_reason', 'Account pending activation')->exists())->toBeTrue();
@@ -98,27 +99,31 @@ test('admin and guru can still login using email', function () {
     $this->assertAuthenticatedAs($admin);
 });
 
-test('login help modal displays activation steps, contact service, forgot password, and all 4 admin contacts', function () {
+test('login help modal displays activation steps, contact service, forgot password, and all 4 admin contacts without internal explanations', function () {
     Livewire::test(Login::class)
+        ->assertDontSee('Email hanya')
+        ->assertDontSee('Demi keamanan')
         ->call('openHelp', 'activation')
         ->assertSet('showHelpModal', true)
         ->assertSet('helpTab', 'activation')
         ->assertSee('Tata Cara Aktivasi Akun')
         ->assertSee('Kartu Pelajar SMKN 1 Bantul')
-        ->assertSee('Admin Kalis')
+        ->assertDontSee('Demi keamanan')
+        ->assertSee('Kalis')
         ->assertSee('+62 895-3254-44602')
-        ->assertSee('Admin Azka')
+        ->assertSee('Azka')
         ->assertSee('+62 831-0915-0538')
-        ->assertSee('Admin Arya')
+        ->assertSee('Arya')
         ->assertSee('+62 856-4797-1700')
-        ->assertSee('Admin Rishafy')
+        ->assertSee('Rishafy')
         ->assertSee('+62 857-8634-3991')
         ->call('openHelp', 'support', 'forgot_password')
         ->assertSet('helpTab', 'support')
         ->assertSet('supportMode', 'forgot_password')
-        ->assertSee('Pemulihan & Reset Password')
+        ->assertSee('Pemulihan / Ganti Password')
+        ->assertDontSee('Untuk mencegah penyalahgunaan')
         ->call('setSupportMode', 'general')
-        ->assertSee('Layanan Bantuan (Contact Service)');
+        ->assertSee('Contact Service');
 });
 
 test('deactivating student kills active sessions, blocks settings and edits, but keeps public profile visible', function () {

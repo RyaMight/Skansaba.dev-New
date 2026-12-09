@@ -39,8 +39,8 @@ class Login extends Component
     ];
 
     protected array $messages = [
-        'email.required' => 'NIS wajib diisi (atau email khusus untuk Admin/Guru).',
-        'email.max' => 'Identitas login terlalu panjang.',
+        'email.required' => 'NIS wajib diisi.',
+        'email.max' => 'NIS terlalu panjang.',
         'password.required' => 'Password wajib diisi.',
         'password.min' => 'Password minimal :min karakter.',
         'password.max' => 'Password terlalu panjang.',
@@ -116,12 +116,12 @@ class Login extends Component
         $isEmail = filter_var($identifier, FILTER_VALIDATE_EMAIL) !== false;
         $isNis = preg_match('/^\d{4,20}$/', $identifier) === 1;
 
-        // 3. Tolak format selain NIS (angka) atau email (admin/guru)
+        // 3. Tolak format selain NIS (angka) atau email (admin/guru) tanpa membocorkan aturan internal
         if (! $isEmail && ! $isNis) {
             RateLimiter::hit($ipRateKey, 300);
             $this->isLoading = false;
             $this->auditFailedLogin('Invalid identifier format');
-            $this->addError('email', 'Login siswa hanya menggunakan NIS (angka). Email hanya berlaku untuk akun Admin/Guru.');
+            $this->addError('email', 'NIS atau password yang Anda masukkan salah.');
             $this->password = '';
 
             return;
