@@ -12,9 +12,7 @@ use Illuminate\Support\Str;
 class PrestasiSiswaSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
-     * 8 prestasi siswa RPL (data dari Eduroute) + foto achievements
-     * yang tersedia di storage/app/public/prestasi/.
+     * Data prestasi nyata siswa RPL SMKN 1 Bantul (sinkron dengan berita resmi skansaba.dev).
      */
     public function run(): void
     {
@@ -37,31 +35,31 @@ class PrestasiSiswaSeeder extends Seeder
         $prestasi = [
             [
                 'judul' => 'Juara 3 Business Plan JHIC 2026',
-                'deskripsi' => 'Dua tim RPL SMKN 1 Bantul tampil di final JHIC 2026. Tim Patang Puluh Patang meraih Juara 3 Business Plan dan dua tim tampil di tahap Short Bootcamp JHIC 2.0.',
+                'deskripsi' => 'Tim Patang Puluh Patang (Arrassyd Nanda Fairuz, Faiz Baraka Putra, dan Reifan Putra Pratama — XII RPL 2) meraih Juara 3 kategori Business Plan pada Grand Final Jagoan Hosting Innovation Competition (JHIC) 2026 di UNY melalui inovasi FINSPIRE.',
                 'jenis' => 'kompetisi',
                 'tingkat' => 'nasional',
-                'penyelenggara' => 'Jogja Human Capital Initiative (JHIC)',
+                'penyelenggara' => 'Jagoan Hosting Innovation Competition (JHIC)',
                 'nama_siswa' => 'Tim Patang Puluh Patang',
-                'kelas' => 'RPL',
+                'kelas' => 'XII RPL 2',
                 'tanggal_prestasi' => '2026-10-19',
                 'tahun' => 2026,
-                'gambar' => 'prestasi/jhic-2025.webp',
+                'gambar' => 'landing-sliders/6ad576bb9285b_1792374459.webp',
             ],
             [
                 'judul' => '5 Tim Lolos Short Bootcamp JHIC 2.0',
-                'deskripsi' => 'Dari 9 tim yang dikutkan, 5 tim SMKN 1 Bantul berhasil lolos ke tahap Short Bootcamp JHIC 2.0 dan mengikuti intensitas pendampingan bisnis digital.',
+                'deskripsi' => 'Dari 9 tim yang diikutkan, 5 tim SMKN 1 Bantul berhasil lolos ke tahap Short Bootcamp JHIC 2.0 (4 tim kategori Website Development dan 1 tim kategori Business Plan).',
                 'jenis' => 'kompetisi',
                 'tingkat' => 'nasional',
-                'penyelenggara' => 'Jogja Human Capital Initiative (JHIC)',
+                'penyelenggara' => 'Jagoan Hosting Innovation Competition (JHIC)',
                 'nama_siswa' => '5 Tim RPL SMKN 1 Bantul',
                 'kelas' => 'RPL',
                 'tanggal_prestasi' => '2026-10-01',
                 'tahun' => 2026,
-                'gambar' => 'prestasi/mini-hackathon-2026.webp',
+                'gambar' => 'news/6abdb3326142d_1790817074.webp',
             ],
             [
                 'judul' => 'Serah Terima Website ke SMKN 1 Dlingo',
-                'deskripsi' => 'Unit Produksi SKANSABA.DEV melaksanakan serah terima website kepada SMKN 1 Dlingo — wujud nyata pembelajaran proyek berbasis klien eksternal.',
+                'deskripsi' => 'Unit Produksi SKANSABA.DEV melaksanakan serah terima website kepada SMKN 1 Dlingo sebagai wujud nyata pembelajaran berbasis proyek (Project-Based Learning) dengan klien eksternal.',
                 'jenis' => 'non-akademik',
                 'tingkat' => 'kota',
                 'penyelenggara' => 'SMKN 1 Dlingo',
@@ -69,73 +67,13 @@ class PrestasiSiswaSeeder extends Seeder
                 'kelas' => 'RPL',
                 'tanggal_prestasi' => '2026-08-20',
                 'tahun' => 2026,
-                'gambar' => 'prestasi/iias-proyek-ai-2025.webp',
-            ],
-            [
-                'judul' => 'Juara LKS Provinsi DIY Web Technologies',
-                'deskripsi' => 'Perwakilan RPL SMKN 1 Bantul meraih posisi terdepan di LKS tingkat Provinsi DIY bidang Web Technologies dan melaju ke pembinaan nasional.',
-                'jenis' => 'kompetisi',
-                'tingkat' => 'provinsi',
-                'penyelenggara' => 'LKS Provinsi DIY',
-                'nama_siswa' => 'Perwakilan Web Technologies',
-                'kelas' => 'RPL',
-                'tanggal_prestasi' => '2026-05-15',
-                'tahun' => 2026,
-                'gambar' => 'prestasi/lks-provinsi-2026.webp',
-            ],
-            [
-                'judul' => 'Finalis Logic & Code Competition AMIKOM',
-                'deskripsi' => 'Tim RPL lolos ke babak final Logic & Code Competition di Universitas Amikom Yogyakarta, bersaing dengan SMK se-Indonesia bagian barat.',
-                'jenis' => 'kompetisi',
-                'tingkat' => 'nasional',
-                'penyelenggara' => 'Universitas Amikom Yogyakarta',
-                'nama_siswa' => 'Tim Logic & Code',
-                'kelas' => 'RPL',
-                'tanggal_prestasi' => '2026-04-10',
-                'tahun' => 2026,
-                'gambar' => 'prestasi/logic-code-amikom-2026.webp',
-            ],
-            [
-                'judul' => 'Sertifikasi Cyber Security Komdigi',
-                'deskripsi' => 'Siswa RPL menyelesaikan sertifikasi Cyber Security dari Kominfo (kini Komdigi) dengan kompetensi dasar ethical hacking dan network hardening.',
-                'jenis' => 'sertifikasi',
-                'tingkat' => 'nasional',
-                'penyelenggara' => 'Komdigi RI',
-                'nama_siswa' => 'Kelas XII RPL',
-                'kelas' => 'RPL',
-                'tanggal_prestasi' => '2026-03-20',
-                'tahun' => 2026,
-                'gambar' => 'prestasi/cyber-security-komdigi-2026.webp',
-            ],
-            [
-                'judul' => 'Juara 1 Bulu Tangkis O2SN Tingkat Kota',
-                'deskripsi' => 'Atlet RPL membawa nama sekolah sebagai Juara 1 bulu tangkis pada Olimpiade Siswa Nasional Olahraga (O2SN) tingkat Kota Bantul.',
-                'jenis' => 'non-akademik',
-                'tingkat' => 'kota',
-                'penyelenggara' => 'O2SN Kota Bantul',
-                'nama_siswa' => 'Atlet Bulu Tangkis RPL',
-                'kelas' => 'RPL',
-                'tanggal_prestasi' => '2026-02-14',
-                'tahun' => 2026,
-                'gambar' => 'prestasi/bulutangkis-2026.webp',
-            ],
-            [
-                'judul' => 'Medali Emas Taekwondo UGM Cup',
-                'deskripsi' => 'Peraih medali emas taekwondo kelas poomsae pada UGM Cup 2026, kompetisi taekwondo antar pelajar tingkat nasional.',
-                'jenis' => 'non-akademik',
-                'tingkat' => 'nasional',
-                'penyelenggara' => 'UGM Cup 2026',
-                'nama_siswa' => 'Atlet Taekwondo RPL',
-                'kelas' => 'RPL',
-                'tanggal_prestasi' => '2026-01-25',
-                'tahun' => 2026,
-                'gambar' => 'prestasi/taekwondo-ugm-2026.webp',
+                'gambar' => 'landing-sliders/6a8564cd56da5_1787126989.webp',
             ],
         ];
 
         foreach ($prestasi as $data) {
             if ($data['gambar'] && ! Storage::disk('public')->exists($data['gambar'])) {
-                $this->command->warn("Gambar tidak ditemukan: {$data['gambar']}");
+                $this->command?->warn("Gambar tidak ditemukan: {$data['gambar']}");
                 $data['gambar'] = null;
             }
 
@@ -156,6 +94,6 @@ class PrestasiSiswaSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('✓ Prestasi Siswa seeded successfully ('.count($prestasi).' records)');
+        $this->command?->info('✓ Prestasi Siswa seeded successfully ('.count($prestasi).' records)');
     }
 }
