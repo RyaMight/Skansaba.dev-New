@@ -510,10 +510,12 @@ class SiswaRplManager extends Component
         $this->nisn = trim($this->nisn);
         $this->email = trim($this->email);
         $this->kelas = preg_replace('/\s+/', ' ', trim($this->kelas));
+        $resolvedJurusan = strtoupper(trim($this->jurusan)) ?: (User::extractJurusanFromKelas($this->kelas) ?? 'RPL');
 
         $this->validate([
             'name' => ['required', 'string', 'max:100'],
             'nisn' => ['required', 'string', 'regex:/^\d{4,20}$/', 'unique:users,nisn'],
+            'jurusan' => ['required', 'string', 'max:20'],
             'kelas' => ['required', 'string', 'max:50'],
             'email' => ['nullable', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'max:128'],
@@ -524,7 +526,8 @@ class SiswaRplManager extends Component
             'nisn.required' => 'NIS wajib diisi karena siswa login menggunakan NIS.',
             'nisn.regex' => 'NIS harus berupa angka (4 sampai 20 digit).',
             'nisn.unique' => 'NIS sudah terdaftar pada akun lain.',
-            'kelas.required' => 'Kelas / Jurusan wajib diisi.',
+            'jurusan.required' => 'Jurusan wajib dipilih.',
+            'kelas.required' => 'Kelas wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
             'password.required' => 'Password awal wajib diisi.',
@@ -543,6 +546,7 @@ class SiswaRplManager extends Component
             'name' => trim($this->name),
             'nisn' => $this->nisn,
             'kelas' => $this->kelas,
+            'jurusan' => $resolvedJurusan,
             'username' => $username,
             'email' => $this->email !== '' ? mb_strtolower($this->email) : null,
             'password' => Hash::make($this->password),
@@ -635,16 +639,18 @@ class SiswaRplManager extends Component
                         ->orWhere('nisn', 'like', $like)
                         ->orWhere('username', 'like', $like)
                         ->orWhere('kelas', 'like', $like)
+                        ->orWhere('jurusan', 'like', $like)
                         ->orWhere('email', 'like', $like);
                 });
             })
-            ->when($this->filterJurusan, fn ($q) => $q->where('kelas', 'like', '%'.$this->filterJurusan.'%'))
+            ->when($this->filterJurusan, fn ($q) => $q->where('jurusan', $this->filterJurusan))
             ->when($this->filterKelas, fn ($q) => $q->where('kelas', $this->filterKelas))
             ->when($this->filterKeahlian, fn ($q) => $q->where('verified_tags', 'like', '%'.$this->filterKeahlian.'%'))
             ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
             ->when($this->filterModerator === 'yes', fn ($q) => $q->where('is_moderator', true))
             ->when($this->filterModerator === 'no', fn ($q) => $q->where('is_moderator', false))
             ->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")
+            ->orderBy('jurusan')
             ->orderBy('kelas')
             ->orderBy('name')
             ->paginate(15);
@@ -653,7 +659,7 @@ class SiswaRplManager extends Component
             ->where('role', 'siswa')
             ->whereNotNull('kelas')
             ->where('kelas', '!=', '')
-            ->when($this->filterJurusan, fn ($q) => $q->where('kelas', 'like', '%'.$this->filterJurusan.'%'))
+            ->when($this->filterJurusan, fn ($q) => $q->where('jurusan', $this->filterJurusan))
             ->distinct()
             ->orderBy('kelas')
             ->pluck('kelas');

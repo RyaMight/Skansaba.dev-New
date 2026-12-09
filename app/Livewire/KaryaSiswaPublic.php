@@ -20,7 +20,7 @@ class KaryaSiswaPublic extends Component
 
     public string $filterProfil = '';
 
-    public string $filterKelas = '';
+    public string $filterJurusan = '';
 
     public string $activeTab = 'karya';
 
@@ -31,7 +31,7 @@ class KaryaSiswaPublic extends Component
         'filterKategori' => ['except' => ''],
         'filterTipe' => ['except' => ''],
         'filterProfil' => ['except' => ''],
-        'filterKelas' => ['except' => ''],
+        'filterJurusan' => ['except' => ''],
         'activeTab' => ['except' => 'karya', 'as' => 'tab'],
         'sort' => ['except' => 'terpopuler'],
     ];
@@ -56,7 +56,7 @@ class KaryaSiswaPublic extends Component
         $this->resetPage();
     }
 
-    public function updatingFilterKelas(): void
+    public function updatingFilterJurusan(): void
     {
         $this->resetPage();
     }
@@ -79,7 +79,7 @@ class KaryaSiswaPublic extends Component
         $this->filterKategori = '';
         $this->filterTipe = '';
         $this->filterProfil = '';
-        $this->filterKelas = '';
+        $this->filterJurusan = '';
         $this->resetPage();
     }
 
@@ -95,8 +95,8 @@ class KaryaSiswaPublic extends Component
         if ($this->activeTab !== 'profil') {
             $karyas = KaryaSiswa::query()
                 ->with([
-                    'user' => fn ($q) => $q->select('id', 'name', 'username', 'kelas', 'photo', 'photo_frame', 'keahlian', 'verified_tags', 'role', 'is_moderator', 'status'),
-                    'members' => fn ($q) => $q->select('users.id', 'users.name', 'users.username', 'users.kelas', 'users.photo', 'users.photo_frame', 'users.role', 'users.is_moderator'),
+                    'user' => fn ($q) => $q->select('id', 'name', 'username', 'jurusan', 'photo', 'photo_frame', 'keahlian', 'verified_tags', 'role', 'is_moderator', 'status'),
+                    'members' => fn ($q) => $q->select('users.id', 'users.name', 'users.username', 'users.jurusan', 'users.photo', 'users.photo_frame', 'users.role', 'users.is_moderator'),
                 ])
                 ->withCount(['likes', 'members'])
                 ->where('status', 'published')
@@ -142,7 +142,7 @@ class KaryaSiswaPublic extends Component
         $totalSiswasCount = 0;
         $siswaWithKaryaCount = 0;
         $availableSkills = collect();
-        $availableKelas = collect();
+        $availableJurusans = collect();
         $siswas = null;
 
         if ($this->activeTab === 'profil') {
@@ -164,12 +164,12 @@ class KaryaSiswaPublic extends Component
                 ->sort()
                 ->values();
 
-            $availableKelas = User::where('role', 'siswa')
-                ->whereNotNull('kelas')
-                ->where('kelas', '!=', '')
+            $availableJurusans = User::where('role', 'siswa')
+                ->whereNotNull('jurusan')
+                ->where('jurusan', '!=', '')
                 ->distinct()
-                ->orderBy('kelas')
-                ->pluck('kelas');
+                ->orderBy('jurusan')
+                ->pluck('jurusan');
 
             $publishedCountSql = '(SELECT COUNT(*) FROM karya_siswas WHERE karya_siswas.user_id = users.id AND karya_siswas.status = \'published\' AND karya_siswas.deleted_at IS NULL)'
                 .' + (SELECT COUNT(*) FROM karya_siswa_members INNER JOIN karya_siswas ON karya_siswas.id = karya_siswa_members.karya_siswa_id WHERE karya_siswa_members.user_id = users.id AND karya_siswas.status = \'published\' AND karya_siswas.deleted_at IS NULL)';
@@ -180,7 +180,7 @@ class KaryaSiswaPublic extends Component
                     'users.id',
                     'users.name',
                     'users.username',
-                    'users.kelas',
+                    'users.jurusan',
                     'users.photo',
                     'users.photo_frame',
                     'users.keahlian',
@@ -206,12 +206,12 @@ class KaryaSiswaPublic extends Component
                             ->orWhere('keahlian', 'like', $like)
                             ->orWhere('verified_tags', 'like', $like)
                             ->orWhere('bio', 'like', $like)
-                            ->orWhere('kelas', 'like', $like)
+                            ->orWhere('jurusan', 'like', $like)
                             ->orWhereHas('karyaSiswas', fn ($k) => $k->where('status', 'published')->where('judul', 'like', $like))
                             ->orWhereHas('teamKaryaSiswas', fn ($k) => $k->where('status', 'published')->where('judul', 'like', $like));
                     });
                 })
-                ->when($this->filterKelas !== '', fn ($query) => $query->where('kelas', $this->filterKelas))
+                ->when($this->filterJurusan !== '', fn ($query) => $query->where('jurusan', $this->filterJurusan))
                 ->when($this->filterProfil !== '', function ($query) {
                     if ($this->filterProfil === 'with_karya') {
                         $query->where(function ($q): void {
@@ -253,7 +253,7 @@ class KaryaSiswaPublic extends Component
             'totalSiswasCount' => $totalSiswasCount,
             'siswaWithKaryaCount' => $siswaWithKaryaCount,
             'availableSkills' => $availableSkills,
-            'availableKelas' => $availableKelas,
+            'availableJurusans' => $availableJurusans,
         ])->layout('components.layouts.guest');
     }
 }

@@ -227,7 +227,7 @@
                                 </th>
                             @endif
                             <th class="py-3 px-4">Siswa</th>
-                            <th class="py-3 px-4">Kelas / NIS</th>
+                            <th class="py-3 px-4">Jurusan / Kelas / NIS</th>
                             <th class="py-3 px-4">Tag Verified (Role)</th>
                             <th class="py-3 px-4">Tech Stack</th>
                             <th class="py-3 px-4">Portofolio Karya</th>
@@ -276,8 +276,13 @@
                                     </div>
                                 </td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
-                                    <p class="font-semibold text-slate-800 dark:text-gray-200">{{ $student->kelas ?: '-' }}</p>
-                                    <p class="text-[11px] font-mono text-slate-500 dark:text-gray-400">NIS: {{ $student->nisn ?: '-' }}</p>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-200 border border-slate-200 dark:border-gray-700 notranslate" translate="no">
+                                            {{ $student->jurusan_code ?: 'RPL' }}
+                                        </span>
+                                        <span class="font-semibold text-slate-800 dark:text-gray-200 notranslate" translate="no">{{ $student->kelas ?: '-' }}</span>
+                                    </div>
+                                    <p class="text-[11px] font-mono text-slate-500 dark:text-gray-400 mt-0.5">NIS: {{ $student->nisn ?: '-' }}</p>
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <div class="flex flex-wrap items-center gap-1 max-w-[260px]">

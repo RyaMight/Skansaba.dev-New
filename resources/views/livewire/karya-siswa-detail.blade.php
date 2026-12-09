@@ -163,7 +163,7 @@
                             </svg>
                             <span class="font-medium text-gray-900 dark:text-gray-50 notranslate" translate="no">{{ $karya->nama_siswa }}</span>
                             <span class="text-gray-400">•</span>
-                            <span class="text-gray-500 dark:text-gray-400">RPL</span>
+                            <span class="text-gray-500 dark:text-gray-400 notranslate" translate="no">{{ $karya->user?->jurusan_code ?: 'RPL' }}</span>
                         </div>
                     @endif
 
@@ -327,7 +327,7 @@
                                                         @endforeach
                                                     </div>
                                                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate notranslate" translate="no">
-                                                        {{ '@' . ($cUser->username ?: $cUser->id) }} • {{ $cUser->kelas ?: 'RPL' }}
+                                                        {{ '@' . ($cUser->username ?: $cUser->id) }} • {{ $cUser->jurusan_code ?: 'RPL' }}
                                                     </p>
                                                 </div>
                                             </div>

@@ -140,13 +140,14 @@ test('admin can bulk activate and deactivate selected students and guru skips mo
     expect($mod->fresh()->status)->toBe('active');
 });
 
-test('public profil siswa paginates server-side and filters by kelas', function () {
+test('public profil siswa paginates server-side, filters by jurusan, and never exposes kelas publicly', function () {
     foreach (range(1, 14) as $i) {
         User::factory()->create([
             'role' => 'siswa',
             'status' => 'inactive',
             'name' => sprintf('Siswa Kelas A %02d', $i),
             'kelas' => 'X RPL 1',
+            'jurusan' => 'RPL',
         ]);
     }
 
@@ -155,13 +156,17 @@ test('public profil siswa paginates server-side and filters by kelas', function 
         'status' => 'inactive',
         'name' => 'Zaki Jurusan TKJ',
         'kelas' => 'X TKJ 1',
+        'jurusan' => 'TKJ',
     ]);
 
     Livewire::test(KaryaSiswaPublic::class, ['activeTab' => 'profil'])
         ->assertSee('Menampilkan 1–12 dari 15 siswa')
         ->assertDontSee($tkjStudent->name)
-        ->set('filterKelas', 'X TKJ 1')
+        ->assertDontSee('X RPL 1')
+        ->assertDontSee('X TKJ 1')
+        ->set('filterJurusan', 'TKJ')
         ->assertSee($tkjStudent->name)
+        ->assertDontSee('X TKJ 1')
         ->assertDontSee('Siswa Kelas A 01');
 });
 

@@ -60,7 +60,7 @@ class ProfilPublik extends Component
         $pageTitle = ($this->profileUser->name ?? 'Profil').' - Profil Siswa SMKN 1 Bantul';
         $metaDescription = $this->profileUser->bio
             ? Str::limit(strip_tags($this->profileUser->bio), 155)
-            : 'Profil dan portofolio karya '.$this->profileUser->name.' ('.($this->profileUser->kelas ?: 'SMKN 1 Bantul').') di Skansaba.dev.';
+            : 'Profil dan portofolio karya '.$this->profileUser->name.' ('.($this->profileUser->jurusan_code ?: 'RPL').') di Skansaba.dev.';
         $ogImage = $this->profileUser->photo_url ? url($this->profileUser->photo_url) : null;
 
         return view('livewire.profil-publik', [

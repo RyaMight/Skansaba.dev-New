@@ -171,16 +171,19 @@ test('deactivating student kills active sessions, blocks settings and edits, but
     $this->assertGuest();
 
     // Profil publik tetap bisa dibuka secara read-only & tampil di daftar Profil Siswa
+    // Keterangan kelas (XI TKJ 1) TIDAK boleh tampil di publik — hanya jurusan (TKJ)
     $this->get(route('profil.public', $siswa->username))
         ->assertOk()
         ->assertSee('Siswa Publik Terkunci')
-        ->assertSee('XI TKJ 1')
+        ->assertSee('TKJ')
+        ->assertDontSee('XI TKJ 1')
         ->assertDontSee('Edit Profil');
 
     Livewire::test(KaryaSiswaPublic::class)
         ->set('activeTab', 'profil')
         ->assertSee('Siswa Publik Terkunci')
-        ->assertSee('Teknik Komputer dan Jaringan');
+        ->assertSee('Teknik Komputer dan Jaringan')
+        ->assertDontSee('XI TKJ 1');
 });
 
 test('admin can create student from any SMKN 1 Bantul jurusan without email defaulting to inactive', function () {
@@ -202,6 +205,7 @@ test('admin can create student from any SMKN 1 Bantul jurusan without email defa
     $student = User::where('nisn', '19101')->first();
     expect($student)->not->toBeNull();
     expect($student->kelas)->toBe('X DKV 2');
+    expect($student->jurusan)->toBe('DKV');
     expect($student->email)->toBeNull();
     expect($student->role)->toBe('siswa');
     expect($student->status)->toBe('inactive');

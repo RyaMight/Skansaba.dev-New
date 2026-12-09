@@ -81,6 +81,7 @@ class ImportSiswaExcel extends Command
             $nis = $item['nisn'];
             $name = $item['name'];
             $kelas = $item['kelas'];
+            $jurusan = User::extractJurusanFromKelas($kelas) ?? ($jurusanFilter !== '' ? $jurusanFilter : 'RPL');
             $defaultUsername = Str::slug($name) ?: 'siswa-'.$nis;
 
             $existing = User::withTrashed()->where('nisn', $nis)->first();
@@ -93,6 +94,7 @@ class ImportSiswaExcel extends Command
                 $updates = [
                     'name' => $name,
                     'kelas' => $kelas,
+                    'jurusan' => $jurusan,
                     'role' => 'siswa',
                     'username' => $existing->username ?: $this->uniqueUsername($defaultUsername),
                 ];
@@ -117,6 +119,7 @@ class ImportSiswaExcel extends Command
                     'name' => $name,
                     'nisn' => $nis,
                     'kelas' => $kelas,
+                    'jurusan' => $jurusan,
                     'username' => $this->uniqueUsername($defaultUsername),
                     'email' => null,
                     'password' => $defaultPasswordHash,

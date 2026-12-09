@@ -20,15 +20,15 @@
             </button>
         @endif
 
-        @if(isset($availableKelas) && $availableKelas->count() > 1)
+        @if(isset($availableJurusans) && $availableJurusans->count() > 1)
             <select
-                wire:model.live="filterKelas"
-                aria-label="{{ __('Filter berdasarkan kelas') }}"
+                wire:model.live="filterJurusan"
+                aria-label="{{ __('Filter berdasarkan jurusan') }}"
                 class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-slate-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-sky-500/40 cursor-pointer"
             >
-                <option value="">{{ __('Semua Kelas') }}</option>
-                @foreach($availableKelas as $kelasItem)
-                    <option value="{{ $kelasItem }}">{{ $kelasItem }}</option>
+                <option value="">{{ __('Semua Jurusan') }}</option>
+                @foreach($availableJurusans as $jurusanCode)
+                    <option value="{{ $jurusanCode }}">{{ $jurusanCode }}</option>
                 @endforeach
             </select>
         @endif
@@ -43,7 +43,7 @@
             </button>
         @endforeach
 
-        @if($search !== '' || $filterProfil !== '' || $filterKelas !== '')
+        @if($search !== '' || $filterProfil !== '' || $filterJurusan !== '')
             <button
                 type="button"
                 wire:click="resetFilters"
@@ -65,7 +65,7 @@
                 </svg>
             </div>
             <h3 class="type-card-title-xs text-slate-900 dark:text-gray-100">{{ __('Tidak ada profil siswa yang cocok') }}</h3>
-            <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">{{ __('Coba cari dengan nama siswa, kelas, keahlian, atau kata kunci lain.') }}</p>
+            <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">{{ __('Coba cari dengan nama siswa, jurusan, keahlian, atau kata kunci lain.') }}</p>
             <button
                 type="button"
                 wire:click="resetFilters"

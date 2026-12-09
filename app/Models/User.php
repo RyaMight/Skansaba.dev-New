@@ -106,6 +106,7 @@ class User extends Authenticatable
         'name',
         'nisn',
         'kelas',
+        'jurusan',
         'bio',
         'profil_readme',
         'username',
@@ -354,18 +355,29 @@ class User extends Authenticatable
         return $query->where('username', $slug)->first();
     }
 
-    /**
-     * Ekstrak kode jurusan (RPL, TKJ, DKV, dll.) dari kolom kelas.
-     */
-    public function getJurusanCodeAttribute(): ?string
+    protected static function booted(): void
     {
-        $kelas = strtoupper(trim((string) $this->kelas));
-        if ($kelas === '') {
+        static::saving(function (self $user): void {
+            if ($user->jurusan !== null && trim($user->jurusan) !== '') {
+                $user->jurusan = strtoupper(trim($user->jurusan));
+            } elseif ($user->role === 'siswa') {
+                $user->jurusan = self::extractJurusanFromKelas($user->kelas) ?? 'RPL';
+            }
+        });
+    }
+
+    /**
+     * Ekstrak kode jurusan resmi (RPL, TKJ, DKV, dll.) dari string kelas.
+     */
+    public static function extractJurusanFromKelas(?string $kelas): ?string
+    {
+        $normalized = strtoupper(trim((string) $kelas));
+        if ($normalized === '') {
             return null;
         }
 
         foreach (array_keys(self::JURUSAN_MAP) as $code) {
-            if (preg_match('/\b'.preg_quote($code, '/').'\b/', $kelas)) {
+            if (preg_match('/\b'.preg_quote($code, '/').'\b/', $normalized)) {
                 return $code;
             }
         }
@@ -374,13 +386,28 @@ class User extends Authenticatable
     }
 
     /**
-     * Nama lengkap jurusan berdasarkan kelas siswa.
+     * Kode jurusan siswa (RPL, TKJ, DKV, dll.) — aman ditampilkan di publik tanpa membocorkan kelas.
+     */
+    public function getJurusanCodeAttribute(): ?string
+    {
+        $explicit = strtoupper(trim((string) ($this->attributes['jurusan'] ?? '')));
+        if ($explicit !== '') {
+            return $explicit;
+        }
+
+        return self::extractJurusanFromKelas($this->kelas);
+    }
+
+    /**
+     * Nama lengkap jurusan siswa (tidak pernah fallback ke kolom kelas).
      */
     public function getJurusanNameAttribute(): string
     {
         $code = $this->jurusan_code;
 
-        return $code ? self::JURUSAN_MAP[$code] : ($this->kelas ?: 'SMKN 1 Bantul');
+        return $code && isset(self::JURUSAN_MAP[$code])
+            ? self::JURUSAN_MAP[$code]
+            : ($code ?: 'SMKN 1 Bantul');
     }
 
     /**

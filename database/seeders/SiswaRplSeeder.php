@@ -268,6 +268,7 @@ class SiswaRplSeeder extends Seeder
             $nisn = $item['nisn'];
             $name = $item['name'];
             $kelas = $item['kelas'];
+            $jurusan = User::extractJurusanFromKelas($kelas) ?? 'RPL';
             $defaultUsername = Str::slug($name) ?: 'siswa-'.$nisn;
 
             $existing = User::withTrashed()->where('nisn', $nisn)->first();
@@ -281,6 +282,7 @@ class SiswaRplSeeder extends Seeder
                     'name' => $name,
                     'role' => 'siswa',
                     'kelas' => $kelas,
+                    'jurusan' => $jurusan,
                     'username' => $existing->username ?: $defaultUsername,
                 ];
 
@@ -302,6 +304,7 @@ class SiswaRplSeeder extends Seeder
                     'name' => $name,
                     'nisn' => $nisn,
                     'kelas' => $kelas,
+                    'jurusan' => $jurusan,
                     'username' => $username,
                     'email' => null,
                     'password' => $defaultPasswordHash,

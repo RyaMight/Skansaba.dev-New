@@ -40,7 +40,7 @@ class PrestasiSiswaSeeder extends Seeder
                 'tingkat' => 'nasional',
                 'penyelenggara' => 'Jagoan Hosting Innovation Competition (JHIC)',
                 'nama_siswa' => 'Tim Patang Puluh Patang',
-                'kelas' => 'XII RPL 2',
+                'kelas' => 'RPL',
                 'tanggal_prestasi' => '2026-10-19',
                 'tahun' => 2026,
                 'gambar' => 'landing-sliders/6ad576bb9285b_1792374459.webp',
