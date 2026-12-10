@@ -540,9 +540,9 @@ class KaryaSiswaManager extends Component
     {
         try {
             $this->validateOnly('video_file', [
-                'video_file' => 'nullable|file|max:20480|mimes:mp4,webm,ogg,mov',
+                'video_file' => 'nullable|file|max:102400|mimes:mp4,webm,ogg,mov',
             ], [
-                'video_file.max' => 'Ukuran video demo maksimal 20 MB.',
+                'video_file.max' => 'Ukuran video demo maksimal 100 MB.',
                 'video_file.mimes' => 'Format video harus MP4, WebM, OGG, atau MOV.',
             ]);
         } catch (ValidationException $e) {
@@ -933,7 +933,7 @@ class KaryaSiswaManager extends Component
             'bukti_files.*' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,webp,pdf,zip',
             'url_demo' => 'nullable|url|max:255',
             'url_repo' => 'nullable|url|max:255',
-            'video_file' => 'nullable|file|max:20480|mimes:mp4,webm,ogg,mov',
+            'video_file' => 'nullable|file|max:102400|mimes:mp4,webm,ogg,mov',
         ], [
             'judul.required' => 'Judul karya wajib diisi.',
             'tipe_karya.in' => 'Pilih tipe karya Personal atau Team.',
@@ -965,7 +965,7 @@ class KaryaSiswaManager extends Component
             'bukti_files.*.mimes' => 'Format berkas bukti harus berupa gambar (JPG, PNG, WebP) atau dokumen (PDF, ZIP).',
             'url_demo.url' => 'Format URL Demo tidak valid (gunakan http:// atau https://).',
             'url_repo.url' => 'Format URL Repositori tidak valid (gunakan http:// atau https://).',
-            'video_file.max' => 'Ukuran video demo maksimal 20 MB.',
+            'video_file.max' => 'Ukuran video demo maksimal 100 MB.',
             'video_file.mimes' => 'Format video harus MP4, WebM, OGG, atau MOV.',
         ]);
 

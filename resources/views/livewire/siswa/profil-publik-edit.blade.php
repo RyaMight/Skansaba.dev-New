@@ -421,6 +421,96 @@
         </div>
     </div>
 
+    {{-- Aset SVG README (fitur khusus NIS 18333) --}}
+    @if($canManageSvgAssets)
+        <div class="bg-white dark:bg-gray-900 rounded-2xl p-6 shadow-xs border border-gray-100 dark:border-gray-800">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-gray-100 dark:border-gray-800 mb-4">
+                <div>
+                    <h3 class="type-card-title-sm text-gray-900 dark:text-gray-50">{{ __('Aset SVG README') }}</h3>
+                    <p class="text-[11px] text-gray-400 dark:text-gray-400 mt-0.5">{{ __('Upload gambar SVG (infografis, kartu statistik, dll) lalu sisipkan ke README profilmu.') }}</p>
+                </div>
+                <span class="text-[10px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/10 px-2.5 py-1 rounded-full border border-sky-200/70 dark:border-sky-500/20 shrink-0">
+                    {{ __('Maks :files file · 1 MB', ['files' => \App\Services\SvgService::MAX_FILES_PER_USER]) }}
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {{-- Form upload --}}
+                <form wire:submit="uploadSvg" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-200 mb-1">{{ __('Upload File SVG') }}</label>
+                        <input
+                            type="file"
+                            accept=".svg,image/svg+xml"
+                            wire:model="fileSvg"
+                            data-max-size="1048576"
+                            data-max-size-label="1 MB"
+                            class="w-full text-sm text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-700 dark:bg-gray-800 rounded-lg cursor-pointer file:mr-3 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:border-0 file:bg-sky-50 dark:file:bg-sky-500/10 file:text-sky-600 dark:file:text-sky-300 hover:file:bg-sky-100 dark:hover:file:bg-sky-500/20 focus:ring-2 focus:ring-sky-500 focus:outline-none"
+                        >
+                        @error('fileSvg') <span class="text-rose-500 text-[11px]">{{ $message }}</span> @enderror
+                        <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-1">{{ __('SVG otomatis disanitasi demi keamanan. Maksimal 1 MB per file.') }}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button
+                            type="submit"
+                            wire:loading.attr="disabled"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0284c7] hover:bg-[#0369a1] text-white rounded-lg text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                        >
+                            <span wire:loading wire:target="uploadSvg" class="inline-block animate-spin w-3 h-3 border-2 border-white border-t-transparent rounded-full"></span>
+                            <span>{{ __('Upload SVG') }}</span>
+                        </button>
+                        <span wire:loading wire:target="fileSvg" class="text-[11px] text-sky-600 dark:text-sky-400 font-medium">{{ __('Mengunggah SVG...') }}</span>
+                    </div>
+                </form>
+
+                {{-- Daftar aset --}}
+                <div>
+                    <p class="text-xs font-semibold text-gray-700 dark:text-gray-200 mb-2">
+                        {{ __('Aset Saya (:count/:max)', ['count' => $asetSvgList->count(), 'max' => \App\Services\SvgService::MAX_FILES_PER_USER]) }}
+                    </p>
+                    @if($asetSvgList->isEmpty())
+                        <div class="flex flex-col items-center justify-center text-center py-8 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-xl">
+                            <svg class="w-8 h-8 text-gray-300 dark:text-gray-600 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <p class="text-xs text-gray-400 dark:text-gray-500">{{ __('Belum ada aset SVG') }}</p>
+                        </div>
+                    @else
+                        <ul class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                            @foreach($asetSvgList as $aset)
+                                <li wire:key="svg-aset-{{ $aset->id }}" class="flex items-center gap-3 border border-gray-100 dark:border-gray-800 rounded-xl p-2 hover:bg-gray-50 dark:hover:bg-gray-800/60 transition">
+                                    <div class="w-12 h-12 shrink-0 rounded-lg border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 flex items-center justify-center overflow-hidden">
+                                        <img src="{{ $aset->url }}" alt="{{ $aset->nama_file }}" class="max-w-full max-h-full object-contain p-1">
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-xs font-semibold text-gray-800 dark:text-gray-100 truncate" title="{{ $aset->nama_file }}">{{ $aset->nama_file }}</p>
+                                        <p class="text-[10px] text-gray-400 dark:text-gray-500">{{ $aset->size_human }}</p>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button
+                                            type="button"
+                                            x-data
+                                            @click="navigator.clipboard.writeText($el.dataset.snippet); $el.textContent = '{{ __('Tersalin!') }}'; setTimeout(() => $el.textContent = '{{ __('Salin') }}', 2000);"
+                                            data-snippet="{{ $aset->snippet }}"
+                                            class="px-2.5 py-1.5 text-[11px] font-semibold border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition cursor-pointer"
+                                        >{{ __('Salin') }}</button>
+                                        <button
+                                            type="button"
+                                            wire:click="deleteSvg({{ $aset->id }})"
+                                            wire:confirm="{{ __('Hapus aset :name? Snippet di README yang memakainya akan rusak.', ['name' => $aset->nama_file]) }}"
+                                            wire:loading.attr="disabled"
+                                            class="px-2.5 py-1.5 text-[11px] font-semibold border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition cursor-pointer disabled:opacity-50"
+                                        >{{ __('Hapus') }}</button>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- README Editor Modal dengan Pilihan Template Siap Pakai --}}
     @if($showEditorModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
@@ -485,6 +575,39 @@
                         :required="false"
                     />
                     @error('profil_readme') <span class="text-rose-500 text-[11px]">{{ $message }}</span> @enderror
+
+                    {{-- Sisipkan aset SVG ke README --}}
+                    @if($canManageSvgAssets && $asetSvgList->isNotEmpty())
+                        <div class="border border-gray-100 dark:border-gray-800 rounded-xl p-3 bg-gray-50/60 dark:bg-gray-800/60">
+                            <p class="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">{{ __('Sisipkan Aset SVG') }}</p>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($asetSvgList as $aset)
+                                    <button
+                                        type="button"
+                                        x-data
+                                        @click="
+                                            const snippet = {{ Js::from($aset->snippet) }};
+                                            const modal = $el.closest('.max-w-3xl');
+                                            const ta = modal ? modal.querySelector('textarea') : null;
+                                            if (ta) {
+                                                const nl = String.fromCharCode(10);
+                                                const pos = ta.selectionStart ?? ta.value.length;
+                                                ta.setRangeText(nl + snippet + nl, pos, pos, 'end');
+                                                ta.dispatchEvent(new Event('input', { bubbles: true }));
+                                                ta.focus();
+                                            }
+                                        "
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-sky-50 dark:hover:bg-sky-500/10 hover:border-sky-200 dark:hover:border-sky-500/30 transition cursor-pointer"
+                                        title="{{ $aset->nama_file }}"
+                                    >
+                                        <img src="{{ $aset->url }}" alt="" class="w-4 h-4 object-contain">
+                                        <span class="text-[11px] font-medium text-gray-700 dark:text-gray-200 max-w-[140px] truncate">{{ $aset->nama_file }}</span>
+                                    </button>
+                                @endforeach
+                            </div>
+                            <p class="text-[10px] text-gray-400 dark:text-gray-500 mt-2">{{ __('Klik untuk menyisipkan snippet di posisi kursor.') }}</p>
+                        </div>
+                    @endif
 
                 </div>
 

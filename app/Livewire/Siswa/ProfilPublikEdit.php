@@ -2,18 +2,29 @@
 
 namespace App\Livewire\Siswa;
 
+use App\Models\ProfilAset;
 use App\Models\User;
 use App\Services\ImageService;
 use App\Services\MarkdownService;
+use App\Services\SvgService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
+use Livewire\WithFileUploads;
+use RuntimeException;
 
 #[Layout('components.layouts.app')]
 #[Title('Profil Saya - CMS Jurusan RPL')]
 class ProfilPublikEdit extends Component
 {
+    use WithFileUploads;
+
+    /**
+     * Fitur aset SVG README sengaja dibatasi untuk satu akun (NIS 18333).
+     */
+    public const SVG_FEATURE_NIS = '18333';
+
     public $user;
 
     // Form state
@@ -45,6 +56,93 @@ class ProfilPublikEdit extends Component
     public $photoBase64 = null;
 
     public $crop_data = null;
+
+    // Aset SVG README (fitur khusus NIS 18333)
+    public $fileSvg = null;
+
+    public function canUseSvgAssets(): bool
+    {
+        return (string) ($this->user?->nisn ?? '') === self::SVG_FEATURE_NIS;
+    }
+
+    protected function ensureSvgFeatureAccess(): void
+    {
+        abort_unless($this->canUseSvgAssets(), 403, 'Fitur aset SVG hanya tersedia untuk akun yang ditentukan.');
+    }
+
+    public function updatedFileSvg(): void
+    {
+        if (! $this->canUseSvgAssets()) {
+            $this->reset('fileSvg');
+
+            return;
+        }
+
+        $this->validate([
+            'fileSvg' => 'nullable|file|mimes:svg|max:1024',
+        ], [
+            'fileSvg.mimes' => 'File harus berekstensi .svg',
+            'fileSvg.max' => 'Ukuran SVG maksimal 1 MB.',
+        ]);
+
+        $this->resetErrorBag('fileSvg');
+    }
+
+    public function uploadSvg(): void
+    {
+        $this->ensureSvgFeatureAccess();
+
+        $this->validate([
+            'fileSvg' => 'required|file|mimes:svg|max:1024',
+        ], [
+            'fileSvg.required' => 'Pilih file SVG dulu.',
+            'fileSvg.mimes' => 'File harus berekstensi .svg',
+            'fileSvg.max' => 'Ukuran SVG maksimal 1 MB.',
+        ]);
+
+        $jumlah = ProfilAset::where('user_id', $this->user->id)->count();
+        if ($jumlah >= SvgService::MAX_FILES_PER_USER) {
+            $this->addError('fileSvg', 'Kuota aset penuh. Maksimal '.SvgService::MAX_FILES_PER_USER.' file SVG per akun — hapus salah satu dulu.');
+
+            return;
+        }
+
+        $svgService = app(SvgService::class);
+
+        try {
+            $svgService->store($this->fileSvg, $this->user->id);
+        } catch (RuntimeException $e) {
+            $this->addError('fileSvg', $e->getMessage());
+
+            return;
+        }
+
+        $this->reset('fileSvg');
+        session()->flash('message', 'SVG berhasil diupload! Klik "Salin" untuk menempelkannya di README.');
+    }
+
+    public function deleteSvg(int $asetId): void
+    {
+        $this->ensureSvgFeatureAccess();
+
+        $aset = ProfilAset::where('user_id', $this->user->id)->find($asetId);
+
+        if ($aset) {
+            app(SvgService::class)->delete($aset);
+            session()->flash('message', 'Aset SVG dihapus.');
+        }
+    }
+
+    protected function asetSvgList()
+    {
+        if (! $this->canUseSvgAssets()) {
+            return collect();
+        }
+
+        return ProfilAset::where('user_id', $this->user->id)
+            ->orderByDesc('created_at')
+            ->get();
+    }
 
     protected $imageService;
 
@@ -343,6 +441,9 @@ class ProfilPublikEdit extends Component
         $this->user = $this->user->fresh();
         Auth::setUser($this->user);
 
-        return view('livewire.siswa.profil-publik-edit');
+        return view('livewire.siswa.profil-publik-edit', [
+            'asetSvgList' => $this->asetSvgList(),
+            'canManageSvgAssets' => $this->canUseSvgAssets(),
+        ]);
     }
 }

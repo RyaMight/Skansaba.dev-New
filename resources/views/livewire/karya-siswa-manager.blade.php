@@ -2104,7 +2104,7 @@
                                     <div class="flex items-center gap-2 shrink-0">
                                         <label class="relative px-3 py-1.5 bg-slate-100 dark:bg-gray-700 hover:bg-slate-200 dark:hover:bg-gray-600 border border-slate-300 dark:border-gray-600 rounded-lg text-xs font-bold text-slate-700 dark:text-gray-200 transition cursor-pointer">
                                             {{ __('Ganti Cover') }}
-                                            <input type="file" wire:model="cover_image" accept="image/png,image/jpeg,image/webp" class="sr-only">
+                                            <input type="file" wire:model="cover_image" accept="image/png,image/jpeg,image/webp" data-max-size="3145728" data-max-size-label="3 MB" class="sr-only">
                                         </label>
                                         <button 
                                             type="button" 
@@ -2144,6 +2144,8 @@
                                             x-ref="coverInput"
                                             wire:model="cover_image" 
                                             accept="image/png,image/jpeg,image/webp" 
+                                            data-max-size="3145728"
+                                            data-max-size-label="3 MB"
                                             class="sr-only"
                                         >
                                     </label>
@@ -2282,6 +2284,8 @@
                                                 wire:model="new_screenshots" 
                                                 multiple 
                                                 accept="image/png,image/jpeg,image/webp" 
+                                                data-max-size="3145728"
+                                                data-max-size-label="3 MB"
                                                 class="sr-only"
                                             >
                                         </label>
@@ -2368,6 +2372,8 @@
                                             wire:model="new_bukti_files" 
                                             multiple 
                                             accept="image/png,image/jpeg,image/webp,application/pdf,application/zip" 
+                                            data-max-size="5242880"
+                                            data-max-size-label="5 MB"
                                             class="sr-only"
                                         >
                                     </label>
@@ -2451,7 +2457,7 @@
                             <x-info-popover
                                 title="Panduan Video Demo Karya"
                                 example="Rekaman layar 30-90 detik berformat MP4 yang memperlihatkan alur utama aplikasi berjalan"
-                                tips="Kompres video terlebih dahulu agar ukuran file tetap ringan (maksimal 20 MB) dan cepat dimuat di browser."
+                                tips="Kompres video terlebih dahulu agar ukuran file tetap ringan (maksimal 100 MB) dan cepat dimuat di browser."
                             >
                                 Video singkat jauh lebih meyakinkan bagi penilai dan pengunjung untuk melihat responsivitas serta alur kerja nyata aplikasimu.
                             </x-info-popover>
@@ -2469,13 +2475,15 @@
                                 </span>
                                 <span class="min-w-0">
                                     <span class="block text-xs font-semibold text-slate-700 dark:text-gray-200">{{ __('Unggah video demo singkat') }}</span>
-                                    <span class="block text-[11px] text-slate-500 dark:text-gray-400">{{ __('MP4, WebM, OGG, atau MOV — maksimal 20 MB') }}</span>
+                                    <span class="block text-[11px] text-slate-500 dark:text-gray-400">{{ __('MP4, WebM, OGG, atau MOV — maksimal 100 MB') }}</span>
                                 </span>
                                 <input
                                     id="karya-video-input"
                                     type="file"
                                     wire:model="video_file"
                                     accept="video/mp4,video/webm,video/ogg,video/quicktime"
+                                    data-max-size="104857600"
+                                    data-max-size-label="100 MB"
                                     class="sr-only"
                                 >
                             </label>

@@ -209,5 +209,39 @@
 
     {{-- Livewire Scripts --}}
     @livewireScripts
+
+    {{-- Guard ukuran file sebelum Livewire memproses unggahan (cegah spinner menggantung). --}}
+    <script>
+        document.addEventListener('change', function (event) {
+            const input = event.target;
+            if (!(input instanceof HTMLInputElement) || input.type !== 'file') {
+                return;
+            }
+
+            const maxSize = parseInt(input.dataset.maxSize || '', 10);
+            if (!maxSize) {
+                return;
+            }
+
+            const files = Array.from(input.files || []);
+            const oversized = files.find(function (file) {
+                return file.size > maxSize;
+            });
+
+            if (!oversized) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            input.value = '';
+
+            const maxLabel = input.dataset.maxSizeLabel
+                || (Math.round(maxSize / 1024 / 1024) + ' MB');
+
+            alert('Ukuran file "' + oversized.name + '" melebihi batas ' + maxLabel
+                + '. Silakan kompres atau pilih file lain.');
+        }, true);
+    </script>
 </body>
 </html>

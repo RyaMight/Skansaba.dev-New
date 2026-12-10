@@ -522,6 +522,8 @@
         x-ref="fileInput"
         @change="handleFileChange($event)"
         accept="image/jpeg,image/jpg,image/png,image/webp"
+        data-max-size="5242880"
+        data-max-size-label="5 MB"
         class="hidden"
     >
 
