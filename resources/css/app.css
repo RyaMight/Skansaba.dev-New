@@ -1918,19 +1918,3 @@ html.dark {
         visibility: visible;
     }
 }
-
-/* =========================================================================
-   Kartu profil publik: tombol "Ikuti" mengikuti warna primer tema.
-   ========================================================================= */
-.profile-card__follow {
-    background-color: var(--primary-color, #12b4e0);
-}
-
-.profile-card__follow:hover {
-    background-color: color-mix(in srgb, var(--primary-color, #12b4e0) 82%, #000);
-}
-
-.profile-card__follow:focus-visible {
-    outline: 2px solid var(--primary-color, #12b4e0);
-    outline-offset: 2px;
-}

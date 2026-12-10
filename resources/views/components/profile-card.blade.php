@@ -2,8 +2,8 @@
     Kartu profil publik (referensi: kartu profil sosial dengan cover + avatar).
 
     Semua prop punya nilai default supaya <x-profile-card /> bisa dirender
-    langsung. Slot opsional dipakai untuk aksi pemilik profil (mis. tombol
-    "Edit Profil"); bila slot kosong, tombol "Ikuti" yang tampil.
+    langsung. Aksi pemilik profil (mis. tombol "Edit Profil") diatur lewat
+    prop actionUrl/actionLabel; tanpa actionUrl tidak ada tombol aksi.
 --}}
 @props([
     'coverUrl' => null,
@@ -17,8 +17,6 @@
     'bio' => null,
     'karyaCount' => 0,
     'prestasiCount' => 0,
-    'followable' => true,
-    'isFollowing' => false,
     'actionUrl' => null,
     'actionLabel' => 'Edit Profil',
 ])
@@ -52,7 +50,7 @@
         @endif
     </div>
 
-    {{-- Avatar menumpuk ke cover + aksi kanan (Edit Profil / Ikuti). --}}
+    {{-- Avatar menumpuk ke cover + aksi kanan (Edit Profil). --}}
     <div class="relative z-10 flex items-end justify-between gap-3 px-5">
         <div class="-mt-12 h-24 w-24 shrink-0 overflow-hidden {{ $photoFrame === 'squircle' ? 'rounded-2xl' : 'rounded-full' }} bg-slate-200 ring-4 ring-white dark:bg-gray-800 dark:ring-gray-900">
             @if ($avatarUrl)
@@ -72,13 +70,6 @@
                 >
                     {{ $actionLabel }}
                 </a>
-            @elseif ($followable)
-                <button
-                    type="button"
-                    class="profile-card__follow rounded-md px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white transition-colors"
-                >
-                    {{ $isFollowing ? __('Mengikuti') : __('Ikuti') }}
-                </button>
             @endif
         </div>
     </div>
