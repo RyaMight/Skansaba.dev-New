@@ -1,4 +1,4 @@
-name: Deploy to DirectAdmin via FTPS
+name: Deploy to DirectAdmin via Webhook
 
 on:
   push:
@@ -25,24 +25,16 @@ jobs:
           npm ci
           npm run build
 
-      - name: Sync files to DirectAdmin via FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            **/vendor/**
-            .env
-            .env.*
-            storage/**
-            public/storage
-            skansabadevmain
+      - name: Commit built assets if changed
+        run: |
+          git config user.name "RyaMight"
+          git config user.email "ryamight@users.noreply.github.com"
+          git add -f public/build
+          if ! git diff --cached --quiet; then
+            git commit -m "build: compile Vite assets [skip ci]"
+            git push origin main
+          fi
 
-      - name: Trigger Server Composer, Migrate & Optimize
+      - name: Trigger Server Deploy Webhook
         run: |
           curl -fsS --max-time 300 -X POST "https://skansaba.dev/deploy-webhook/${{ secrets.DEPLOY_TOKEN }}"

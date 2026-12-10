@@ -264,7 +264,7 @@ Route::post('/deploy-webhook/{token}', function (string $token) {
     \Illuminate\Support\Facades\Process::path(base_path())
         ->env(['COMPOSER_HOME' => '/tmp/composer'])
         ->timeout(300)
-        ->run('/usr/local/bin/composer install --optimize-autoloader --no-dev --no-interaction')
+        ->run('git pull origin main && /usr/local/bin/composer install --optimize-autoloader --no-dev --no-interaction')
         ->throw();
 
     \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
