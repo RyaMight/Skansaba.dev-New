@@ -261,20 +261,41 @@ Route::post('/deploy-webhook/{token}', function (string $token) {
         403
     );
 
+    if (! function_exists('exec')) {
+        return response()->json(['status' => 'error', 'message' => 'exec() disabled on web PHP'], 500);
+    }
+
     set_time_limit(300);
 
-    \Illuminate\Support\Facades\Process::path(base_path())
-        ->env([
-            'COMPOSER_HOME' => '/tmp/composer',
-            'PATH' => '/home/skansabadev/nodejs/bin:' . getenv('PATH'),
-        ])
-        ->timeout(300)
-        ->run('git pull origin main && /usr/local/bin/composer install --optimize-autoloader --no-dev --no-interaction && /home/skansabadev/nodejs/bin/npm install && /home/skansabadev/nodejs/bin/npm run build')
-        ->throw();
+    $cmd = implode(' && ', [
+        'export PATH="/home/skansabadev/nodejs/bin:$PATH"',
+        'export COMPOSER_HOME="/tmp/composer"',
+        'cd ' . escapeshellarg(base_path()),
+        'git fetch origin main',
+        'git reset --hard origin/main',
+        '/usr/local/bin/composer install --optimize-autoloader --no-dev --no-interaction',
+        '/home/skansabadev/nodejs/bin/npm install',
+        '/home/skansabadev/nodejs/bin/npm run build',
+    ]) . ' 2>&1';
+
+    $output = [];
+    $exitCode = 0;
+    exec($cmd, $output, $exitCode);
+
+    if ($exitCode !== 0) {
+        return response()->json([
+            'status' => 'failed',
+            'exit_code' => $exitCode,
+            'output' => $output,
+        ], 500);
+    }
 
     \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
     \Illuminate\Support\Facades\Artisan::call('optimize:clear');
     \Illuminate\Support\Facades\Artisan::call('optimize');
 
-    return response()->json(['status' => 'deployed']);
+    return response()->json([
+        'status' => 'deployed',
+        'output' => $output,
+    ]);
 })->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
