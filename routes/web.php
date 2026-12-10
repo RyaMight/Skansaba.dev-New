@@ -46,7 +46,9 @@ use App\Livewire\UserManager;
 use App\Models\Berita;
 use App\Models\KaryaSiswa;
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
@@ -245,3 +247,27 @@ Route::middleware('auth')->group(function () {
         return redirect('/login');
     })->name('logout');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Deploy Webhook (dipanggil GitHub Actions setelah sync FTPS)
+|--------------------------------------------------------------------------
+| Route ini berada di luar middleware auth, tetapi dilindungi token acak
+| dari secret DEPLOY_TOKEN. CSRF dikecualikan karena dipanggil server-ke-server.
+*/
+Route::post('/deploy-webhook/{token}', function (string $token) {
+    $expectedToken = config('app.deploy_token');
+
+    abort_unless(
+        filled($expectedToken) && hash_equals($expectedToken, $token),
+        403
+    );
+
+    Artisan::call('migrate', ['--force' => true]);
+    Artisan::call('optimize:clear');
+    Artisan::call('optimize');
+
+    return response()->json(['status' => 'deployed']);
+})->withoutMiddleware([
+    ValidateCsrfToken::class,
+])->middleware('throttle:6,1');
