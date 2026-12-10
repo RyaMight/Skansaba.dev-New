@@ -10,22 +10,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.SSH_PORT }}
-          script: |
-            export PATH="/home/skansabadev/nodejs/bin:$PATH"
-            export COMPOSER_HOME="/tmp/composer"
-            cd ~/domains/skansaba.dev/laravel-app
-            git fetch origin main
-            git reset --hard origin/main
-            composer install --optimize-autoloader --no-dev --no-interaction
-            npm install
-            npm run build
-            php artisan migrate --force
-            php artisan optimize:clear
-            php artisan optimize
+      - name: Queue Server Deployment
+        run: |
+          curl --fail --silent --show-error --max-time 30 -X POST "https://skansaba.dev/deploy-webhook/${{ secrets.DEPLOY_TOKEN }}"

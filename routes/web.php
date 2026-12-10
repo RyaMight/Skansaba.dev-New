@@ -51,6 +51,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 /*
 |--------------------------------------------------------------------------
@@ -247,3 +248,14 @@ Route::middleware('auth')->group(function () {
         return redirect('/login');
     })->name('logout');
 });
+
+    Route::post('/deploy-webhook/{token}', function (string $token) {
+    abort_unless(
+        filled(config('app.deploy_token')) && hash_equals(config('app.deploy_token'), $token),
+        403
+    );
+
+    Storage::disk('local')->put('deploy.flag', now()->toDateTimeString());
+
+    return response()->json(['status' => 'queued']);
+})->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
