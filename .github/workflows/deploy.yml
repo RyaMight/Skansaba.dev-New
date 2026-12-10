@@ -1,4 +1,4 @@
-name: Deploy to DirectAdmin via Webhook
+name: Deploy Skansaba.dev-New
 
 on:
   push:
@@ -8,33 +8,8 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    if: github.actor == 'RyaMight'
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
-      - name: Build Vite assets
-        run: |
-          npm ci
-          npm run build
-
-      - name: Commit built assets if changed
-        run: |
-          git config user.name "RyaMight"
-          git config user.email "ryamight@users.noreply.github.com"
-          git add -f public/build
-          if ! git diff --cached --quiet; then
-            git commit -m "build: compile Vite assets [skip ci]"
-            git push origin main
-          fi
-
       - name: Trigger Server Deploy Webhook
         run: |
-          curl -fsS --max-time 300 -X POST "https://skansaba.dev/deploy-webhook/${{ secrets.DEPLOY_TOKEN }}"
+          curl --fail --silent --show-error --max-time 300 -X POST "https://skansaba.dev/deploy-webhook/${{ secrets.DEPLOY_TOKEN }}"

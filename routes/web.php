@@ -248,23 +248,28 @@ Route::middleware('auth')->group(function () {
     })->name('logout');
 });
 
-/*
-|--------------------------------------------------------------------------
-| Deploy Webhook (dipanggil GitHub Actions setelah sync FTPS)
-|--------------------------------------------------------------------------
-| Route ini berada di luar middleware auth, tetapi dilindungi token acak
-| dari secret DEPLOY_TOKEN. CSRF dikecualikan karena dipanggil server-ke-server.
-*/
+/**
+ * --------------------------------------------------------------------------
+ * Deploy Webhook (dipanggil GitHub Actions setelah push ke main)
+ * --------------------------------------------------------------------------
+ * Route ini berada di luar middleware auth, tetapi dilindungi token acak
+ * dari secret DEPLOY_TOKEN. CSRF dikecualikan karena dipanggil server-ke-server.
+ */
 Route::post('/deploy-webhook/{token}', function (string $token) {
     abort_unless(
         filled(config('app.deploy_token')) && hash_equals(config('app.deploy_token'), $token),
         403
     );
 
+    set_time_limit(300);
+
     \Illuminate\Support\Facades\Process::path(base_path())
-        ->env(['COMPOSER_HOME' => '/tmp/composer'])
+        ->env([
+            'COMPOSER_HOME' => '/tmp/composer',
+            'PATH' => '/home/skansabadev/nodejs/bin:' . getenv('PATH'),
+        ])
         ->timeout(300)
-        ->run('git pull origin main && /usr/local/bin/composer install --optimize-autoloader --no-dev --no-interaction')
+        ->run('git pull origin main && /usr/local/bin/composer install --optimize-autoloader --no-dev --no-interaction && /home/skansabadev/nodejs/bin/npm install && /home/skansabadev/nodejs/bin/npm run build')
         ->throw();
 
     \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
