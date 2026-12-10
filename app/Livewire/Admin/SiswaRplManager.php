@@ -417,6 +417,13 @@ class SiswaRplManager extends Component
         }
     }
 
+    protected function ensureCanToggleStudentStatus(): void
+    {
+        if (! Auth::user()?->canToggleStudentStatus()) {
+            abort(403, 'Hanya admin, guru, atau moderator yang dapat mengubah status aktivasi akun siswa.');
+        }
+    }
+
     // --- Status Moderator (hanya Admin) ---
     public function grantModerator(int $studentId): void
     {
@@ -570,14 +577,20 @@ class SiswaRplManager extends Component
     /**
      * Toggle status aktivasi akun siswa (Aktif <-> Nonaktif).
      * Nonaktif: memutus sesi login & memblokir akses edit, namun profil tetap tampil di publik.
+     * Moderator boleh mengubah status siswa lain, tetapi tidak akun sendiri atau sesama moderator.
      */
     public function toggleStatus(int $id): void
     {
-        $this->ensureCanManageStudentAccounts();
+        $this->ensureCanToggleStudentStatus();
 
+        $actor = Auth::user();
         $student = User::where('role', 'siswa')->findOrFail($id);
 
-        if ($student->isModerator() && ! Auth::user()?->isAdmin()) {
+        if ($student->id === $actor->id) {
+            abort(403, 'Anda tidak dapat mengubah status aktivasi akun sendiri.');
+        }
+
+        if ($student->isModerator() && ! $actor->isAdmin()) {
             abort(403, 'Akun moderator hanya dapat dinonaktifkan atau diaktifkan oleh administrator.');
         }
 
@@ -689,6 +702,7 @@ class SiswaRplManager extends Component
             'resetPasswordStudent' => $resetPasswordStudent,
             'canManageModerator' => Auth::user()?->isAdmin() ?? false,
             'canManageAccounts' => Auth::user()?->canManageStudentAccounts() ?? false,
+            'canToggleStatus' => Auth::user()?->canToggleStudentStatus() ?? false,
         ]);
     }
 }

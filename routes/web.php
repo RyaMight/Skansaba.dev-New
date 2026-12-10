@@ -210,7 +210,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/verifikasi-karya', KaryaSiswaVerifikasi::class)->name('karya-siswa.verifikasi');
     });
 
-    // Admin, Guru, and Moderator routes — moderator hanya dapat mengelola Tech Stack siswa.
+    // Admin, Guru, and Moderator routes — moderator hanya dapat mengelola Tech Stack dan status aktivasi akun siswa.
     Route::get('/admin/siswa-rpl', SiswaRplManager::class)
         ->middleware('role:admin,guru,moderator')
         ->name('siswa-rpl.index');

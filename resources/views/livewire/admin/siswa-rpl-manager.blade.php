@@ -358,14 +358,26 @@
                                     </div>
                                 </td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
-                                    @if(!$canManageAccounts)
+                                    @if(!$canToggleStatus)
                                         <span
                                             @class([
                                                 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-not-allowed',
                                                 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30' => $student->status === 'active',
                                                 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30' => $student->status !== 'active',
                                             ])
-                                            title="Hanya admin atau guru yang dapat mengubah status aktivasi akun"
+                                            title="Hanya admin, guru, atau moderator yang dapat mengubah status aktivasi akun"
+                                        >
+                                            <span @class(['w-1.5 h-1.5 rounded-full', 'bg-emerald-500' => $student->status === 'active', 'bg-amber-500' => $student->status !== 'active'])></span>
+                                            <span>{{ $student->status === 'active' ? 'Aktif' : 'Nonaktif' }}</span>
+                                        </span>
+                                    @elseif($student->id === auth()->id())
+                                        <span
+                                            @class([
+                                                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-not-allowed',
+                                                'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30' => $student->status === 'active',
+                                                'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30' => $student->status !== 'active',
+                                            ])
+                                            title="Anda tidak dapat mengubah status aktivasi akun sendiri"
                                         >
                                             <span @class(['w-1.5 h-1.5 rounded-full', 'bg-emerald-500' => $student->status === 'active', 'bg-amber-500' => $student->status !== 'active'])></span>
                                             <span>{{ $student->status === 'active' ? 'Aktif' : 'Nonaktif' }}</span>

@@ -282,6 +282,45 @@ test('hanya admin yang dapat mengubah status akun moderator', function () {
     expect($moderator->fresh()->status)->toBe('inactive');
 });
 
+test('moderator dapat mengaktifkan dan menonaktifkan status akun siswa lain', function () {
+    $moderator = User::factory()->create(['role' => 'siswa', 'is_moderator' => true]);
+    $siswaLain = User::factory()->create(['role' => 'siswa']);
+
+    Livewire::actingAs($moderator)
+        ->test(SiswaRplManager::class)
+        ->call('toggleStatus', $siswaLain->id)
+        ->assertHasNoErrors();
+
+    expect($siswaLain->fresh()->status)->toBe('inactive');
+    expect(ModerationLog::where('action', 'account.deactivated')->where('target_user_id', $siswaLain->id)->exists())->toBeTrue();
+
+    Livewire::actingAs($moderator)
+        ->test(SiswaRplManager::class)
+        ->call('toggleStatus', $siswaLain->id)
+        ->assertHasNoErrors();
+
+    expect($siswaLain->fresh()->status)->toBe('active');
+    expect(ModerationLog::where('action', 'account.activated')->where('target_user_id', $siswaLain->id)->exists())->toBeTrue();
+});
+
+test('moderator tidak dapat mengubah status aktivasi akun sendiri atau sesama moderator', function () {
+    $moderator = User::factory()->create(['role' => 'siswa', 'is_moderator' => true]);
+    $moderatorLain = User::factory()->create(['role' => 'siswa', 'is_moderator' => true]);
+
+    Livewire::actingAs($moderator)
+        ->test(SiswaRplManager::class)
+        ->call('toggleStatus', $moderator->id)
+        ->assertForbidden();
+
+    Livewire::actingAs($moderator)
+        ->test(SiswaRplManager::class)
+        ->call('toggleStatus', $moderatorLain->id)
+        ->assertForbidden();
+
+    expect($moderator->fresh()->status)->toBe('active');
+    expect($moderatorLain->fresh()->status)->toBe('active');
+});
+
 test('siswa biasa tidak dapat mengakses halaman keamanan moderator', function () {
     $siswa = User::factory()->create(['role' => 'siswa']);
 

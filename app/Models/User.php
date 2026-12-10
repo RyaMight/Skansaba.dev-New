@@ -619,12 +619,21 @@ class User extends Authenticatable
     }
 
     /**
-     * Boleh mengelola akun siswa (tambah akun, status, tag role verified).
-     * Moderator hanya boleh mengelola Tech Stack.
+     * Boleh mengelola akun siswa secara penuh (tambah akun, tag role verified, reset password).
+     * Moderator hanya boleh mengelola Tech Stack dan status aktivasi akun siswa.
      */
     public function canManageStudentAccounts(): bool
     {
         return $this->isAdmin() || $this->isGuru();
+    }
+
+    /**
+     * Boleh mengaktifkan / menonaktifkan akun siswa lain (admin, guru, atau moderator).
+     * Akun moderator lain tetap hanya dapat dikelola administrator.
+     */
+    public function canToggleStudentStatus(): bool
+    {
+        return $this->isAdmin() || $this->isGuru() || $this->isModerator();
     }
 
     /**
