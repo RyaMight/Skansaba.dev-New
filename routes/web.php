@@ -256,18 +256,20 @@ Route::middleware('auth')->group(function () {
 | dari secret DEPLOY_TOKEN. CSRF dikecualikan karena dipanggil server-ke-server.
 */
 Route::post('/deploy-webhook/{token}', function (string $token) {
-    $expectedToken = config('app.deploy_token');
-
     abort_unless(
-        filled($expectedToken) && hash_equals($expectedToken, $token),
+        filled(config('app.deploy_token')) && hash_equals(config('app.deploy_token'), $token),
         403
     );
 
-    Artisan::call('migrate', ['--force' => true]);
-    Artisan::call('optimize:clear');
-    Artisan::call('optimize');
+    \Illuminate\Support\Facades\Process::path(base_path())
+        ->env(['COMPOSER_HOME' => '/tmp/composer'])
+        ->timeout(300)
+        ->run('/usr/local/bin/composer install --optimize-autoloader --no-dev --no-interaction')
+        ->throw();
+
+    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+    \Illuminate\Support\Facades\Artisan::call('optimize');
 
     return response()->json(['status' => 'deployed']);
-})->withoutMiddleware([
-    ValidateCsrfToken::class,
-])->middleware('throttle:6,1');
+})->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
