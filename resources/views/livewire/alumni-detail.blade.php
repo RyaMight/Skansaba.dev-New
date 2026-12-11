@@ -7,7 +7,7 @@
                 $referrer = url()->previous();
                 $isFromList = $referrer && str_contains($referrer, '/alumni') && !str_contains($referrer, '/alumni/');
                 $backHref = $referrer ?: '/alumni';
-                $backLabel = $isFromList ? __('Kembali ke Alumni') : ($referrer ? __('Kembali') : __('Kembali ke Alumni'));
+                $backLabel = $isFromList ? __('Kembali ke Alumni') : ($referrer ? __('Kembali ke Beranda') : __('Kembali ke Alumni'));
             @endphp
             {{-- Back Button --}}
             <div class="flex justify-center">

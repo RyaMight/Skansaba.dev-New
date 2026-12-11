@@ -18,7 +18,7 @@
                 $referrer = url()->previous();
                 $isFromList = $referrer && str_contains($referrer, '/berita') && !str_contains($referrer, '/berita/');
                 $backHref = $referrer ?: '/berita';
-                $backLabel = $isFromList ? __('Kembali ke Berita') : ($referrer ? __('Kembali') : __('Kembali ke Berita'));
+                $backLabel = $isFromList ? __('Kembali ke Berita') : ($referrer ? __('Kembali ke Beranda') : __('Kembali ke Berita'));
             @endphp
             <div class="flex justify-center mb-6">
                 <a href="{{ $backHref }}" id="back-btn-berita" class="btn-morph btn-morph--primary type-button inline-flex">

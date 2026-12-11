@@ -7,7 +7,7 @@
                 $referrer = url()->previous();
                 $isFromList = $referrer && str_contains($referrer, '/gallery') && !str_contains($referrer, '/gallery/');
                 $backHref = $referrer ?: '/gallery';
-                $backLabel = $isFromList ? __('Kembali ke Galeri') : ($referrer ? __('Kembali') : __('Kembali ke Galeri'));
+                $backLabel = $isFromList ? __('Kembali ke Galeri') : ($referrer ? __('Kembali ke Beranda') : __('Kembali ke Galeri'));
             @endphp
             {{-- Back Button --}}
             <div class="flex justify-center">

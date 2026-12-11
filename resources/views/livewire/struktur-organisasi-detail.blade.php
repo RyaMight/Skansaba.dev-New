@@ -7,7 +7,7 @@
                 $referrer = url()->previous();
                 $isFromList = $referrer && str_contains($referrer, '/struktur-organisasi') && !str_contains($referrer, '/struktur-organisasi/');
                 $backHref = $referrer ?: '/struktur-organisasi';
-                $backLabel = $isFromList ? __('Kembali ke Struktur Organisasi') : ($referrer ? __('Kembali') : __('Kembali ke Struktur Organisasi'));
+                $backLabel = $isFromList ? __('Kembali ke Struktur Organisasi') : ($referrer ? __('Kembali ke Beranda') : __('Kembali ke Struktur Organisasi'));
             @endphp
             {{-- Back Button --}}
             <div class="flex justify-center">

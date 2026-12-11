@@ -23,7 +23,7 @@
                 if ($referrer && $referrer !== route('karya.detail', $karya->id) && $referrer !== url()->current()) {
                     $backHref = $referrer;
                     if (! $isVerifierViewer && ! ($viewer && $karya->hasContributor($viewer->id))) {
-                        $backLabel = $isFromKaryaList ? __('Kembali ke Karya Siswa') : __('Kembali');
+                        $backLabel = $isFromKaryaList ? __('Kembali ke Karya Siswa') : __('Kembali ke Beranda');
                     }
                 }
             @endphp
