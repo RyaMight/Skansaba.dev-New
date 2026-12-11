@@ -19,10 +19,11 @@
                 }
 
                 $referrer = url()->previous();
-                if ($referrer && !str_contains($referrer, '/karya/') && $referrer !== route('karya.detail', $karya->id) && $referrer !== url()->current()) {
+                $isFromKaryaList = $referrer && str_contains($referrer, '/karya') && !str_contains($referrer, '/karya/');
+                if ($referrer && $referrer !== route('karya.detail', $karya->id) && $referrer !== url()->current()) {
                     $backHref = $referrer;
-                    if ($karya->status === 'published' || (! $isVerifierViewer && ! ($viewer && $karya->hasContributor($viewer->id)))) {
-                        $backLabel = __('Kembali');
+                    if (! $isVerifierViewer && ! ($viewer && $karya->hasContributor($viewer->id))) {
+                        $backLabel = $isFromKaryaList ? __('Kembali ke Karya Siswa') : __('Kembali');
                     }
                 }
             @endphp

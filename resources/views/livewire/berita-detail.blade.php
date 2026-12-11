@@ -14,12 +14,18 @@
     {{-- Hero Section --}}
     <section class="bg-slate-100 dark:bg-gray-950 pt-12 sm:pt-16 pb-6 sm:pb-8">
         <div class="max-w-4xl mx-auto px-4 sm:px-6">
+            @php
+                $referrer = url()->previous();
+                $isFromList = $referrer && str_contains($referrer, '/berita') && !str_contains($referrer, '/berita/');
+                $backHref = $referrer ?: '/berita';
+                $backLabel = $isFromList ? __('Kembali ke Berita') : ($referrer ? __('Kembali') : __('Kembali ke Berita'));
+            @endphp
             <div class="flex justify-center mb-6">
-                <a href="{{ url()->previous() ?: '/berita' }}" id="back-btn-berita" class="btn-morph btn-morph--primary type-button inline-flex">
+                <a href="{{ $backHref }}" id="back-btn-berita" class="btn-morph btn-morph--primary type-button inline-flex">
                     <svg class="btn-morph__icon btn-morph__icon--back w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
-                    {{ __('Kembali ke Berita') }}
+                    {{ $backLabel }}
                 </a>
             </div>
 
