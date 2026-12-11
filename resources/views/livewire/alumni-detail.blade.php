@@ -3,13 +3,19 @@
     <section class="bg-slate-100 dark:bg-gray-950 py-8 lg:py-10">
         <div class="site-container">
             
+            @php
+                $referrer = url()->previous();
+                $isFromList = $referrer && str_contains($referrer, '/alumni') && !str_contains($referrer, '/alumni/');
+                $backHref = $referrer ?: '/alumni';
+                $backLabel = $isFromList ? __('Kembali ke Alumni') : ($referrer ? __('Kembali') : __('Kembali ke Alumni'));
+            @endphp
             {{-- Back Button --}}
             <div class="flex justify-center">
-                <a href="/alumni" class="btn-morph btn-morph--primary type-button inline-flex">
+                <a href="{{ $backHref }}" class="btn-morph btn-morph--primary type-button inline-flex">
                     <svg class="btn-morph__icon btn-morph__icon--back w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
-                    {{ __('Kembali ke Alumni') }}
+                    {{ $backLabel }}
                 </a>
             </div>
         </div>
