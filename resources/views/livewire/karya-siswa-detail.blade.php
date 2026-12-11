@@ -17,6 +17,14 @@
                         $backLabel = __('Kembali ke Karya Saya');
                     }
                 }
+
+                $referrer = url()->previous();
+                if ($referrer && !str_contains($referrer, '/karya/') && $referrer !== route('karya.detail', $karya->id) && $referrer !== url()->current()) {
+                    $backHref = $referrer;
+                    if ($karya->status === 'published' || (! $isVerifierViewer && ! ($viewer && $karya->hasContributor($viewer->id)))) {
+                        $backLabel = __('Kembali');
+                    }
+                }
             @endphp
 
             {{-- Back Button & Simple Preview Indicator --}}

@@ -3,7 +3,7 @@
     <section class="bg-slate-100 dark:bg-gray-950 pt-12 pb-6 lg:pb-8">
         <div class="max-w-4xl mx-auto px-6">
             <div class="flex justify-center mb-6">
-                <a href="/prestasi" class="btn-morph btn-morph--primary type-button inline-flex">
+                <a href="{{ url()->previous() ?: '/prestasi' }}" id="back-btn-prestasi" class="btn-morph btn-morph--primary type-button inline-flex">
                     <svg class="btn-morph__icon btn-morph__icon--back w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
