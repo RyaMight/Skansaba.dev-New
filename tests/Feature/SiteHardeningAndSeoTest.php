@@ -240,3 +240,21 @@ test('student and admin names are protected with notranslate and translate=no at
         ->assertSee('Arya')
         ->assertSee('Rishafy');
 });
+
+test('guest and app layouts render unified favicon links without conflicting icons', function () {
+    $siswa = User::factory()->create(['role' => 'siswa', 'status' => 'active']);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSeeHtml('favicon.svg?v=3')
+        ->assertSeeHtml('favicon.png?v=3')
+        ->assertSeeHtml('favicon.ico?v=3')
+        ->assertDontSeeHtml('logos/favicon_skansaba.webp?v=');
+
+    $this->actingAs($siswa)
+        ->get(route('siswa.profil'))
+        ->assertOk()
+        ->assertSeeHtml('favicon.svg?v=3')
+        ->assertSeeHtml('favicon.png?v=3')
+        ->assertDontSeeHtml('logos/favicon_skansaba.webp?v=');
+});

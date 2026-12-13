@@ -6,9 +6,10 @@
 
         <title>Laravel</title>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=3">
+        <link rel="shortcut icon" href="/favicon.ico?v=3">
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

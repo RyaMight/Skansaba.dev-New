@@ -90,6 +90,16 @@ class GlobalSetting extends Model
     }
 
     /**
+     * Determine whether admin uploaded a custom favicon distinct from the default bundled icon.
+     */
+    public function hasCustomFavicon(): bool
+    {
+        return filled($this->favicon)
+            && $this->favicon !== 'logos/favicon_skansaba.webp'
+            && Storage::disk('public')->exists($this->favicon);
+    }
+
+    /**
      * Get primary color as CSS style
      */
     public function getPrimaryColorStyleAttribute()
