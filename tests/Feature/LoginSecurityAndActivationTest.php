@@ -276,3 +276,58 @@ test('login page sends baseline security headers and throttles repeated inactive
         ->assertHasErrors(['email'])
         ->assertSet('showActivationNotice', false);
 });
+
+test('spamming wrong password blocks only the attacker session/cookie without locking the real account owner', function () {
+    $victim = User::factory()->create([
+        'nisn' => '19300',
+        'role' => 'siswa',
+        'status' => 'active',
+        'password' => Hash::make('PasswordAsli2026'),
+    ]);
+
+    // Pelaku melakukan 5 percobaan password salah terhadap NIS korban dari sesi/cookie miliknya
+    for ($i = 0; $i < 5; $i++) {
+        Livewire::test(Login::class)
+            ->set('email', '19300')
+            ->set('password', 'PasswordSalah999')
+            ->call('login')
+            ->assertHasErrors(['email']);
+    }
+
+    $attackerToken = session()->get('login_client_token');
+    expect($attackerToken)->toBeString()->not->toBeEmpty();
+
+    // Percobaan ke-6 pelaku diblokir pada perangkat/browser pelaku bahkan jika memasukkan password benar
+    Livewire::test(Login::class)
+        ->set('email', '19300')
+        ->set('password', 'PasswordAsli2026')
+        ->call('login')
+        ->assertHasErrors(['email'])
+        ->assertSee('perangkat/browser ini');
+    $this->assertGuest();
+
+    // Pelaku tetap terblokir meski membuat sesi baru selama cookie skansaba_login_client masih sama
+    session()->invalidate();
+
+    Livewire::withCookie(Login::CLIENT_COOKIE_NAME, $attackerToken)
+        ->test(Login::class)
+        ->set('email', '19300')
+        ->set('password', 'PasswordAsli2026')
+        ->call('login')
+        ->assertHasErrors(['email'])
+        ->assertSee('perangkat/browser ini');
+    $this->assertGuest();
+
+    // Pemilik asli dari browser/sesi berbeda (cookie berbeda) langsung bisa login tanpa terkunci
+    session()->invalidate();
+
+    Livewire::withCookie(Login::CLIENT_COOKIE_NAME, str_repeat('b', 40))
+        ->test(Login::class)
+        ->set('email', '19300')
+        ->set('password', 'PasswordAsli2026')
+        ->call('login')
+        ->assertHasNoErrors()
+        ->assertRedirect('/dashboard');
+
+    $this->assertAuthenticatedAs($victim);
+});

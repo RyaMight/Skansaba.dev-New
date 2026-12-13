@@ -221,7 +221,7 @@
                             <td class="py-3 px-4">
                                 @if($recentFailures >= 5)
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30">
-                                        {{ $recentFailures }}× terkunci
+                                        {{ $recentFailures }}× percobaan gagal
                                     </span>
                                 @elseif($recentFailures > 0)
                                     <span class="text-amber-600 dark:text-amber-400 font-semibold">{{ $recentFailures }}×</span>

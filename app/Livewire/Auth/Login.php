@@ -5,8 +5,10 @@ namespace App\Livewire\Auth;
 use App\Models\LoginAudit;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -16,6 +18,18 @@ use Livewire\Component;
 class Login extends Component
 {
     private const DUMMY_BCRYPT_HASH = '$2y$12$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+
+    public const CLIENT_COOKIE_NAME = 'skansaba_login_client';
+
+    private const CLIENT_SESSION_KEY = 'login_client_token';
+
+    private const MAX_CLIENT_ATTEMPTS = 5;
+
+    private const CLIENT_LOCK_SECONDS = 900;
+
+    private const MAX_IP_ATTEMPTS = 8;
+
+    private const IP_LOCK_SECONDS = 300;
 
     public string $email = '';
 
@@ -45,6 +59,11 @@ class Login extends Component
         'password.min' => 'Password minimal :min karakter.',
         'password.max' => 'Password terlalu panjang.',
     ];
+
+    public function mount(): void
+    {
+        $this->resolveClientToken();
+    }
 
     /**
      * Toggle password visibility.
@@ -85,19 +104,36 @@ class Login extends Component
 
     /**
      * Handle login attempt with strict NIS-only policy for students,
-     * activation gate, rate limiting, and brute-force protection.
+     * activation gate, and per-session/cookie brute-force protection
+     * (without locking out the legitimate account owner).
      */
     public function login()
     {
         $this->showActivationNotice = false;
         $this->resetErrorBag();
 
-        // 1. IP-based rate limiting (melindungi dari brute force & scanning NIS)
+        $clientToken = $this->resolveClientToken();
+        $clientRateKey = 'login:client:'.$clientToken;
+        $sessionId = session()->getId();
+        $sessionRateKey = $sessionId !== '' ? 'login:session:'.$sessionId : null;
         $ipRateKey = 'login:ip:'.request()->ip();
 
-        if (RateLimiter::tooManyAttempts($ipRateKey, 8)) {
+        // 1. Blokir berbasis cookie & sesi pelaku (5 gagal dalam 15 menit) —
+        //    tidak mengunci akun target sehingga pemilik asli tetap bisa masuk dari perangkatnya.
+        $clientLockSeconds = $this->clientLockRemainingSeconds($clientRateKey, $sessionRateKey);
+        if ($clientLockSeconds > 0) {
+            $remainingMinutes = max(1, (int) ceil($clientLockSeconds / 60));
+            $this->addError('email', "Terlalu banyak percobaan login gagal dari perangkat/browser ini. Silakan coba lagi dalam {$remainingMinutes} menit.");
+            $this->auditFailedLogin('Client session blocked');
+            $this->password = '';
+
+            return;
+        }
+
+        // 2. Fallback rate limit per IP (mencegah bot yang terus menghapus cookie & sesi)
+        if (RateLimiter::tooManyAttempts($ipRateKey, self::MAX_IP_ATTEMPTS)) {
             $seconds = RateLimiter::availableIn($ipRateKey);
-            $this->addError('email', "Terlalu banyak percobaan login dari perangkat ini. Silakan coba lagi dalam {$seconds} detik.");
+            $this->addError('email', "Terlalu banyak percobaan login dari jaringan ini. Silakan coba lagi dalam {$seconds} detik.");
             $this->auditFailedLogin('Rate limit exceeded');
             $this->password = '';
 
@@ -107,7 +143,7 @@ class Login extends Component
         // Trim input agar copy-paste NIS/Email dengan spasi tidak gagal
         $this->email = trim($this->email);
 
-        // 2. Validasi input dasar
+        // 3. Validasi input dasar
         $this->validate();
 
         $this->isLoading = true;
@@ -116,9 +152,9 @@ class Login extends Component
         $isEmail = filter_var($identifier, FILTER_VALIDATE_EMAIL) !== false;
         $isNis = preg_match('/^\d{4,20}$/', $identifier) === 1;
 
-        // 3. Tolak format selain NIS (angka) atau email (admin/guru) tanpa membocorkan aturan internal
+        // 4. Tolak format selain NIS (angka) atau email (admin/guru) tanpa membocorkan aturan internal
         if (! $isEmail && ! $isNis) {
-            RateLimiter::hit($ipRateKey, 300);
+            $this->recordFailedAttempt($clientRateKey, $sessionRateKey, $ipRateKey);
             $this->isLoading = false;
             $this->auditFailedLogin('Invalid identifier format');
             $this->addError('email', 'NIS atau password yang Anda masukkan salah.');
@@ -127,7 +163,7 @@ class Login extends Component
             return;
         }
 
-        // 4. Cari akun sesuai aturan ketat:
+        // 5. Cari akun sesuai aturan ketat:
         //    - Email: HANYA untuk akun khusus (admin / guru). Siswa DILARANG login via email.
         //    - NIS: HANYA untuk akun siswa.
         $normalizedIdentifier = $isEmail ? mb_strtolower($identifier) : $identifier;
@@ -135,43 +171,10 @@ class Login extends Component
             ? User::where('email', $normalizedIdentifier)->whereIn('role', ['admin', 'guru'])->first()
             : User::where('nisn', $normalizedIdentifier)->where('role', 'siswa')->first();
 
-        // 5. Identifier-based lockout (5 percobaan gagal dalam 15 menit)
-        $identifiers = array_values(array_unique(array_filter([
-            $normalizedIdentifier,
-            $existingUser?->nisn,
-            $existingUser && ! $existingUser->isSiswa() ? $existingUser->email : null,
-        ])));
-
-        $failedAttempts = 0;
-        foreach ($identifiers as $auditId) {
-            $failedAttempts = max($failedAttempts, LoginAudit::countRecentFailedAttempts($auditId, 15));
-        }
-
-        if ($failedAttempts >= 5) {
-            $this->isLoading = false;
-            $oldestFailed = LoginAudit::failed()
-                ->whereIn('email', $identifiers)
-                ->where('attempted_at', '>=', now()->subMinutes(15))
-                ->orderBy('attempted_at', 'asc')
-                ->first();
-
-            $remainingMinutes = 15;
-            if ($oldestFailed && $oldestFailed->attempted_at) {
-                $secondsLeft = max(0, 15 * 60 - now()->diffInSeconds($oldestFailed->attempted_at));
-                $remainingMinutes = max(1, (int) ceil($secondsLeft / 60));
-            }
-
-            $this->addError('email', "Akun ini diblokir sementara karena terlalu banyak percobaan gagal. Coba lagi dalam {$remainingMinutes} menit atau hubungi Admin melalui menu Bantuan.");
-            $this->auditFailedLogin('Account temporarily blocked', $normalizedIdentifier);
-            $this->password = '';
-
-            return;
-        }
-
         // 6. Gerbang aktivasi: akun nonaktif/belum aktif TIDAK BOLEH masuk dan
         //    password TIDAK diverifikasi (mencegah password oracle pada akun nonaktif).
         if ($existingUser && ! $existingUser->isActive()) {
-            RateLimiter::hit($ipRateKey, 300);
+            $this->recordFailedAttempt($clientRateKey, $sessionRateKey, $ipRateKey);
             $this->isLoading = false;
             $this->password = '';
 
@@ -212,8 +215,7 @@ class Login extends Component
         }
 
         if ($authenticated) {
-            RateLimiter::clear($ipRateKey);
-            LoginAudit::whereIn('email', $identifiers)->where('status', 'failed')->delete();
+            $this->clearRateLimiters($clientRateKey, $sessionRateKey, $ipRateKey);
 
             // Regenerasi session & token CSRF (cegah session fixation)
             if (request()->hasSession()) {
@@ -243,11 +245,89 @@ class Login extends Component
         }
 
         // 8. Login gagal — pesan generik tanpa membocorkan eksistensi akun aktif
-        RateLimiter::hit($ipRateKey, 300);
+        $this->recordFailedAttempt($clientRateKey, $sessionRateKey, $ipRateKey);
         $this->isLoading = false;
         $this->auditFailedLogin('Invalid credentials', $normalizedIdentifier);
         $this->addError('email', 'NIS atau password yang Anda masukkan salah.');
         $this->password = '';
+    }
+
+    /**
+     * Ambil atau buat token unik per-browser yang disimpan di cookie HttpOnly terenkripsi & sesi.
+     */
+    protected function resolveClientToken(): string
+    {
+        $cookieToken = request()->cookie(self::CLIENT_COOKIE_NAME);
+        if (is_string($cookieToken) && preg_match('/^[A-Za-z0-9]{32,64}$/', $cookieToken) === 1) {
+            session()->put(self::CLIENT_SESSION_KEY, $cookieToken);
+
+            return $cookieToken;
+        }
+
+        $sessionToken = session()->get(self::CLIENT_SESSION_KEY);
+        if (is_string($sessionToken) && preg_match('/^[A-Za-z0-9]{32,64}$/', $sessionToken) === 1) {
+            $this->queueClientCookie($sessionToken);
+
+            return $sessionToken;
+        }
+
+        $token = Str::random(40);
+        session()->put(self::CLIENT_SESSION_KEY, $token);
+        $this->queueClientCookie($token);
+
+        return $token;
+    }
+
+    protected function queueClientCookie(string $token): void
+    {
+        Cookie::queue(Cookie::make(
+            self::CLIENT_COOKIE_NAME,
+            $token,
+            60 * 24,
+            '/',
+            config('session.domain'),
+            (bool) config('session.secure', false),
+            true,
+            false,
+            'lax'
+        ));
+    }
+
+    protected function clientLockRemainingSeconds(string $clientRateKey, ?string $sessionRateKey): int
+    {
+        $seconds = 0;
+
+        if (RateLimiter::tooManyAttempts($clientRateKey, self::MAX_CLIENT_ATTEMPTS)) {
+            $seconds = max($seconds, RateLimiter::availableIn($clientRateKey));
+        }
+
+        if ($sessionRateKey !== null && RateLimiter::tooManyAttempts($sessionRateKey, self::MAX_CLIENT_ATTEMPTS)) {
+            $seconds = max($seconds, RateLimiter::availableIn($sessionRateKey));
+        }
+
+        return $seconds;
+    }
+
+    protected function recordFailedAttempt(string $clientRateKey, ?string $sessionRateKey, string $ipRateKey): void
+    {
+        RateLimiter::hit($clientRateKey, self::CLIENT_LOCK_SECONDS);
+
+        if ($sessionRateKey !== null) {
+            RateLimiter::hit($sessionRateKey, self::CLIENT_LOCK_SECONDS);
+        }
+
+        RateLimiter::hit($ipRateKey, self::IP_LOCK_SECONDS);
+    }
+
+    protected function clearRateLimiters(string $clientRateKey, ?string $sessionRateKey, string $ipRateKey): void
+    {
+        RateLimiter::clear($clientRateKey);
+
+        if ($sessionRateKey !== null) {
+            RateLimiter::clear($sessionRateKey);
+        }
+
+        RateLimiter::clear($ipRateKey);
     }
 
     /**
