@@ -109,7 +109,15 @@
             </div>
         </div>
 
-        <div class="shrink-0 flex items-center gap-2">
+        <div class="shrink-0 flex flex-wrap items-center gap-2">
+            <a
+                href="{{ route('siswa.sertifikat') }}"
+                wire:navigate
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 dark:border-gray-700 text-slate-700 dark:text-gray-200 hover:bg-slate-50 dark:hover:bg-gray-800 rounded-lg text-xs font-bold transition"
+            >
+                <x-icon-academic-cap class="w-3.5 h-3.5" />
+                <span>{{ __('Sertifikat Saya') }}</span>
+            </a>
             <a
                 href="{{ route('siswa.saluran') }}"
                 wire:navigate
@@ -140,7 +148,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <a href="{{ route('moderator.verifikasi') }}" wire:navigate class="group flex items-center gap-3 p-3.5 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-sky-200 dark:hover:border-sky-500/30 hover:bg-sky-50/40 dark:hover:bg-sky-500/10 transition">
                     <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -156,6 +164,23 @@
                     @if($moderatorPendingCount > 0)
                         <span class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 shrink-0">
                             {{ $moderatorPendingCount }}
+                        </span>
+                    @endif
+                </a>
+
+                <a href="{{ route('moderator.verifikasi-sertifikat') }}" wire:navigate class="group flex items-center gap-3 p-3.5 rounded-xl border border-gray-100 dark:border-gray-800 hover:border-sky-200 dark:hover:border-sky-500/30 hover:bg-sky-50/40 dark:hover:bg-sky-500/10 transition">
+                    <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+                        <x-icon-academic-cap class="w-5 h-5" />
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-semibold text-gray-900 dark:text-gray-50 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition">Verifikasi Sertifikat</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                            {{ $moderatorPendingSertifikatCount > 0 ? $moderatorPendingSertifikatCount . ' sertifikat menunggu verifikasi' : 'Tidak ada antrean verifikasi' }}
+                        </p>
+                    </div>
+                    @if($moderatorPendingSertifikatCount > 0)
+                        <span class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 shrink-0">
+                            {{ $moderatorPendingSertifikatCount }}
                         </span>
                     @endif
                 </a>

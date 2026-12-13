@@ -713,4 +713,9 @@ class User extends Authenticatable
             ->withPivot(['peran', 'urutan'])
             ->withTimestamps();
     }
+
+    public function sertifikatSiswas(): HasMany
+    {
+        return $this->hasMany(SertifikatSiswa::class);
+    }
 }

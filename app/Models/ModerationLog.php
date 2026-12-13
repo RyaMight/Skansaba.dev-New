@@ -55,6 +55,8 @@ class ModerationLog extends Model
             'moderator.revoked' => 'Status moderator dicabut',
             'karya.approved' => 'Karya disetujui',
             'karya.rejected' => 'Karya ditolak',
+            'sertifikat.approved' => 'Sertifikat disetujui',
+            'sertifikat.rejected' => 'Sertifikat ditolak',
             'account.locked' => 'Akun dinonaktifkan',
             'account.unlocked' => 'Akun diaktifkan',
             'login.unlocked' => 'Blokir login dibuka',

@@ -3,6 +3,7 @@
 namespace App\Livewire\Components;
 
 use App\Models\KaryaSiswa;
+use App\Models\SertifikatSiswa;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -12,6 +13,7 @@ class SidebarMenu extends Component
     public bool $isMobileOpen = false;
 
     #[On('karya-updated')]
+    #[On('sertifikat-updated')]
     #[On('profile-photo-updated')]
     #[On('profile-updated')]
     public function refreshPending(): void
@@ -37,10 +39,16 @@ class SidebarMenu extends Component
         $isAdmin = in_array($user->role, ['admin', 'guru']);
         $isModerator = $user->isModerator();
         $pendingKaryaCount = $isAdmin ? KaryaSiswa::where('status', 'review')->count() : 0;
+        $pendingSertifikatCount = $isAdmin ? SertifikatSiswa::inReview()->count() : 0;
         $moderatorPendingCount = $isModerator
             ? KaryaSiswa::where('status', 'review')
                 ->where('user_id', '!=', $user->id)
                 ->whereDoesntHave('members', fn ($q) => $q->where('users.id', $user->id))
+                ->count()
+            : 0;
+        $moderatorPendingSertifikatCount = $isModerator
+            ? SertifikatSiswa::inReview()
+                ->where('user_id', '!=', $user->id)
                 ->count()
             : 0;
 
@@ -49,7 +57,7 @@ class SidebarMenu extends Component
 
         return collect($this->allMenuItems())
             ->filter(fn ($item) => $canAccess($item['access']))
-            ->map(function ($item) use ($user, $isAdmin, $pendingKaryaCount, $moderatorPendingCount) {
+            ->map(function ($item) use ($user, $isAdmin, $pendingKaryaCount, $pendingSertifikatCount, $moderatorPendingCount, $moderatorPendingSertifikatCount) {
                 if (! $isAdmin && $item['key'] === 'karya_siswa') {
                     $item['label'] = 'Karya Saya';
                 }
@@ -60,10 +68,22 @@ class SidebarMenu extends Component
                     $item['badge_title'] = $pendingKaryaCount.' karya perlu verifikasi';
                 }
 
+                if ($item['key'] === 'sertifikat_verifikasi' && $pendingSertifikatCount > 0) {
+                    $item['has_badge'] = true;
+                    $item['badge_count'] = $pendingSertifikatCount;
+                    $item['badge_title'] = $pendingSertifikatCount.' sertifikat perlu verifikasi';
+                }
+
                 if ($item['key'] === 'moderator_verifikasi' && $moderatorPendingCount > 0) {
                     $item['has_badge'] = true;
                     $item['badge_count'] = $moderatorPendingCount;
                     $item['badge_title'] = $moderatorPendingCount.' karya siswa lain perlu verifikasi';
+                }
+
+                if ($item['key'] === 'moderator_verifikasi_sertifikat' && $moderatorPendingSertifikatCount > 0) {
+                    $item['has_badge'] = true;
+                    $item['badge_count'] = $moderatorPendingSertifikatCount;
+                    $item['badge_title'] = $moderatorPendingSertifikatCount.' sertifikat siswa lain perlu verifikasi';
                 }
 
                 if ($item['key'] === 'settings' && $user->isUsingDefaultPassword()) {
@@ -107,6 +127,13 @@ class SidebarMenu extends Component
                 'label' => 'Verifikasi Karya',
                 'route' => 'moderator.verifikasi',
                 'icon' => 'star',
+                'access' => ['moderator'],
+            ],
+            [
+                'key' => 'moderator_verifikasi_sertifikat',
+                'label' => 'Verifikasi Sertifikat',
+                'route' => 'moderator.verifikasi-sertifikat',
+                'icon' => 'academic-cap',
                 'access' => ['moderator'],
             ],
             [
@@ -159,11 +186,25 @@ class SidebarMenu extends Component
                 'access' => ['admin', 'guru'],
             ],
             [
+                'key' => 'sertifikat_verifikasi',
+                'label' => 'Verifikasi Sertifikat',
+                'route' => 'sertifikat.verifikasi',
+                'icon' => 'academic-cap',
+                'access' => ['admin', 'guru'],
+            ],
+            [
                 'key' => 'karya_siswa',
                 'label' => 'Karya Siswa',
                 'route' => 'karya-siswa.index',
                 'icon' => 'code',
                 'access' => ['admin', 'guru', 'siswa'],
+            ],
+            [
+                'key' => 'sertifikat_siswa',
+                'label' => 'Sertifikat Saya',
+                'route' => 'siswa.sertifikat',
+                'icon' => 'academic-cap',
+                'access' => ['siswa'],
             ],
             [
                 'key' => 'fasilitas',
@@ -249,10 +290,13 @@ class SidebarMenu extends Component
             'dashboard' => 'Utama',
             // Panel khusus siswa yang diberi mandat moderator
             'moderator_verifikasi' => 'Moderator',
+            'moderator_verifikasi_sertifikat' => 'Moderator',
             'moderator_keamanan' => 'Moderator',
             // Alur kerja karya dipisah agar badge verifikasi mudah terlihat
             'karya_verifikasi' => 'Karya',
+            'sertifikat_verifikasi' => 'Karya',
             'karya_siswa' => 'Karya',
+            'sertifikat_siswa' => 'Karya',
             // Pengelolaan konten situs publik
             'landing_page_slider' => 'Konten',
             'struktur_organisasi_rpl' => 'Konten',

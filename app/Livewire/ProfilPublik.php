@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\KaryaSiswa;
 use App\Models\Prestasi;
+use App\Models\SertifikatSiswa;
 use App\Models\User;
 use App\Services\MarkdownService;
 use Illuminate\Support\Str;
@@ -19,9 +20,13 @@ class ProfilPublik extends Component
 
     public $prestasi;
 
+    public $sertifikat;
+
     public int $karyaTotal = 0;
 
     public int $prestasiTotal = 0;
+
+    public int $sertifikatTotal = 0;
 
     public function mount(string $slug)
     {
@@ -48,9 +53,16 @@ class ProfilPublik extends Component
             ->take(6)
             ->get();
 
+        $this->sertifikat = SertifikatSiswa::where('user_id', $user->id)
+            ->published()
+            ->latest('tanggal_terbit')
+            ->latest('id')
+            ->get();
+
         // Hitungan penuh untuk statistik kartu profil (daftar di atas dibatasi 6).
         $this->karyaTotal = KaryaSiswa::forContributor($user->id)->published()->count();
         $this->prestasiTotal = Prestasi::where('user_id', $user->id)->published()->count();
+        $this->sertifikatTotal = $this->sertifikat->count();
     }
 
     public function render()

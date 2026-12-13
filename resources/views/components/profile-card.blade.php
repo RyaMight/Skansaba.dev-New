@@ -17,6 +17,7 @@
     'bio' => null,
     'karyaCount' => 0,
     'prestasiCount' => 0,
+    'sertifikatCount' => 0,
     'actionUrl' => null,
     'actionLabel' => 'Edit Profil',
 ])
@@ -107,7 +108,7 @@
     </div>
 
     {{-- Statistik --}}
-    <div class="mt-5 flex items-center gap-6 border-t border-slate-100 px-5 py-4 text-xs dark:border-gray-800">
+    <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-100 px-5 py-4 text-xs dark:border-gray-800">
         <p class="flex items-center gap-1">
             <span class="font-semibold text-gray-900 dark:text-gray-50">{{ $karyaCount }}</span>
             <span class="text-gray-500 dark:text-gray-400">{{ __('Karya') }}</span>
@@ -116,5 +117,11 @@
             <span class="font-semibold text-gray-900 dark:text-gray-50">{{ $prestasiCount }}</span>
             <span class="text-gray-500 dark:text-gray-400">{{ __('Prestasi') }}</span>
         </p>
+        @if ($sertifikatCount > 0)
+            <p class="flex items-center gap-1">
+                <span class="font-semibold text-gray-900 dark:text-gray-50">{{ $sertifikatCount }}</span>
+                <span class="text-gray-500 dark:text-gray-400">{{ __('Sertifikat') }}</span>
+            </p>
+        @endif
     </div>
 </div>

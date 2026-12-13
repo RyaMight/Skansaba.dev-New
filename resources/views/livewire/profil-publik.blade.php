@@ -30,6 +30,7 @@
                     :verified-label="$profileUser->isModerator() ? __('Moderator') : __('Terverifikasi')"
                     :karya-count="$karyaTotal"
                     :prestasi-count="$prestasiTotal"
+                    :sertifikat-count="$sertifikatTotal"
                     :action-url="auth()->check() && auth()->id() === $profileUser->id && $profileUser->isActive() ? route('siswa.profil-publik') : null"
                     action-label="{{ __('Edit Profil') }}"
                 />
@@ -180,6 +181,185 @@
                         </div>
                     @endif
                 </div>
+
+                {{-- Sertifikat Terverifikasi --}}
+                @if($sertifikat->isNotEmpty())
+                    <div x-data="{ activeCert: null }" @keydown.escape.window="activeCert = null">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="type-card-title-sm text-gray-900 dark:text-gray-50">{{ __('Sertifikat & Lisensi') }}</h2>
+                            <span class="text-xs text-gray-400 dark:text-gray-400">{{ $sertifikatTotal }} {{ __('sertifikat') }}</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            @foreach($sertifikat as $cert)
+                                @php
+                                    $certPayload = [
+                                        'judul' => $cert->judul,
+                                        'penerbit' => $cert->penerbit,
+                                        'tanggal' => $cert->tanggal_terbit?->translatedFormat('d M Y'),
+                                        'kedaluwarsa' => $cert->tanggal_kedaluwarsa?->translatedFormat('d M Y'),
+                                        'nomor' => $cert->nomor_kredensial,
+                                        'url_kredensial' => $cert->url_kredensial,
+                                        'deskripsi' => $cert->deskripsi,
+                                        'file_url' => $cert->file_url,
+                                    ];
+                                @endphp
+                                <article
+                                    wire:key="public-cert-{{ $cert->id }}"
+                                    class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition-colors duration-150 hover:border-sky-500/60 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-sky-500/50"
+                                >
+                                    <div class="relative aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-gray-950 border-b border-slate-100 dark:border-gray-800">
+                                        @if($cert->isImage() && $cert->file_url)
+                                            <button
+                                                type="button"
+                                                @click="activeCert = {{ \Illuminate\Support\Js::from($certPayload) }}"
+                                                class="block w-full h-full cursor-pointer"
+                                                aria-label="{{ __('Lihat sertifikat') }}: {{ $cert->judul }}"
+                                            >
+                                                <img
+                                                    src="{{ $cert->file_url }}"
+                                                    alt="{{ $cert->judul }}"
+                                                    loading="lazy"
+                                                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                                                >
+                                            </button>
+                                        @else
+                                            <a
+                                                href="{{ $cert->file_url }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center hover:bg-slate-50 dark:hover:bg-gray-800/50 transition"
+                                            >
+                                                <span class="flex h-12 w-12 items-center justify-center rounded-xl border border-rose-200/80 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-400">
+                                                    <x-icon-document-text class="w-6 h-6" />
+                                                </span>
+                                                <span class="text-xs font-semibold text-slate-700 dark:text-gray-200">{{ __('Dokumen PDF Sertifikat') }}</span>
+                                            </a>
+                                        @endif
+
+                                        <span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30">
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            {{ __('Terverifikasi') }}
+                                        </span>
+                                    </div>
+
+                                    <div class="flex flex-1 flex-col p-4">
+                                        <h3 class="text-sm font-semibold text-slate-900 dark:text-gray-50 line-clamp-2 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                                            {{ $cert->judul }}
+                                        </h3>
+                                        <p class="mt-0.5 text-xs font-medium text-slate-600 dark:text-gray-300 truncate">{{ $cert->penerbit }}</p>
+                                        <p class="mt-1 text-[11px] text-slate-500 dark:text-gray-400">
+                                            {{ $cert->tanggal_terbit?->translatedFormat('M Y') }}
+                                            @if($cert->tanggal_kedaluwarsa)
+                                                • {{ $cert->isExpired() ? __('Kedaluwarsa') : __('s.d.') }} {{ $cert->tanggal_kedaluwarsa->translatedFormat('M Y') }}
+                                            @endif
+                                        </p>
+
+                                        @if($cert->nomor_kredensial)
+                                            <p class="mt-1 font-mono text-[11px] text-slate-400 dark:text-gray-500 truncate">ID: {{ $cert->nomor_kredensial }}</p>
+                                        @endif
+
+                                        @if($cert->deskripsi)
+                                            <p class="mt-1.5 text-xs text-slate-500 dark:text-gray-400 line-clamp-2">{{ $cert->deskripsi }}</p>
+                                        @endif
+
+                                        <div class="mt-auto pt-3 flex flex-wrap items-center gap-3 text-xs font-semibold">
+                                            @if($cert->isImage() && $cert->file_url)
+                                                <button
+                                                    type="button"
+                                                    @click="activeCert = {{ \Illuminate\Support\Js::from($certPayload) }}"
+                                                    class="text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
+                                                >
+                                                    {{ __('Lihat Sertifikat') }}
+                                                </button>
+                                            @elseif($cert->file_url)
+                                                <a
+                                                    href="{{ $cert->file_url }}"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="text-sky-600 dark:text-sky-400 hover:underline"
+                                                >
+                                                    {{ __('Buka PDF') }} &rarr;
+                                                </a>
+                                            @endif
+
+                                            @if($cert->url_kredensial)
+                                                <a
+                                                    href="{{ $cert->url_kredensial }}"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    class="inline-flex items-center gap-1 text-slate-600 dark:text-gray-300 hover:text-sky-600 dark:hover:text-sky-400"
+                                                >
+                                                    <span>{{ __('Kredensial') }}</span>
+                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                                    </svg>
+                                                </a>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+
+                        {{-- Lightbox Modal Sertifikat Gambar --}}
+                        <div
+                            x-cloak
+                            x-show="activeCert"
+                            @click.self="activeCert = null"
+                            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-2xs"
+                            role="dialog"
+                            aria-modal="true"
+                        >
+                            <div class="bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-2xl max-w-4xl w-full overflow-hidden">
+                                <div class="flex items-start justify-between gap-4 px-5 py-3.5 border-b border-slate-100 dark:border-gray-800">
+                                    <div class="min-w-0">
+                                        <h3 class="text-sm font-bold text-slate-900 dark:text-gray-50 truncate" x-text="activeCert?.judul"></h3>
+                                        <p class="text-xs text-slate-500 dark:text-gray-400 truncate">
+                                            <span x-text="activeCert?.penerbit"></span>
+                                            <template x-if="activeCert?.tanggal">
+                                                <span> • <span x-text="activeCert.tanggal"></span></span>
+                                            </template>
+                                            <template x-if="activeCert?.nomor">
+                                                <span class="font-mono"> • ID: <span x-text="activeCert.nomor"></span></span>
+                                            </template>
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        @click="activeCert = null"
+                                        class="text-slate-400 hover:text-slate-600 dark:hover:text-gray-200 cursor-pointer shrink-0"
+                                        aria-label="{{ __('Tutup') }}"
+                                    >
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="p-4 bg-slate-50 dark:bg-gray-950 flex items-center justify-center max-h-[70vh] overflow-auto">
+                                    <img :src="activeCert?.file_url" :alt="activeCert?.judul" class="max-h-[65vh] w-auto rounded-lg object-contain">
+                                </div>
+                                <div x-show="activeCert?.deskripsi || activeCert?.url_kredensial" class="px-5 py-3.5 border-t border-slate-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3">
+                                    <p x-show="activeCert?.deskripsi" x-text="activeCert?.deskripsi" class="text-xs text-slate-600 dark:text-gray-300 flex-1 min-w-0"></p>
+                                    <a
+                                        x-show="activeCert?.url_kredensial"
+                                        :href="activeCert?.url_kredensial"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition shrink-0"
+                                    >
+                                        <span>{{ __('Verifikasi Kredensial') }}</span>
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                        </svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
 
                 {{-- Prestasi --}}
                 @if($prestasi->isNotEmpty())

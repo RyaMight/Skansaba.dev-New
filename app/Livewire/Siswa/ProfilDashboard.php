@@ -5,6 +5,7 @@ namespace App\Livewire\Siswa;
 use App\Models\KaryaSiswa;
 use App\Models\LoginAudit;
 use App\Models\Prestasi;
+use App\Models\SertifikatSiswa;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -52,6 +53,12 @@ class ProfilDashboard extends Component
                 ->count()
             : 0;
 
+        $moderatorPendingSertifikatCount = $isModerator
+            ? SertifikatSiswa::inReview()
+                ->where('user_id', '!=', $userId)
+                ->count()
+            : 0;
+
         $moderatorFailedLogins = $isModerator
             ? LoginAudit::failed()->where('attempted_at', '>=', now()->subDay())->count()
             : 0;
@@ -80,6 +87,7 @@ class ProfilDashboard extends Component
             'prestasiTerbaru' => $prestasiTerbaru,
             'isModerator' => $isModerator,
             'moderatorPendingCount' => $moderatorPendingCount,
+            'moderatorPendingSertifikatCount' => $moderatorPendingSertifikatCount,
             'moderatorFailedLogins' => $moderatorFailedLogins,
             'moderatorLockedAccounts' => $moderatorLockedAccounts,
             'moderatorInactiveAccounts' => $moderatorInactiveAccounts,

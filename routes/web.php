@@ -32,11 +32,13 @@ use App\Livewire\PrestasiManager;
 use App\Livewire\PrestasiPublic;
 use App\Livewire\ProfilPublik;
 use App\Livewire\ProspekKarirManager;
+use App\Livewire\SertifikatVerifikasi;
 use App\Livewire\Settings;
 use App\Livewire\Siswa\ModeratorKeamanan;
 use App\Livewire\Siswa\ProfilDashboard;
 use App\Livewire\Siswa\ProfilPublikEdit;
 use App\Livewire\Siswa\SaluranSaya;
+use App\Livewire\Siswa\SertifikatSaya;
 use App\Livewire\StrukturOrganisasiDetail;
 use App\Livewire\StrukturOrganisasiPublic;
 use App\Livewire\StrukturOrganisasiRplManager;
@@ -48,7 +50,6 @@ use App\Models\KaryaSiswa;
 use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -211,6 +212,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/galeri', GaleriManager::class)->name('galeri.index');
         Route::get('/admin/unit-produksi', UnitProduksiPaketManager::class)->name('unit-produksi.index');
         Route::get('/admin/verifikasi-karya', KaryaSiswaVerifikasi::class)->name('karya-siswa.verifikasi');
+        Route::get('/admin/verifikasi-sertifikat', SertifikatVerifikasi::class)->name('sertifikat.verifikasi');
     });
 
     // Admin, Guru, and Moderator routes — moderator hanya dapat mengelola Tech Stack dan status aktivasi akun siswa.
@@ -228,11 +230,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/siswa/profil', ProfilDashboard::class)->name('siswa.profil');
         Route::get('/siswa/profil-publik', ProfilPublikEdit::class)->name('siswa.profil-publik');
         Route::get('/siswa/saluran', SaluranSaya::class)->name('siswa.saluran');
+        Route::get('/siswa/sertifikat', SertifikatSaya::class)->name('siswa.sertifikat');
     });
 
     // Moderator routes (siswa yang diberi mandat admin)
     Route::middleware('role:moderator')->group(function () {
         Route::get('/siswa/moderator/verifikasi-karya', KaryaSiswaVerifikasi::class)->name('moderator.verifikasi');
+        Route::get('/siswa/moderator/verifikasi-sertifikat', SertifikatVerifikasi::class)->name('moderator.verifikasi-sertifikat');
         Route::get('/siswa/moderator/keamanan', ModeratorKeamanan::class)->name('moderator.keamanan');
     });
 
@@ -249,7 +253,7 @@ Route::middleware('auth')->group(function () {
     })->name('logout');
 });
 
-    Route::post('/deploy-webhook/{token}', function (string $token) {
+Route::post('/deploy-webhook/{token}', function (string $token) {
     abort_unless(
         filled(config('app.deploy_token')) && hash_equals(config('app.deploy_token'), $token),
         403
@@ -258,4 +262,4 @@ Route::middleware('auth')->group(function () {
     Storage::disk('local')->put('deploy.flag', now()->toDateTimeString());
 
     return response()->json(['status' => 'queued']);
-})->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);
+})->withoutMiddleware([ValidateCsrfToken::class]);
